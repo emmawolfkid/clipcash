@@ -64,6 +64,9 @@ class PortalShellTests(SimpleTestCase):
             self.assertNotIn("sidebar-state.js", html)
             self.assertNotIn("data-collapsible", html)
             self.assertIn('<header class="site-header">', html)
+        self.assertIn('aria-label="Open navigation"', public)
+        self.assertIn('class="nav-icon"', public)
+        self.assertNotIn(">Menu</button>", public)
 
     def test_sidebar_groups_order_and_unread_count(self):
         html = render_to_string("components/member_sidebar.html", self.context("/dashboard/", sandbox_payments=False,
