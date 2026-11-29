@@ -39,6 +39,7 @@
 
 /* ---- Page furniture: one title row, one primary action ----------------------------------------- */
 .portal--console .app-main { display: grid; gap: var(--space-4); align-content: start; }
+.portal--console .app-main > * { min-width: 0; }
 .portal--console .page-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin: 0; }
 .portal--console .page-title { margin: 0; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.01em; color: var(--portal-navy); }
 .portal--console .page-intro, .portal--console .page-heading + .lead { margin: 0.25rem 0 0; color: var(--portal-muted); font-size: 0.9375rem; }
