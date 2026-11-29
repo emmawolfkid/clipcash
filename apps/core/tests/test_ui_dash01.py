@@ -72,7 +72,7 @@ class PortalShellTests(SimpleTestCase):
         html = render_to_string("components/member_sidebar.html", self.context("/dashboard/", sandbox_payments=False,
                                                                                unread_notifications=105))
         order = ["/dashboard/", "/videos/", "/watch/", "/dashboard/activity/", "/rewards/", "/memberships/mine/",
-                 "/wallet/", "/withdrawals/", "/referrals/", "/advertisers/", "/notifications/", "/support/",
+                 "/wallet/", "/withdrawals/", "/referrals/", "/notifications/", "/support/",
                  "/accounts/"]
         positions = [html.index(f'href="{route}"') for route in order]
         self.assertEqual(positions, sorted(positions))
@@ -81,7 +81,7 @@ class PortalShellTests(SimpleTestCase):
         self.assertIn("Settings", html)
         self.assertIn('href="/referrals/"', html)  # REF-01: the referral programme exists now.
         # Every visible label is a real element (it doubles as the collapsed tooltip).
-        self.assertEqual(html.count('class="app-nav__label"'), 14)
+        self.assertEqual(html.count('class="app-nav__label"'), 13)
 
 
 class DashboardRedesignTests(SimpleTestCase):

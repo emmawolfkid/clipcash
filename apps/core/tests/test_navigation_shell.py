@@ -18,23 +18,42 @@ class NavigationShellTests(SimpleTestCase):
                  ('videos', '/videos/'), ('watch', '/watch/'), ('rewards', '/rewards/'),
                  ('membership', '/memberships/mine/'), ('payments', '/payments/'),
                  ('wallet', '/wallet/'), ('withdrawals', '/withdrawals/'),
-                 ('advertiser', '/advertisers/'), ('notifications', '/notifications/'),
-                 ('support', '/support/'), ('profile', '/accounts/'), ('referrals', '/referrals/')]
+                 ('notifications', '/notifications/'), ('support', '/support/'),
+                 ('profile', '/accounts/'), ('referrals', '/referrals/')]
         for nav, target in cases:
             with self.subTest(nav=nav):
                 html = render_to_string('components/member_sidebar.html', self.context(nav=nav, sandbox_payments=True))
                 current = [a for tag, a in Elements(html).items if tag == 'a' and a.get('aria-current') == 'page']
                 self.assertEqual([a['href'] for a in current], [target])
                 self.assertIn('href="/referrals/"', html)  # REF-01
-                self.assertEqual(html.count('class="nav-icon"'), 15)
+                self.assertEqual(html.count('class="nav-icon"'), 14)
                 self.assertIn('data-nav-close', html)
 
     def test_disabled_features_remove_destinations(self):
         context = self.context(features={}, sandbox_payments=False)
         html = render_to_string('components/member_sidebar.html', context)
-        for route in ('/videos/', '/watch/', '/rewards/', '/memberships/mine/', '/payments/', '/advertisers/'):
+        for route in ('/videos/', '/watch/', '/rewards/', '/memberships/mine/', '/payments/'):
             self.assertNotIn('href="' + route + '"', html)
         self.assertIn('href="/wallet/"', html)
+
+    def test_advertise_is_removed_from_member_sidebar_only(self):
+        for language, label in (('en', 'Advertise'), ('sw', 'Tangaza')):
+            with self.subTest(language=language), translation.override(language):
+                member = render_to_string('components/member_sidebar.html', self.context())
+                self.assertNotIn('href="/advertisers/"', member)
+                self.assertNotIn(label, member)
+
+                public = render_to_string('public/home.html', DesignSystemTests().context('/', authenticated=True))
+                self.assertIn('href="/advertisers/"', public)
+
+                advertiser = render_to_string('advertising/layout.html', self.context('/advertisers/'))
+                self.assertIn('href="/advertisers/"', advertiser)
+
+                console = render_to_string(
+                    'administration/layout.html',
+                    self.context('/manage/', can={'advertisers': True}),
+                )
+                self.assertIn('href="/manage/advertisers/"', console)
 
     def test_console_capabilities_keep_every_existing_destination(self):
         capabilities = ['members','plans','membership_payments','payment_instructions','support',
