@@ -87,7 +87,8 @@ class PublicAuthUITests(SimpleTestCase):
                                         and attrs.get("type") == "hidden" and attrs.get("value") == "/videos/"
                                         for tag, attrs in Elements(html).items))
                     self.assertIn('data-password-target="id_password"', html)
-                    self.assertIn('hidden aria-pressed="false" aria-controls="id_password"', html)
+                    self.assertIn('aria-label="Show password: Password" aria-pressed="false" '
+                                  'aria-controls="id_password"', html)
 
     def test_invalid_password_link_does_not_render_a_password_form(self):
         for template in ("activate_account", "password_reset_confirm"):

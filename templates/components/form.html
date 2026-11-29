@@ -13,8 +13,11 @@
   {% for field in form.visible_fields %}
     <div class="form-field">{{ field.as_field_group }}
       {% if password_controls and field.field.widget.input_type == 'password' %}
-      <button type="button" class="button--link auth-password-toggle" hidden aria-pressed="false" aria-controls="{{ field.id_for_label }}"
-              data-password-target="{{ field.id_for_label }}" data-field-label="{{ field.label }}" data-show="{% translate 'Show password' %}" data-hide="{% translate 'Hide password' %}">{% translate "Show password" %}: {{ field.label }}</button>
+      <button type="button" class="button--link auth-password-toggle" hidden aria-label="{% translate 'Show password' %}: {{ field.label }}" aria-pressed="false" aria-controls="{{ field.id_for_label }}"
+              data-password-target="{{ field.id_for_label }}" data-field-label="{{ field.label }}" data-show="{% translate 'Show password' %}" data-hide="{% translate 'Hide password' %}">
+        <span class="auth-password-toggle__show" aria-hidden="true">{% include "components/nav_icon.html" with icon="eye" %}</span>
+        <span class="auth-password-toggle__hide" aria-hidden="true">{% include "components/nav_icon.html" with icon="eye-off" %}</span>
+      </button>
       {% endif %}
     </div>
   {% endfor %}

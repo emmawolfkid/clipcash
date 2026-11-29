@@ -106,4 +106,6 @@ def member_password_guidance_html():
     """Guidance for public sign-up, where the new account is always a member."""
     from django.contrib.auth import get_user_model
 
-    return password_guidance_html(get_user_model()(role="MEMBER"))
+    rules = password_rules(get_user_model()(role="MEMBER"))
+    items = format_html_join("", "<li>{}</li>", ((rule,) for rule in rules))
+    return format_html("<ul>{}</ul>", items)

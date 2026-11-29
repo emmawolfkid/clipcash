@@ -278,9 +278,9 @@ class FlexibleRegistrationTests(ManualPaymentTestCase):
 
     def test_registration_shows_guidance_and_show_password_buttons(self):
         page = self.client.get(REGISTER)
-        self.assertContains(page, "Spaces are allowed")
-        self.assertContains(page, "Use at least 8 characters, with at least one letter and at least one number.")
+        self.assertNotContains(page, "Use at least 8 characters, with at least one letter and at least one number.")
         self.assertContains(page, "Your password must contain at least 8 characters.")
+        self.assertContains(page, LETTER_AND_NUMBER)
         self.assertNotContains(page, "at least 10 characters")
         for field in ("id_password1", "id_password2"):
             self.assertContains(page, f'aria-controls="{field}"')

@@ -108,7 +108,7 @@ class HomepageTests(HomeTestCase):
         self.assertIsNotNone(finders.find("css/core/tokens.css"))
 
     def test_brand_links_home_for_visitors(self):
-        self.assertContains(self.client.get(LOGIN), f'<a class="brand" href="{HOME}">', count=1)
+        self.assertContains(self.client.get(LOGIN), f'<a class="auth-brand" href="{HOME}"', count=1)
 
     def test_visiting_records_no_audit_events(self):
         before = AuditEvent.objects.count()

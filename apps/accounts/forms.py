@@ -58,21 +58,17 @@ class RegistrationForm(forms.Form):
         widget=forms.TextInput(attrs={"autocomplete": "family-name"}),
     )
     contact_method = forms.ChoiceField(
-        label=_("Sign up with"), choices=CONTACT_METHODS, initial="email",
-        help_text=_("Choose one, then fill in only that box. You will sign in with it."),
+        label=_("Sign up with"), choices=CONTACT_METHODS, initial="phone",
         widget=forms.RadioSelect,
     )
     email = forms.CharField(
         label=_("Email address"), max_length=254, required=False,
-        help_text=_("You sign in with it, and a forgotten password can be reset by email to this address. Type it "
-                    "carefully: whoever owns the address can reset the password."),
         widget=forms.EmailInput(attrs={"autocomplete": "email", "autocapitalize": "none", "spellcheck": "false"}),
     )
     phone_number = forms.CharField(
         label=_("Mobile number"), max_length=24, required=False,
-        help_text=_("A Tanzanian mobile number, for example 0712 345 678. A mobile number cannot reset a forgotten "
-                    "password: add and confirm an email address in My account for that."),
-        widget=forms.TextInput(attrs={"type": "tel", "autocomplete": "tel", "inputmode": "tel"}),
+        widget=forms.TextInput(attrs={"type": "tel", "autocomplete": "tel", "inputmode": "tel",
+                                      "placeholder": _("0712 345 678")}),
     )
     username = forms.CharField(
         label=_("Username"), max_length=40, required=False, help_text=USERNAME_HELP_TEXT,
@@ -89,7 +85,6 @@ class RegistrationForm(forms.Form):
     # REF-01: optional; filled in automatically when the visitor arrived through a referral link.
     referral_code = forms.CharField(
         label=_("Referral code (optional)"), max_length=20, required=False,
-        help_text=_("If a ClipCash member invited you, enter their code. You can leave this empty."),
         widget=forms.TextInput(attrs={"autocomplete": "off", "autocapitalize": "characters", "spellcheck": "false"}),
     )
 
@@ -238,7 +233,7 @@ class LoginForm(ThrottledLoginMixin, AuthenticationForm):
     username = forms.CharField(
         label=_("Mobile number, email or username"), max_length=254,
         widget=forms.TextInput(attrs={"autocomplete": "username", "autofocus": True, "autocapitalize": "none",
-                                      "spellcheck": "false", "placeholder": _("0712 345 678, email or username")}),
+                                      "spellcheck": "false", "placeholder": _("0712 345 678")}),
     )
     error_messages = {
         **AuthenticationForm.error_messages,

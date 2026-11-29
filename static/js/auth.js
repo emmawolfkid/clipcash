@@ -30,7 +30,7 @@
       var visible = input.type === "password";
       input.type = visible ? "text" : "password";
       toggle.setAttribute("aria-pressed", String(visible));
-      toggle.textContent = (visible ? toggle.dataset.hide : toggle.dataset.show) + ": " + toggle.dataset.fieldLabel;
+      toggle.setAttribute("aria-label", (visible ? toggle.dataset.hide : toggle.dataset.show) + ": " + toggle.dataset.fieldLabel);
     });
   });
   Array.prototype.forEach.call(shell.querySelectorAll("form"), function (form) {
@@ -59,7 +59,7 @@
       var input = document.getElementById(toggle.dataset.passwordTarget);
       if (input) { input.type = "password"; }
       toggle.setAttribute("aria-pressed", "false");
-      toggle.textContent = toggle.dataset.show + ": " + toggle.dataset.fieldLabel;
+      toggle.setAttribute("aria-label", toggle.dataset.show + ": " + toggle.dataset.fieldLabel);
     });
     var status = document.getElementById("auth-submit-status");
     if (status) { status.hidden = true; }

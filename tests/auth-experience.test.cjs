@@ -36,7 +36,9 @@ for(const toggle of toggles) {
   assert.equal(toggle.hidden,false);
   toggle.events.click(); assert.equal(ids[toggle.dataset.passwordTarget].type,'text');
   assert.equal(toggle.attrs['aria-pressed'],'true');
+  assert.equal(toggle.attrs['aria-label'],'Hide password: '+toggle.dataset.fieldLabel);
   toggle.events.click(); assert.equal(ids[toggle.dataset.passwordTarget].type,'password');
+  assert.equal(toggle.attrs['aria-label'],'Show password: '+toggle.dataset.fieldLabel);
 }
 let first={preventDefault(){throw new Error('first submission must proceed');}};
 form.events.submit(first); assert.equal(form.attrs['aria-busy'],'true');
@@ -44,6 +46,7 @@ assert.equal(submit.disabled,false);
 let prevented=false;form.events.submit({preventDefault(){prevented=true;}});assert.equal(prevented,true);
 toggles[0].events.click();events.pageshow();
 assert.equal(ids.id_password1.type,'password');assert.equal(ids.id_password1.value,'preserve-secret');
+assert.equal(toggles[0].attrs['aria-label'],'Show password: id_password1');
 assert.equal(ids.id_phone_number.value,'preserved-phone');assert.equal(form.dataset.submitting,undefined);
 assert.equal(submit.attrs['aria-disabled'],undefined);assert.equal(ids['auth-submit-status'].hidden,true);
 console.log('Auth controls: all identifier choices, show/hide, duplicate-submit guard and history reset passed');

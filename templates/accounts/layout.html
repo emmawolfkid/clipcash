@@ -1,27 +1,21 @@
-{% extends "public/layout.html" %}{% load i18n static %}
+{% extends "base.html" %}{% load i18n static %}
 {% block layout_styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/layouts/auth.css' %}">{% endblock %}
 {% block page_styles %}{% endblock %}
+{% block body_class %} class="auth-page"{% endblock %}
+{% block site_header %}{% endblock %}
 {% block main %}
 <main id="content" class="auth-shell" tabindex="-1">
   <aside class="auth-introduction" aria-labelledby="auth-intro-title">
-    <a class="auth-brand" href="{% url 'home' %}" aria-label="{% translate 'ClipCash home' %}">{% include "components/wordmark.html" %}</a>
-    <p class="auth-tagline" lang="sw">Tazama Video · Kusanya Zawadi</p>
+    <a class="auth-brand" href="{% url 'home' %}" id="auth-intro-title" aria-label="{% translate 'ClipCash home' %}">{% include "components/wordmark.html" %}</a>
     {% include "components/clip_illustration.html" %}
-    <p class="auth-introduction__title" id="auth-intro-title">{% translate "Your next clip starts here." %}</p>
-    <p>{% translate "One account for video discovery, membership access and your viewing records." %}</p>
-    <ul class="auth-benefits">
-      <li>{% include "components/nav_icon.html" with icon="videos" %}<span>{% translate "Discover available videos" %}</span></li>
-      <li>{% include "components/nav_icon.html" with icon="membership" %}<span>{% translate "Manage your membership" %}</span></li>
-      <li>{% include "components/nav_icon.html" with icon="activity" %}<span>{% translate "Follow your viewing history" %}</span></li>
-    </ul>
-    <p class="auth-introduction__note">{% translate "Keep your password private. ClipCash staff will never ask for your mobile-money PIN or one-time codes." %}</p>
   </aside>
   <div class="auth-content">
     {% include "components/messages.html" %}
     <section class="card auth-card">{% with password_controls=True %}{% block auth_content %}{% endblock %}{% endwith %}
       <p id="auth-submit-status" role="status" hidden>{% translate "Submitting your request…" %}</p>
     </section>
-    <p class="auth-footnote"><a href="{% url 'home' %}">{% translate "Back to ClipCash" %}</a> · {% if restricted_demo %}{% translate "Demo rewards have no cash value." %}{% else %}{% translate "Cash rewards and withdrawals are not available." %}{% endif %}</p>
+    {% if restricted_demo %}<p class="auth-disclosure">{% translate "Demo rewards have no cash value." %}</p>{% endif %}
+    <div class="auth-language">{% include "components/language_form.html" %}</div>
   </div>
 </main>
 <script src="{% static 'js/auth.js' %}" defer></script>

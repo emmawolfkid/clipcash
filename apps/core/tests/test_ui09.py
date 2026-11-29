@@ -16,10 +16,11 @@ from . import test_design_system
 
 
 class BrandingAndFeedbackTests(SimpleTestCase):
-    def test_shared_wordmark_in_header_auth_and_footer(self):
+    def test_shared_wordmark_in_auth_and_footer(self):
         context = test_design_system.DesignSystemTests().context('/accounts/login/')
         html = render_to_string('accounts/login.html', context)
-        self.assertEqual(html.count('role="img" aria-label="ClipCash"'), 3)
+        self.assertEqual(html.count('role="img" aria-label="ClipCash"'), 2)
+        self.assertNotIn('class="site-header"', html)
         self.assertIn('wordmark--light', html)
         self.assertIn('images/favicon.svg', html)
         self.assertEqual(html.count('js/toasts.js'), 1)
