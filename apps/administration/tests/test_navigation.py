@@ -98,6 +98,8 @@ class AdministrationNavigationTests(AdvertisingTestCase):
     def test_groups_order_and_no_duplicate_or_broken_links(self):
         groups, links = self.page(reverse("administration:overview"))
         self.assertEqual(groups, GROUPS)
+        self.assertIn((reverse("administration:plans"), "Membership plans", False), links)
+        self.assertIn((reverse("administration:support"), "Support requests", False), links)
         hrefs = [href for href, _label, _current in links]
         self.assertEqual(len(hrefs), len(set(hrefs)), hrefs)
         for href in hrefs:
@@ -132,6 +134,7 @@ class AdministrationNavigationTests(AdvertisingTestCase):
         hrefs = [href for href, _label, _current in links]
         self.assertIn("Finance", groups)
         self.assertIn(methods, hrefs)
+        self.assertIn((methods, "Payment methods", False), links)
         self.assertNotIn(queue, hrefs)
         response = self.client.get(methods)
         self.assertContains(response, "Manual membership payments are switched off in this deployment.")
