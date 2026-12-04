@@ -31,7 +31,7 @@
   </section>
   <section class="settings-group" aria-labelledby="group-demo">
     <div><h2 class="settings-group__title" id="group-demo">{% translate "Demo planning figures" %}</h2>
-      <p class="settings-group__help">{% translate "Demonstration budgets only. No money is charged, held or paid out." %}</p></div>
+      <p class="settings-group__help">{% translate "Demo budgets and reward rates are planning figures, not campaign funding or ad-delivery spend. When enabled, real TZS rewards require separately verified campaign funding." %}</p></div>
     <div class="settings-group__fields"><div class="form-field">{{ form.demo_budget_amount.as_field_group }}</div><div class="form-field">{{ form.demo_reward_per_view.as_field_group }}</div></div>
   </section>
   <div class="settings-actions"><button type="submit" class="button">{% translate "Save draft" %}</button></div>

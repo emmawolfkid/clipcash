@@ -39,6 +39,7 @@ urlpatterns = [
     path("categories/<uuid:pk>/", views.CategoryEditView.as_view(), name="category_edit"),
     path("advertisers/", views.AdvertiserQueueView.as_view(), name="advertisers"),
     path("advertisers/new/", views.ClientOrganizationCreateView.as_view(), name="advertiser_create"),
+    path("advertisers/<uuid:pk>/edit/", views.ClientOrganizationEditView.as_view(), name="advertiser_edit"),
     path("advertisers/<uuid:pk>/", views.AdvertiserReviewView.as_view(), name="advertiser_review"),
     path("campaigns/", views.CampaignQueueView.as_view(), name="campaigns"),
     path("campaigns/new/", views.StaffCampaignFormView.as_view(), name="campaign_create"),

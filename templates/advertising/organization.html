@@ -99,6 +99,6 @@
   </div>
 </div>
 
-<p class="adv-budget-note">{% include "components/nav_icon.html" with icon="info" %}<span>{% blocktranslate with amount=report.demo_budget_running|tzs %}Demo budget in approved campaigns: {{ amount }} (a planning figure, not money).{% endblocktranslate %} {% translate "Spend: not applicable. No money is charged to advertisers in this demonstration." %}</span></p>
+<p class="adv-budget-note">{% include "components/nav_icon.html" with icon="info" %}<span>{% blocktranslate with amount=report.demo_budget_running|tzs %}Demo budget in approved campaigns: {{ amount }} (a planning figure, not money).{% endblocktranslate %} {% translate "Ad delivery is not billed per impression or click. Verified TZS reward funding and payouts are handled separately." %}</span></p>
 </div>
 {% endblock %}

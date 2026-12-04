@@ -159,6 +159,7 @@ ROUTE_TO_ITEM = {
     "categories": "categories", "category_edit": "categories",
     "viewing": "viewing", "viewing_review": "viewing",
     "advertisers": "advertisers", "advertiser_review": "advertisers", "advertiser_create": "advertisers",
+    "advertiser_edit": "advertisers",
     "campaigns": "campaigns", "campaign_review": "campaigns", "campaign_credits": "rewards",
     "campaign_create": "campaign_new", "campaign_edit": "campaigns",
     "demo_rewards": "rewards", "reward_policies": "reward_policies", "reward_policy": "reward_policies",

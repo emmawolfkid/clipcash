@@ -950,6 +950,42 @@ class ClientOrganizationCreateView(View):
         return self.render_form(request, form)
 
 
+@console
+class ClientOrganizationEditView(View):
+    """Let advertiser reviewers update client details without changing team ownership."""
+
+    template_name = "administration/advertisers/form.html"
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated and not advertising.can_review_advertisers(request.user):
+            raise PermissionDenied
+        return super().dispatch(request, *args, **kwargs)
+
+    def render_form(self, request, form, organization):
+        return render(request, self.template_name, {
+            "form": form, "organization": organization, "can": console_links(request.user), "nav": "advertisers"})
+
+    def get(self, request, pk):
+        from apps.advertising.forms import OrganizationForm
+
+        organization = get_object_or_404(Organization, pk=pk)
+        return self.render_form(request, OrganizationForm(instance=organization), organization)
+
+    def post(self, request, pk):
+        from apps.advertising.forms import OrganizationForm
+
+        organization = get_object_or_404(Organization, pk=pk)
+        form = OrganizationForm(request.POST, instance=organization)
+        if form.is_valid():
+            try:
+                advertising.update_client_organization(request.user, organization, form.values())
+                messages.success(request, _("Changes saved."))
+                return redirect("administration:advertiser_review", pk=pk)
+            except (ValidationError, advertising.AdvertisingError) as error:
+                _form_errors(form, error)
+        return self.render_form(request, form, organization)
+
+
 # --- Viewing review (Phase 06) -------------------------------------------------------------
 
 

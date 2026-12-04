@@ -68,7 +68,7 @@
     <dt>{% translate "Simulated rewards reversed" %}</dt><dd>{{ performance.demo_rewards.reversed.display }}</dd>
     <dt>{% translate "Demo budget used (simulated figure, never charged)" %}</dt><dd>{% if performance.demo_rewards.demo_consumed is None %}{% blocktranslate with allocated=performance.demo_rewards.demo_allocated|tzs %}Hidden for privacy, of {{ allocated }}{% endblocktranslate %}{% else %}{% blocktranslate with used=performance.demo_rewards.demo_consumed|tzs allocated=performance.demo_rewards.demo_allocated|tzs %}{{ used }} of {{ allocated }}{% endblocktranslate %}{% endif %}</dd>
   </dl>
-  <p class="workspace-note">{% translate "Spend: not applicable. No money is charged to advertisers or paid to members in this demonstration." %}</p>
+  <p class="workspace-note">{% translate "Ad delivery is not billed per impression or click. Verified TZS reward funding and payouts are handled separately." %}</p>
 </section>
 
 <section class="workspace-section">

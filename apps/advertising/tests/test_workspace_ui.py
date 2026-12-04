@@ -253,7 +253,7 @@ class OverviewAndReportFigures(WorkspaceTestCase):
         self.make_campaign()
         page = self.client.get(self.url("organization"))
         self.assertContains(page, f'{self.url("campaigns")}?status=DRAFT')
-        self.assertContains(page, "Spend: not applicable")
+        self.assertContains(page, "Ad delivery is not billed per impression or click.")
         self.assertNotContains(page, f'{self.url("campaigns")}?status=ARCHIVED')
 
     def test_overview_for_no_campaigns_has_an_empty_state(self):

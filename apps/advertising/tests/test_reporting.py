@@ -81,7 +81,7 @@ class ReportPageTests(RewardsTestCase):
         self.client.force_login(self.owner)
         overview = self.client.get(reverse("advertising:organization", args=[self.org.pk]))
         self.assertContains(overview, "Verified views")
-        self.assertContains(overview, "Spend: not applicable")
+        self.assertContains(overview, "Ad delivery is not billed per impression or click.")
         self.assertNotContains(overview, "not available yet")
         detail = self.client.get(reverse("advertising:campaign", args=[self.org.pk, self.campaign.pk]))
         report = detail.context["performance"]

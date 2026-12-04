@@ -10,9 +10,9 @@ Rules enforced here (and, where possible, by PostgreSQL, see migration 0002):
 * Every status change goes through one service function holding a row lock;
   reviewer decisions carry the revision/status the reviewer saw, so stale or
   conflicting decisions are rejected.
-* Financial firewall: demo budgets are configuration, never money. Nothing
-  here posts to the ledger, and campaign funding cannot be verified before
-  Phase 08 (also locked by a database constraint).
+* Funding is separate: demo budgets are configuration, while verified
+  advertiser deposits and campaign allocations are handled by
+  apps.earnings.funding. These services do not post funding entries.
 """
 
 from dataclasses import dataclass
@@ -251,8 +251,7 @@ def create_client_organization(actor, **values):
     return organization
 
 
-def update_organization(user, organization, changes):
-    _require_member(user, organization, "organization.update", owner=True)
+def _save_organization_changes(actor, organization, changes):
     changes = _clean_org_values(changes)
     with transaction.atomic():
         organization = Organization.objects.select_for_update().get(pk=organization.pk)
@@ -270,8 +269,19 @@ def update_organization(user, organization, changes):
         changed = sorted(k for k in changes if getattr(organization, k) != before[k])
         if changed:
             organization.save()
-            record_business_event("advertiser.updated", actor=user, target=organization, metadata={"fields": changed})
+            record_business_event("advertiser.updated", actor=actor, target=organization, metadata={"fields": changed})
     return organization
+
+
+def update_organization(user, organization, changes):
+    _require_member(user, organization, "organization.update", owner=True)
+    return _save_organization_changes(user, organization, changes)
+
+
+def update_client_organization(actor, organization, changes):
+    """Allow advertiser reviewers to edit client details without creating or impersonating an account."""
+    _require_staff(can_review_advertisers, actor, "organization.update", organization)
+    return _save_organization_changes(actor, organization, changes)
 
 
 def resubmit_organization(user, organization):
@@ -954,14 +964,13 @@ def run_schedule(now=None, limit=200):
 
 
 def request_funding_status(actor, campaign, requested_status):
-    """Always refused before Phase 08: an entered budget or a staff declaration is
-    never proof of advertiser money. Records a security event."""
+    """Refuse direct funding-status changes; only verified deposits and allocations
+    may provide funding evidence. Record the attempted change."""
     record_security_event("campaign.funding.refused", outcome=DENIED,
                           actor=actor if getattr(actor, "is_authenticated", False) else None, target=campaign,
                           metadata={"requested_status": str(requested_status)[:30],
                                     "reason": "reconciled_funding_required"})
-    raise FundingLocked("Campaign funding can only be verified from reconciled advertiser payments, "
-                        "which are not available yet.")
+    raise FundingLocked("Campaign funding status is managed by the verified deposit and allocation workflow.")
 
 
 # --- Eligibility (Phase 06 boundary) ------------------------------------------------------------
@@ -971,7 +980,7 @@ def request_funding_status(actor, campaign, requested_status):
 class EligibilityDecision:
     eligible: bool
     reason: str
-    # Demo visibility vs money: no campaign is financially eligible before Phase 08.
+    # Financial eligibility additionally requires verified funding and the feature gate.
     demo_only: bool = True
     financially_eligible: bool = False
 

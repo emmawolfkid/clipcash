@@ -201,7 +201,7 @@ class WorkflowPageTests(ConsoleTestCase):
         self.assertContains(page, "Verified views")
         self.assertContains(page, "Demo rewards (simulated, not money)")
         self.assertContains(page, "TZS 100,000")
-        self.assertContains(page, "Spend: not applicable")
+        self.assertContains(page, "Ad delivery is not billed per impression or click.")
 
     def test_viewing_flags_read_as_words_but_filter_values_are_unchanged(self):
         page = self.client.get(console("viewing"))

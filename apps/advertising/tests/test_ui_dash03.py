@@ -6,6 +6,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.contrib.auth.models import Permission
+from django.core.exceptions import ValidationError
 from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone, translation
@@ -64,6 +65,26 @@ class StaffManagedAdvertisingTests(ViewingTestCase):
         organization.refresh_from_db()
         self.assertTrue(organization.is_approved)
 
+        # A reviewer may update contact details; verified legal identity remains locked.
+        self.as_user(self.root, language="sw")
+        edit_url = reverse("administration:advertiser_edit", args=[organization.pk])
+        self.assertContains(self.client.get(edit_url), "Hariri wasifu")
+        response = self.client.post(edit_url, {
+            "display_name": "Client Foods East", "legal_name": "Changed Legal Name", "contact_email": "new@client.example",
+            "contact_phone": "0712345678", "website": "https://client.example", "country": "KE",
+            "registration_number": "CHANGED", "tax_id": "CHANGED",
+        })
+        self.assertRedirects(response, reverse("administration:advertiser_review", args=[organization.pk]))
+        organization.refresh_from_db()
+        self.assertEqual((organization.display_name, organization.contact_email, organization.contact_phone),
+                         ("Client Foods East", "new@client.example", "0712345678"))
+        self.assertEqual((organization.legal_name, organization.country), ("Client Foods Ltd", "TZ"))
+        self.assertFalse(organization.memberships.exists())
+        updated = AuditEvent.objects.get(action="advertiser.updated", target_id=str(organization.pk))
+        self.assertEqual(updated.actor_id, self.root.pk)
+        with self.assertRaises(ValidationError):
+            services.update_client_organization(self.root, organization, {"legal_name": "Changed Legal Name"})
+
         # Staff create the campaign (the video is authorized for the client on save, audited).
         self.as_user(self.root)
         response = self.client.post(reverse("administration:campaign_create"), self.staff_form(organization))
@@ -119,6 +140,8 @@ class StaffManagedAdvertisingTests(ViewingTestCase):
         self.assertFalse(Campaign.objects.filter(name="Client summer advert").exists())
         with self.assertRaises(services.NotAuthorized):
             services.create_campaign(content, self.org, **{k: v for k, v in self.campaign_values().items()})
+        with self.assertRaises(services.NotAuthorized):
+            services.update_client_organization(content, self.org, {"contact_email": "x@example.com"})
 
     def test_manage_permission_without_video_rights_cannot_authorize_a_video(self):
         staff = make_user("campaign.staff@example.com", role=User.Role.CONTENT_MANAGER)
@@ -126,6 +149,10 @@ class StaffManagedAdvertisingTests(ViewingTestCase):
                                                           content_type__app_label="advertising"))
         staff = User.objects.get(pk=staff.pk)  # Fresh permission cache.
         self.as_user(staff)
+        edit_url = reverse("administration:advertiser_edit", args=[self.org.pk])
+        self.assertEqual(self.client.get(edit_url).status_code, 403)
+        detail = self.client.get(reverse("administration:advertiser_review", args=[self.org.pk]))
+        self.assertNotContains(detail, edit_url)
         page = self.client.post(reverse("administration:campaign_create"), self.staff_form(self.org))
         self.assertContains(page, "not allowed to authorize this video")
         self.assertFalse(Campaign.objects.filter(name="Client summer advert").exists())
