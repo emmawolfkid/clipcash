@@ -35,6 +35,8 @@ class OrganizationForm(forms.ModelForm):
 
 
 class CampaignForm(forms.ModelForm):
+    kind = forms.ChoiceField(label=_("Campaign type"), choices=Campaign.Kind.choices, required=False,
+                             initial=Campaign.Kind.VIDEO_VIEW)
     starts_at = forms.DateTimeField(label=_("Starts"), input_formats=[DATETIME_FORMAT],
                                     widget=forms.DateTimeInput(attrs={"type": "datetime-local"},
                                                                format=DATETIME_FORMAT))
@@ -48,7 +50,7 @@ class CampaignForm(forms.ModelForm):
 
     class Meta:
         model = Campaign
-        fields = ["name", "description", "video", "starts_at", "ends_at", "target_plans", "max_views_per_member",
+        fields = ["name", "description", "kind", "video", "starts_at", "ends_at", "target_plans", "max_views_per_member",
                   "demo_budget_amount", "demo_reward_per_view"]
         widgets = {"description": forms.Textarea(attrs={"rows": 4})}
         help_texts = {
@@ -62,12 +64,17 @@ class CampaignForm(forms.ModelForm):
         allowed = Q(pk__in=services.granted_videos(organization).values("pk"))
         if self.instance.pk:
             allowed |= Q(pk=self.instance.video_id)  # Keep showing the current choice.
-        self.fields["video"].queryset = Video.objects.filter(allowed).order_by("title")
+        self.fields["video"].queryset = Video.objects.filter(allowed, advertisement_only=False).order_by("title")
         self.fields["video"].help_text = _("Videos ClipCash has authorized for your advertiser account.")
         self.fields["target_plans"].queryset = MembershipPlan.objects.filter(
             status=MembershipPlan.Status.ACTIVE).order_by("display_order", "name")
         self.fields["max_views_per_member"].min_value = 1
         self.fields["max_views_per_member"].max_value = 10
+        self.fields["demo_budget_amount"].required = False
+        self.fields["demo_reward_per_view"].required = False
+
+    def clean_kind(self):
+        return self.cleaned_data.get("kind") or Campaign.Kind.VIDEO_VIEW
 
     def _post_clean(self):
         pass
@@ -96,7 +103,7 @@ class StaffCampaignForm(CampaignForm):
     organization = forms.ModelChoiceField(label=_("Advertiser"), queryset=Organization.objects.none(),
                                           help_text=_("The client organization this campaign belongs to."))
 
-    field_order = ["organization", "name", "description", "video", "starts_at", "ends_at", "target_plans",
+    field_order = ["organization", "name", "description", "kind", "video", "starts_at", "ends_at", "target_plans",
                    "max_views_per_member", "demo_budget_amount", "demo_reward_per_view"]
 
     def __init__(self, *args, organization=None, **kwargs):
@@ -113,7 +120,7 @@ class StaffCampaignForm(CampaignForm):
         videos = Q(publication_status=Video.Publication.PUBLISHED, processing_status=Video.Processing.READY)
         if editing:
             videos |= Q(pk=self.instance.video_id)
-        self.fields["video"].queryset = Video.objects.filter(videos).order_by("title")
+        self.fields["video"].queryset = Video.objects.filter(videos, advertisement_only=False).order_by("title")
         self.fields["video"].help_text = _("Published, ready videos. Upload new videos under Video management.")
         self.order_fields(self.field_order)
 

@@ -215,6 +215,9 @@ EVENT_TYPES = {
         _event("advertiser.video.revoked", Category.ADVERTISING, BUSINESS, ["video"]),
         _event("advertiser.action.denied", Category.ADVERTISING, SECURITY, ["action", "reason"]),
         _event("campaign.created", Category.ADVERTISING, BUSINESS, ["revision", "on_behalf"]),
+        *[_event(f"advertisement.{name}", Category.ADVERTISING, BUSINESS, ["from_status", "revision"])
+          for name in ("created", "updated", "media_replaced", "submit", "approve", "reject", "publish",
+                       "pause", "resume", "end", "archive", "reopen")],
         _event("campaign.updated", Category.ADVERTISING, BUSINESS, ["revision", "fields"]),
         *[_event(f"campaign.{name}", Category.ADVERTISING, BUSINESS, ["from_status", "revision", "reason"])
           for name in ("submitted", "withdrawn", "approved", "rejected", "activated", "paused", "resumed",

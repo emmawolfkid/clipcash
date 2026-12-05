@@ -14147,3 +14147,249 @@ msgstr "lugha inayopendelewa"
 
 msgid "Chosen with the language switch. Empty: no choice yet."
 msgstr "Huchaguliwa kwa kitufe cha kubadili lugha. Tupu: bado hakuna chaguo."
+
+msgid "Advertisements"
+msgstr "Matangazo"
+
+msgid "Upload picture"
+msgstr "Pakia picha"
+
+msgid "Choose a picture no larger than 5 MB."
+msgstr "Chagua picha isiyozidi MB 5."
+
+msgid "Choose a valid JPEG, PNG or WebP picture, 64 to 4096 pixels per side and at most 12 megapixels."
+msgstr "Chagua picha halali ya JPEG, PNG au WebP, yenye pikseli 64 hadi 4096 kwa kila upande na isiyozidi megapikseli 12."
+
+msgid "Advertisement updated."
+msgstr "Tangazo limesasishwa."
+
+msgid "Reopen this advertisement before changing its configuration."
+msgstr "Rudisha tangazo hili kwenye rasimu kabla ya kubadili mipangilio."
+
+msgid "Confirm this permanent action."
+msgstr "Thibitisha hatua hii ya kudumu."
+
+msgid "This advertisement changed. Reload it before continuing."
+msgstr "Tangazo hili limebadilika. Pakia ukurasa upya kabla ya kuendelea."
+
+msgid "Provide both a destination URL and a call-to-action label, or leave both empty."
+msgstr "Weka anwani ya kiungo pamoja na maandishi ya kitufe, au acha vyote wazi."
+
+msgid "Advertiser approval is required."
+msgstr "Mtangazaji lazima aidhinishwe."
+
+msgid "The campaign must be approved and active or scheduled."
+msgstr "Kampeni lazima iidhinishwe na iwe hai au imepangiwa muda."
+
+msgid "Campaign approval is out of date."
+msgstr "Idhini ya kampeni haihusu toleo la sasa."
+
+msgid "The advertisement has ended."
+msgstr "Tangazo limekwisha."
+
+msgid "Approved, ready media is required."
+msgstr "Picha au video iliyo tayari na kuidhinishwa inahitajika."
+
+msgid "Verified campaign funding is required."
+msgstr "Ufadhili wa kampeni uliothibitishwa unahitajika."
+
+msgid "Advertisement not found."
+msgstr "Tangazo halikupatikana."
+
+msgid "Advertisement dates must be inside the campaign schedule, with the end after the start."
+msgstr "Tarehe za tangazo lazima ziwe ndani ya muda wa kampeni, na mwisho uwe baada ya mwanzo."
+
+msgid "Picture advertisements cannot use video or skip settings."
+msgstr "Matangazo ya picha hayawezi kutumia video au mipangilio ya kuruka tangazo."
+
+msgid "Mid-roll timing must be between 30 and 7200 seconds."
+msgstr "Muda wa kuanza tangazo katikati ya video lazima uwe sekunde 30 hadi 7200."
+
+msgid "Mid-roll timing applies only during member video."
+msgstr "Muda wa tangazo la katikati unatumika tu ndani ya video ya mwanachama."
+
+msgid "Enter an HTTP or HTTPS destination without embedded credentials."
+msgstr "Weka anwani ya HTTP au HTTPS isiyo na jina la kuingia au nenosiri."
+
+msgid "Sponsored banners require picture media."
+msgstr "Mabango yanayodhaminiwa yanahitaji picha."
+
+msgid "Replace the media when changing advertisement type."
+msgstr "Badilisha picha au video unapobadili aina ya tangazo."
+
+msgid "Skip time must be between 5 and 60 seconds."
+msgstr "Muda wa kuruhusu kuruka tangazo lazima uwe sekunde 5 hadi 60."
+
+msgid "Skip time must be shorter than the video."
+msgstr "Muda wa kuruhusu kuruka lazima uwe mfupi kuliko video."
+
+msgid "This action is not available in the current state."
+msgstr "Hatua hii haipatikani katika hali ya sasa."
+
+msgid "Advertisement approval is required."
+msgstr "Idhini ya tangazo inahitajika."
+
+msgid "Choose an approved advertiser and an unfinished campaign."
+msgstr "Chagua mtangazaji aliyeidhinishwa na kampeni ambayo haijamalizika."
+
+msgid "A different reviewer must review this advertisement."
+msgstr "Mkaguzi mwingine lazima akague tangazo hili."
+
+msgid "Choose picture advertisement type before uploading a picture."
+msgstr "Chagua aina ya tangazo la picha kabla ya kupakia picha."
+
+msgid "Campaign type"
+msgstr "Aina ya kampeni"
+
+msgid "Advertisement name"
+msgstr "Jina la tangazo"
+
+msgid "Advertisement title"
+msgstr "Kichwa cha tangazo"
+
+msgid "Short promotional description"
+msgstr "Maelezo mafupi ya tangazo"
+
+msgid "Advertisement type"
+msgstr "Aina ya tangazo"
+
+msgid "Advertisement placement"
+msgstr "Mahali pa tangazo"
+
+msgid "Destination URL"
+msgstr "Anwani ya kiungo"
+
+msgid "Call-to-action label"
+msgstr "Maandishi ya kitufe cha hatua"
+
+msgid "Picture display duration (seconds)"
+msgstr "Muda wa kuonyesha picha (sekunde)"
+
+msgid "Placement priority"
+msgstr "Kipaumbele cha tangazo"
+
+msgid "Eligible for rotation"
+msgstr "Linaweza kuonyeshwa kwa kupokezana"
+
+msgid "Maximum advertisements per member session"
+msgstr "Idadi ya juu ya matangazo kwa kipindi cha mwanachama"
+
+msgid "Allow skip after (seconds)"
+msgstr "Ruhusu kuruka baada ya (sekunde)"
+
+msgid "Mid-roll starts after (seconds)"
+msgstr "Tangazo la katikati lianze baada ya (sekunde)"
+
+msgid "Promotional advertising (no viewing rewards)"
+msgstr "Matangazo ya biashara (bila zawadi za kutazama)"
+
+msgid "Picture"
+msgstr "Picha"
+
+msgid "Before member video"
+msgstr "Kabla ya video ya mwanachama"
+
+msgid "During member video"
+msgstr "Katikati ya video ya mwanachama"
+
+msgid "After member video"
+msgstr "Baada ya video ya mwanachama"
+
+msgid "Rotating sponsored banner"
+msgstr "Bango linalodhaminiwa la kupokezana"
+
+msgid "Ended"
+msgstr "Limekwisha"
+
+msgid "Create advertisement"
+msgstr "Unda tangazo"
+
+msgid "Choose the advertiser's campaign. Advertisement dates and eligibility stay within its approved limits."
+msgstr "Chagua kampeni ya mtangazaji. Tarehe na ustahiki wa tangazo hubaki ndani ya mipaka iliyoidhinishwa ya kampeni."
+
+msgid "Publication saves an approved advertisement. Automatic member delivery is not enabled yet. Performance tracking is not available yet."
+msgstr "Kuchapisha huhifadhi tangazo lililoidhinishwa. Kuonyesha matangazo moja kwa moja kwa wanachama bado hakujawashwa. Ufuatiliaji wa matokeo bado haupatikani."
+
+msgid "Advertisement preview"
+msgstr "Hakiki ya tangazo"
+
+msgid "Sponsored banner preview"
+msgstr "Hakiki ya bango linalodhaminiwa"
+
+msgid "Timed advertisement preview"
+msgstr "Hakiki ya tangazo lenye muda"
+
+msgid "Media not ready"
+msgstr "Picha au video haiko tayari"
+
+msgid "Preview only: no impressions, expenditure, viewing sessions or rewards are recorded."
+msgstr "Hakiki tu: hakuna maonyesho, matumizi, vipindi vya kutazama au zawadi zinazorekodiwa."
+
+msgid "Configuration"
+msgstr "Mipangilio"
+
+msgid "Media"
+msgstr "Picha au video"
+
+msgid "Media ready"
+msgstr "Picha au video iko tayari"
+
+msgid "Manage advertisement"
+msgstr "Simamia tangazo"
+
+msgid "Review notes / reason"
+msgstr "Maelezo ya ukaguzi / sababu"
+
+msgid "End advertisement"
+msgstr "Maliza tangazo"
+
+msgid "Lifecycle history"
+msgstr "Historia ya hatua"
+
+msgid "Configure advertisement"
+msgstr "Weka mipangilio ya tangazo"
+
+msgid "Save a draft, preview it, then submit for independent review. Automatic delivery is not enabled yet."
+msgstr "Hifadhi rasimu, ihakiki, kisha iwasilishe ikaguliwe na mtu mwingine. Kuonyesha matangazo moja kwa moja bado hakujawashwa."
+
+msgid "Pictures: JPEG, PNG or WebP, up to 5 MB, 64–4096 pixels per side, at most 12 megapixels. Times use the platform timezone."
+msgstr "Picha: JPEG, PNG au WebP, hadi MB 5, pikseli 64–4096 kwa kila upande, hadi megapikseli 12. Saa hutumia ukanda wa saa wa mfumo."
+
+msgid "Upload a promotional video"
+msgstr "Pakia video ya tangazo"
+
+msgid "Authorize a video for this advertiser"
+msgstr "Ruhusu video kwa mtangazaji huyu"
+
+msgid "Upload and approve the video in Video management, then authorize it for this advertiser and select it here. New uploads remain drafts until approved."
+msgstr "Pakia na uidhinishe video katika Usimamizi wa video, kisha iruhusu kwa mtangazaji huyu na uichague hapa. Video mpya hubaki rasimu hadi ziidhinishwe."
+
+msgid "Advanced settings"
+msgstr "Mipangilio ya ziada"
+
+msgid "Search advertisements"
+msgstr "Tafuta matangazo"
+
+msgid "Name, advertiser or campaign"
+msgstr "Jina, mtangazaji au kampeni"
+
+msgid "Publication status"
+msgstr "Hali ya uchapishaji"
+
+msgid "Within schedule"
+msgstr "Ndani ya muda uliopangwa"
+
+msgid "No advertisements match these filters."
+msgstr "Hakuna matangazo yanayolingana na vichujio hivi."
+
+msgid "Updated"
+msgstr "Limesasishwa"
+
+msgid "Save a draft, submit for review, then another reviewer approves it. Promotional advertisements are configured separately and are not delivered automatically yet."
+msgstr "Hifadhi rasimu, iwasilishe kwa ukaguzi, kisha mkaguzi mwingine aiidhinishe. Matangazo ya biashara huwekewa mipangilio kando na bado hayaonyeshwi moja kwa moja."
+
+msgid "The campaign's video must remain authorized, approved and ready."
+msgstr "Video ya kampeni lazima iendelee kuruhusiwa, kuidhinishwa na kuwa tayari."
+
+msgid "Advertisement-only videos cannot be used for sponsored viewing campaigns."
+msgstr "Video za matangazo pekee haziwezi kutumika katika kampeni za kutazama zinazodhaminiwa."

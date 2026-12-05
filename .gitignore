@@ -59,3 +59,4 @@ Thumbs.db
 
 # PRD-04: private payment evidence (member uploads); never committed, never web-served
 private/
+private_ads/

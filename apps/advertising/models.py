@@ -181,6 +181,7 @@ class Campaign(BaseModel):
 
     class Kind(models.TextChoices):
         VIDEO_VIEW = "VIDEO_VIEW", _("Sponsored video view")
+        PROMOTIONAL = "PROMOTIONAL", _("Promotional advertising (no viewing rewards)")
 
     class Funding(models.TextChoices):
         # FIN-01: UNFUNDED, or VERIFIED with the campaign.funding_committed entry that funded it
@@ -194,7 +195,7 @@ class Campaign(BaseModel):
     name = models.CharField(_("name"), max_length=120)
     description = models.TextField(_("description"), max_length=2000, blank=True)
     kind = models.CharField(_("campaign type"), max_length=12, choices=Kind.choices, default=Kind.VIDEO_VIEW)
-    video = models.ForeignKey("videos.Video", on_delete=models.PROTECT, related_name="campaigns")
+    video = models.ForeignKey("videos.Video", on_delete=models.PROTECT, related_name="campaigns", null=True, blank=True)
     starts_at = models.DateTimeField(_("starts"))
     ends_at = models.DateTimeField(_("ends"))
     # Targeting: empty = any member with an active membership.
@@ -236,11 +237,14 @@ class Campaign(BaseModel):
         ]
         constraints = [
             models.CheckConstraint(condition=~Q(name=""), name="adv_campaign_name_not_blank"),
+            models.CheckConstraint(condition=Q(kind="PROMOTIONAL", video__isnull=True) |
+                                   Q(kind="VIDEO_VIEW", video__isnull=False), name="adv_campaign_video_kind"),
             models.CheckConstraint(condition=Q(ends_at__gt=F("starts_at")), name="adv_campaign_dates_ordered"),
             models.CheckConstraint(condition=Q(max_views_per_member__gte=1, max_views_per_member__lte=10),
                                    name="adv_campaign_frequency_range"),
-            models.CheckConstraint(condition=Q(demo_budget_amount__gt=0) & Q(demo_reward_per_view__gt=0)
-                                   & Q(demo_reward_per_view__lte=F("demo_budget_amount")),
+            models.CheckConstraint(condition=(Q(kind="VIDEO_VIEW", demo_budget_amount__gt=0, demo_reward_per_view__gt=0)
+                                   & Q(demo_reward_per_view__lte=F("demo_budget_amount")))
+                                   | Q(kind="PROMOTIONAL", demo_budget_amount=0, demo_reward_per_view=0, video__isnull=True),
                                    name="adv_campaign_demo_budget_valid"),
             models.CheckConstraint(condition=Q(demo_currency="TZS"), name="adv_campaign_currency_supported"),
             # FIN-01 financial firewall: VERIFIED only with the ledger entry that committed verified funds
@@ -279,3 +283,85 @@ class Campaign(BaseModel):
     @property
     def demo_view_capacity(self):
         return self.demo_budget_amount // self.demo_reward_per_view if self.demo_reward_per_view else 0
+
+
+class Advertisement(BaseModel):
+    """Reviewed promotional configuration; never a watch session or financial entry."""
+
+    class Type(models.TextChoices):
+        PICTURE = "PICTURE", _("Picture")
+        VIDEO = "VIDEO", _("Video")
+
+    class Placement(models.TextChoices):
+        PRE_ROLL = "PRE_ROLL", _("Before member video")
+        MID_ROLL = "MID_ROLL", _("During member video")
+        POST_ROLL = "POST_ROLL", _("After member video")
+        BANNER = "BANNER", _("Rotating sponsored banner")
+
+    class Status(models.TextChoices):
+        DRAFT = "DRAFT", _("Draft")
+        SUBMITTED = "SUBMITTED", _("Awaiting review")
+        APPROVED = "APPROVED", _("Approved")
+        PUBLISHED = "PUBLISHED", _("Published")
+        PAUSED = "PAUSED", _("Paused")
+        REJECTED = "REJECTED", _("Changes requested")
+        ENDED = "ENDED", _("Ended")
+        ARCHIVED = "ARCHIVED", _("Archived")
+
+    campaign = models.ForeignKey(Campaign, on_delete=models.PROTECT, related_name="advertisements")
+    name = models.CharField(_("Advertisement name"), max_length=120)
+    title = models.CharField(_("Advertisement title"), max_length=150)
+    description = models.CharField(_("Short promotional description"), max_length=500, blank=True)
+    media_type = models.CharField(_("Advertisement type"), max_length=7, choices=Type.choices)
+    # Private storage key, never a URL or a user-supplied filesystem path.
+    image_key = models.CharField(max_length=80, blank=True, editable=False)
+    video = models.ForeignKey("videos.Video", on_delete=models.PROTECT, related_name="advertisements",
+                              null=True, blank=True)
+    placement = models.CharField(_("Advertisement placement"), max_length=9, choices=Placement.choices)
+    starts_at = models.DateTimeField(_("Starts"))
+    ends_at = models.DateTimeField(_("Ends"))
+    destination_url = models.URLField(_("Destination URL"), max_length=500, blank=True)
+    cta_label = models.CharField(_("Call-to-action label"), max_length=50, blank=True)
+    display_seconds = models.PositiveSmallIntegerField(_("Picture display duration (seconds)"), default=10)
+    priority = models.PositiveSmallIntegerField(_("Placement priority"), default=100)
+    rotation_enabled = models.BooleanField(_("Eligible for rotation"), default=True)
+    frequency_limit = models.PositiveSmallIntegerField(_("Maximum advertisements per member session"), default=3)
+    skip_after_seconds = models.PositiveSmallIntegerField(_("Allow skip after (seconds)"), null=True, blank=True)
+    midroll_after_seconds = models.PositiveSmallIntegerField(_("Mid-roll starts after (seconds)"), null=True, blank=True)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.DRAFT, editable=False)
+    revision = models.PositiveIntegerField(default=1, editable=False)
+    approved_revision = models.PositiveIntegerField(null=True, blank=True, editable=False)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    configured_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", null=True, blank=True)
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    review_notes = models.CharField(max_length=500, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["status", "placement", "starts_at", "ends_at"], name="adv_creative_delivery_idx")]
+        constraints = [
+            models.CheckConstraint(condition=Q(ends_at__gt=F("starts_at")), name="adv_creative_dates"),
+            models.CheckConstraint(condition=~Q(name="") & ~Q(title=""), name="adv_creative_names"),
+            models.CheckConstraint(condition=~Q(status__in=["SUBMITTED", "APPROVED", "PUBLISHED", "PAUSED"]) |
+                                   (Q(media_type="PICTURE") & ~Q(image_key="")) |
+                                   Q(media_type="VIDEO", video__isnull=False), name="adv_creative_media_required"),
+            models.CheckConstraint(condition=Q(media_type__in=["PICTURE", "VIDEO"]), name="adv_creative_type"),
+            models.CheckConstraint(condition=Q(placement__in=["PRE_ROLL", "MID_ROLL", "POST_ROLL", "BANNER"]), name="adv_creative_placement"),
+            models.CheckConstraint(condition=~Q(placement="BANNER") | Q(media_type="PICTURE"), name="adv_creative_banner_picture"),
+            models.CheckConstraint(condition=(Q(media_type="PICTURE", video__isnull=True) | Q(media_type="VIDEO", image_key="")), name="adv_creative_media_exclusive"),
+            models.CheckConstraint(condition=Q(display_seconds__gte=3, display_seconds__lte=60, priority__lte=1000, frequency_limit__gte=1, frequency_limit__lte=10), name="adv_creative_bounds"),
+            models.CheckConstraint(condition=Q(status__in=["DRAFT", "SUBMITTED", "APPROVED", "PUBLISHED", "PAUSED", "REJECTED", "ENDED", "ARCHIVED"]), name="adv_creative_status"),
+            models.CheckConstraint(condition=~Q(status__in=["APPROVED", "PUBLISHED", "PAUSED"]) | Q(approved_revision=F("revision"), approved_revision__isnull=False, reviewed_by__isnull=False, reviewed_at__isnull=False), name="adv_creative_reviewed"),
+        ]
+
+    def __str__(self):
+        return self.name
+
+    @property
+    def organization(self):
+        return self.campaign.organization
+
+    @property
+    def is_editable(self):
+        return self.status in (self.Status.DRAFT, self.Status.REJECTED)

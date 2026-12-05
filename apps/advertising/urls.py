@@ -1,10 +1,16 @@
 from django.urls import path
 
 from . import views
+from .creative_views import AdvertisementView
 
 app_name = "advertising"
 
 urlpatterns = [
+    path("advertisements/", AdvertisementView.as_view(staff_surface=False), name="advertisements"),
+    path("advertisements/new/", AdvertisementView.as_view(page="create", staff_surface=False), name="advertisement_create"),
+    path("advertisements/<uuid:pk>/", AdvertisementView.as_view(page="detail", staff_surface=False), name="advertisement"),
+    path("advertisements/<uuid:pk>/edit/", AdvertisementView.as_view(page="edit", staff_surface=False), name="advertisement_edit"),
+    path("advertisements/<uuid:pk>/picture/", AdvertisementView.as_view(page="media", staff_surface=False), name="advertisement_media"),
     path("", views.HomeView.as_view(), name="home"),
     path("new/", views.OnboardView.as_view(), name="onboard"),
     path("invitations/<uuid:invitation_id>/<str:response>/", views.InvitationResponseView.as_view(),

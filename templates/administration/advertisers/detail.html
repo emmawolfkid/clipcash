@@ -64,6 +64,7 @@
 </section>
 {% endif %}
 <section class="workspace-section"><h2 class="workspace-section__title">{% translate "Campaigns" %}</h2>
+  <p><a href="{% url 'administration:advertisements' %}?q={{ organization.display_name|urlencode }}">{% translate "Advertisements" %}</a></p>
   {% include "components/campaign_report.html" %}
   {% if campaigns %}<ul class="list">{% for c in campaigns %}<li class="list__item"><a href="{% url 'administration:campaign_review' c.pk %}">{{ c.name }}</a> <span class="badge badge--{{ c.status|lower }}">{{ c.get_status_display }}</span></li>{% endfor %}</ul>{% endif %}
 </section>

@@ -58,6 +58,7 @@ class Video(BaseModel):
         ARCHIVED = "ARCHIVED", _("Archived")
 
     title = models.CharField(_("title"), max_length=150)
+    advertisement_only = models.BooleanField(default=False, editable=False)
     slug = models.SlugField(_("slug"), max_length=160, unique=True)
     description = models.TextField(_("description"), max_length=3000, blank=True)
     category = models.ForeignKey(VideoCategory, verbose_name=_("category"), null=True, blank=True,

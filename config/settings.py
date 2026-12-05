@@ -635,6 +635,10 @@ HEALTH_CHECK_PATH = "/healthz"
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / "media"
 
+# ADS-01: must be outside public/static media and excluded from web-server aliases.
+ADVERTISEMENT_PRIVATE_ROOT = env("DJANGO_ADVERTISEMENT_PRIVATE_ROOT", default=str(BASE_DIR / "private_ads"))
+ADVERTISEMENT_IMAGE_MAX_BYTES = 5 * 1024 * 1024
+
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 

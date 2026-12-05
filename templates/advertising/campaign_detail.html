@@ -36,18 +36,19 @@
       <h2 class="workspace-section__title">{% translate "Targeting" %}</h2>
       <dl class="details">
         <dt>{% translate "Audience" %}</dt><dd>{% if plans %}{% for plan in plans %}{{ plan.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% else %}{% translate "All members with an active membership" %}{% endif %}</dd>
-        <dt>{% translate "Views per member" %}</dt><dd>{{ campaign.max_views_per_member }}</dd>
+        {% if campaign.kind == 'VIDEO_VIEW' %}<dt>{% translate "Views per member" %}</dt><dd>{{ campaign.max_views_per_member }}</dd>{% endif %}
       </dl>
     </section>
   </div>
-  <section>
+  {% if campaign.video_id %}<section>
     <h2 class="workspace-section__title">{% translate "Video" %}</h2>
     <p>{{ campaign.video.title }}</p>
     {% include "components/preview_player.html" %}
     {% if campaign.status == "SCHEDULED" or campaign.status == "ACTIVE" %}<p class="workspace-note">{% if eligibility %}{% translate "Shown to eligible members." %}{% else %}{% translate "Not shown to members right now:" %} {{ eligibility_message }}{% endif %}</p>{% endif %}
-  </section>
+  </section>{% endif %}
 </div>
-
+{% include "components/advertisement_campaign_list.html" %}
+{% if campaign.kind == "VIDEO_VIEW" %}
 <section class="workspace-section" aria-labelledby="performance-title">
   <h2 class="workspace-section__title" id="performance-title">{% translate "Performance" %}</h2>
   {% if not campaign.activated_at and performance.viewing.sessions.value == 0 %}
@@ -81,6 +82,7 @@
   {% include "components/demo_budget_notice.html" %}
 </section>
 
+{% endif %}
 {% if campaign.status != "ARCHIVED" %}
 <section class="workspace-section campaign-closing">
   <h2 class="workspace-section__title">{% if campaign.status == "COMPLETED" or campaign.status == "CANCELLED" %}{% translate "Archive this campaign" %}{% else %}{% translate "End this campaign" %}{% endif %}</h2>

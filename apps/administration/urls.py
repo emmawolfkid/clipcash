@@ -8,10 +8,16 @@ from apps.support import console as support
 
 from . import memberships as membership_console
 from . import views
+from apps.advertising.creative_views import AdvertisementView
 
 app_name = "administration"
 
 urlpatterns = [
+    path("advertisements/", AdvertisementView.as_view(), name="advertisements"),
+    path("advertisements/new/", AdvertisementView.as_view(page="create"), name="advertisement_create"),
+    path("advertisements/<uuid:pk>/", AdvertisementView.as_view(page="detail"), name="advertisement"),
+    path("advertisements/<uuid:pk>/edit/", AdvertisementView.as_view(page="edit"), name="advertisement_edit"),
+    path("advertisements/<uuid:pk>/picture/", AdvertisementView.as_view(page="media"), name="advertisement_media"),
     path("", views.OverviewView.as_view(), name="overview"),
     path("settings/", views.SettingsHubView.as_view(), name="settings"),
     path("health/", views.HealthView.as_view(), name="health"),

@@ -1,6 +1,7 @@
 # Runtime dependencies. Versions match the verified local environment (Python 3.13).
 
 Django==5.2.18
+Pillow==13.0.0
 django-environ==0.14.0
 psycopg[binary]==3.3.6
 

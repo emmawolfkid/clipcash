@@ -1,0 +1,17 @@
+{% extends layout %}{% load i18n static %}
+{% block title %}{% translate "Configure advertisement" %}{% endblock %}
+{% block page_styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/pages/advertising/advertisements.css' %}">{% endblock %}
+{% block page_scripts %}<script src="{% static 'js/advertisement-form.js' %}" defer></script>{% endblock %}
+{% block member_content %}{% block console_content %}
+<div class="page-heading"><h1 class="page-title">{% translate "Configure advertisement" %}</h1><a href="{{ list_url }}">{% translate "Advertisements" %}</a></div>
+<p>{{ campaign.organization.display_name }} · {{ campaign.name }}</p>
+<p class="notice">{% translate "Save a draft, preview it, then submit for independent review. Automatic delivery is not enabled yet." %}</p>
+<form method="post" enctype="multipart/form-data" class="form ad-form" data-ad-form>{% csrf_token %}<input type="hidden" name="campaign" value="{{ campaign.pk }}"><input type="hidden" name="revision" value="{{ item.revision|default:0 }}">
+{{ form.non_field_errors }}
+<div class="ad-fields">{% for field in form.basic %}<div class="form-field" data-ad-field="{{ field.name }}">{{ field.as_field_group }}</div>{% endfor %}</div>
+<p>{% translate "Pictures: JPEG, PNG or WebP, up to 5 MB, 64–4096 pixels per side, at most 12 megapixels. Times use the platform timezone." %}</p>
+{% if staff_surface %}<p><a href="{% url 'administration:video_create' %}?advertiser={{ campaign.organization.pk }}">{% translate "Upload a promotional video" %}</a> · <a href="{% url 'administration:advertiser_review' campaign.organization.pk %}">{% translate "Authorize a video for this advertiser" %}</a></p><p>{% translate "Upload and approve the video in Video management, then authorize it for this advertiser and select it here. New uploads remain drafts until approved." %}</p>{% endif %}
+<details{% if form.errors %} open{% endif %}><summary>{% translate "Advanced settings" %}</summary><div class="ad-fields">{% for field in form.advanced %}<div class="form-field" data-ad-field="{{ field.name }}">{{ field.as_field_group }}</div>{% endfor %}</div></details>
+<div class="settings-actions"><button class="button" type="submit">{% translate "Save draft" %}</button></div>
+</form>
+{% endblock %}{% endblock %}

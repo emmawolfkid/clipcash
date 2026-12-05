@@ -5,6 +5,7 @@
     <a class="app-sidebar__brand" href="{% if organization %}{% url 'advertising:organization' organization.pk %}{% else %}{% url 'advertising:home' %}{% endif %}">{% include "components/wordmark.html" %}<span class="app-sidebar__tagline">{% translate "Advertiser workspace" %}</span></a>
     {% with url_name=request.resolver_match.url_name %}
     <nav id="member-menu" class="app-nav" aria-label="{% translate 'Advertiser menu' %}">
+      <ul class="app-nav__list"><li><a class="app-nav__link" href="{% url 'advertising:advertisements' %}">{% include "components/nav_icon.html" with icon="film" %}<span class="app-nav__label">{% translate "Advertisements" %}</span></a></li></ul>
       {% if organization %}
       <p class="app-nav__group app-nav__group--quiet" id="adv-nav-overview">{% translate "Overview" %}</p>
       <ul class="app-nav__list" aria-labelledby="adv-nav-overview">

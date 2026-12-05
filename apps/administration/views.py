@@ -399,7 +399,16 @@ class VideoCreateView(View):
         form = self._form(request.POST, request.FILES)
         if form.is_valid():
             try:
-                video = videos.create_video(request.user, **form.video_values())
+                organization = None
+                if request.GET.get("advertiser"):
+                    if not (advertising.can_manage_campaigns(request.user) and advertising.can_manage_advertiser_videos(request.user)):
+                        raise PermissionDenied
+                    organization = get_object_or_404(Organization, pk=request.GET["advertiser"])
+                from django.db import transaction
+                with transaction.atomic():
+                    video = videos.create_video(request.user, advertisement_only=organization is not None, **form.video_values())
+                    if organization:
+                        advertising.grant_video(request.user, organization, video)
             except (ValidationError, videos.VideoError) as error:
                 _form_errors(form, error)
                 return self._render(request, form)
@@ -892,7 +901,7 @@ class StaffCampaignFormView(View):
             values, plans = form.values()
             try:
                 with transaction.atomic():
-                    if not advertising.video_authorized(organization, values["video"]):
+                    if values.get("video") and not advertising.video_authorized(organization, values["video"]):
                         advertising.grant_video(request.user, organization, values["video"])
                     if campaign is None:
                         campaign = advertising.create_campaign(request.user, organization, target_plans=plans,
