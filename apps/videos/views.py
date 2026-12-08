@@ -4,6 +4,7 @@ from django.contrib.auth.views import redirect_to_login
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.http import Http404
+from django.middleware.csrf import get_token
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.decorators import method_decorator
 from django.utils.translation import gettext_lazy as _
@@ -100,6 +101,7 @@ class VideoDetailView(View):
             return _catalogue_refusal(request, "entitlement_missing")
         # Playback keeps its own authoritative check; signed player URLs are issued only there.
         reason, playback = services.authorize_playback(request.user, video)
+        get_token(request)
         return render(request, self.template_name, {
             "video": video, "thumbnail": services.thumbnail_url(video), "playback": playback,
             "playback_reason": reason, "playback_message": REASON_MESSAGES.get(reason, ""), "nav": "videos",

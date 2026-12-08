@@ -336,10 +336,12 @@ class Advertisement(BaseModel):
     reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", null=True, blank=True)
     reviewed_at = models.DateTimeField(null=True, blank=True)
     review_notes = models.CharField(max_length=500, blank=True)
+    last_selected_at = models.DateTimeField(null=True, blank=True, editable=False)
 
     class Meta:
         ordering = ["-created_at"]
-        indexes = [models.Index(fields=["status", "placement", "starts_at", "ends_at"], name="adv_creative_delivery_idx")]
+        indexes = [models.Index(fields=["status", "placement", "starts_at", "ends_at"], name="adv_creative_delivery_idx"),
+                   models.Index(fields=["status", "placement", "priority", "last_selected_at"], name="ad_rotation_order_idx")]
         constraints = [
             models.CheckConstraint(condition=Q(ends_at__gt=F("starts_at")), name="adv_creative_dates"),
             models.CheckConstraint(condition=~Q(name="") & ~Q(title=""), name="adv_creative_names"),
@@ -365,3 +367,67 @@ class Advertisement(BaseModel):
     @property
     def is_editable(self):
         return self.status in (self.Status.DRAFT, self.Status.REJECTED)
+
+
+class AdvertisementSession(BaseModel):
+    """Two-hour, authenticated browser session; no reward or billing relationship."""
+    member = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="advertisement_sessions")
+    browser_digest = models.CharField(max_length=64, editable=False)
+    expires_at = models.DateTimeField()
+    window_started_at = models.DateTimeField()
+    window_requests = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        indexes = [models.Index(fields=["member", "browser_digest", "expires_at"], name="ad_session_member_idx"),
+                   models.Index(fields=["expires_at"], name="ad_session_expiry_idx")]
+        constraints = [models.CheckConstraint(condition=Q(expires_at__gt=F("created_at")), name="ad_session_expiry")]
+
+
+class AdvertisementContext(BaseModel):
+    session = models.ForeignKey(AdvertisementSession, on_delete=models.CASCADE, related_name="contexts")
+    video = models.ForeignKey("videos.Video", on_delete=models.PROTECT, related_name="advertisement_contexts")
+    original_started_at = models.DateTimeField(null=True, blank=True)
+    original_completed_at = models.DateTimeField(null=True, blank=True)
+    last_position_ms = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["session", "video"], name="ad_context_video_unique")]
+
+
+class AdvertisementDelivery(BaseModel):
+    class State(models.TextChoices):
+        SELECTED = "SELECTED", _("Selected")
+        PRESENTED = "PRESENTED", _("Presented")
+        STARTED = "STARTED", _("Started")
+        COMPLETED = "COMPLETED", _("Completed")
+        SKIPPED = "SKIPPED", _("Skipped")
+        FAILED = "FAILED", _("Failed")
+
+    context = models.ForeignKey(AdvertisementContext, on_delete=models.CASCADE, related_name="deliveries")
+    advertisement = models.ForeignKey(Advertisement, on_delete=models.PROTECT, related_name="deliveries")
+    revision = models.PositiveIntegerField()
+    placement = models.CharField(max_length=9, choices=Advertisement.Placement.choices)
+    slot = models.PositiveSmallIntegerField(default=0)
+    state = models.CharField(max_length=10, choices=State.choices, default=State.SELECTED)
+    expires_at = models.DateTimeField()
+    presented_at = models.DateTimeField(null=True, blank=True)
+    started_at = models.DateTimeField(null=True, blank=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+    clicked_at = models.DateTimeField(null=True, blank=True)
+    last_sequence = models.PositiveSmallIntegerField(default=0)
+    last_position_ms = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["context", "placement", "slot"], name="ad_delivery_slot_unique"),
+            models.CheckConstraint(condition=Q(placement__in=["PRE_ROLL", "MID_ROLL", "POST_ROLL", "BANNER"]), name="ad_delivery_placement"),
+            models.CheckConstraint(condition=Q(state__in=["SELECTED", "PRESENTED", "STARTED", "COMPLETED", "SKIPPED", "FAILED"]), name="ad_delivery_state"),
+            models.CheckConstraint(condition=Q(expires_at__gt=F("created_at")), name="ad_delivery_expiry"),
+            models.CheckConstraint(condition=Q(placement="BANNER") | Q(slot=0), name="ad_delivery_timed_once"),
+        ]
+        indexes = [models.Index(fields=["advertisement", "context"], name="ad_delivery_frequency_idx")]
+
+
+class AdvertisementRotation(models.Model):
+    """One mutex per placement, shared across members and application processes."""
+    placement = models.CharField(primary_key=True, max_length=9, choices=Advertisement.Placement.choices)

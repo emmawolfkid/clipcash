@@ -29,4 +29,5 @@ class AdvertisementMigrationTests(TransactionTestCase):
             self.assertFalse(Advertisement.objects.exists())
             self.assertFalse(after.video.advertisement_only)
         finally:
-            MigrationExecutor(connection).migrate(new)
+            executor = MigrationExecutor(connection)
+            executor.migrate(executor.loader.graph.leaf_nodes())

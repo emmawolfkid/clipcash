@@ -1,0 +1,13 @@
+{% load i18n %}
+<section id="advertisement-player" data-endpoint="{% url 'advertising:delivery' %}" data-video="{{ video.pk }}"
+ data-advertisement="{% translate 'Advertisement' %}" data-sponsored="{% translate 'Sponsored' %}"
+ data-remaining="{% translate 'seconds remaining' %}" data-skip="{% translate 'Skip ad' %}"
+ data-continue="{% translate 'Continue video' %}" data-play="{% translate 'Play advertisement' %}"
+ data-pause="{% translate 'Pause advertisement' %}"
+ data-unavailable="{% translate 'Advertisement unavailable. Continue watching your video.' %}"
+ data-wait="{% translate 'Preparing playback…' %}">
+ <button class="button ad-start" type="button">{% translate 'Start video' %}</button>
+ <p class="ad-status" role="status" aria-live="polite"></p>
+ <section class="member-ad member-ad--timed" aria-label="{% translate 'Advertisement' %}" hidden></section>
+ <section class="member-ad member-ad--banner" aria-label="{% translate 'Sponsored' %}" hidden></section>
+</section>

@@ -13,6 +13,7 @@ from django.views import View
 from apps.accounts.access import _deny_or_redirect
 from apps.administration.views import console_links
 from apps.audit.models import AuditEvent
+from apps.core import features
 
 from . import creatives, creative_media, services
 from .creative_forms import AdvertisementForm, CampaignChoiceForm
@@ -51,6 +52,7 @@ class AdvertisementView(View):
         return {"layout": "administration/layout.html" if self.staff_surface else "advertising/layout.html",
                 "can": console_links(request.user) if self.staff_surface else {}, "nav": "advertisements",
                 "list_url": self.url("advertisements"), "create_url": self.url("advertisement_create"),
+                "delivery_enabled": features.is_enabled("advertisement_delivery"),
                 "staff_surface": self.staff_surface, "can_manage": services.can_manage_campaigns(request.user) or not self.staff_surface,
                 "can_review": services.can_review_campaigns(request.user), **kwargs}
 
@@ -76,6 +78,7 @@ class AdvertisementView(View):
             for item in page:
                 item.detail_url = self.url("advertisement", pk=item.pk)
                 item.ready = creatives.media_ready(item)
+                item.delivery_reason = delivery_reason(item)
             return render(request, "advertising/ads/list.html", self.context(request, page=page,
                 statuses=Advertisement.Status.choices, types=Advertisement.Type.choices))
         if self.page == "media":
@@ -104,6 +107,7 @@ class AdvertisementView(View):
         for event in history:
             event.label = labels.get(event.action.rsplit(".", 1)[-1], _("Updated"))
         context = self.context(request, item=item, error=error,
+            delivery_reason=delivery_reason(item),
             edit_url=self.url("advertisement_edit", pk=pk), image_url=self.url("advertisement_media", pk=pk),
             preview=creatives.preview(request.user, item), ready=creatives.media_ready(item),
             preview_reason=services.preview_unavailable_reason(item.video) if item.video_id else "video_unavailable",
@@ -163,3 +167,19 @@ class AdvertisementView(View):
             return self.detail(request, pk, "; ".join(getattr(exc, "messages", [str(exc)])))
         messages.success(request, _("Advertisement updated."))
         return redirect(self.url("advertisement", pk=pk))
+
+
+def delivery_reason(item):
+    decision = creatives.delivery_eligibility(item, placement=item.placement)
+    return {
+        "ok": _("Available to eligible members during ordinary videos."),
+        "delivery_not_enabled": _("Automatic advertisement delivery is switched off."),
+        "feature_disabled": _("Advertiser features are switched off."),
+        "viewing_features_disabled": _("Video and membership features must be enabled."),
+        "not_published": _("Only a published advertisement with current approval can be delivered."),
+        "rotation_disabled": _("This advertisement is excluded from rotation."),
+        "outside_schedule": _("Outside the advertisement or campaign schedule."),
+        "campaign_not_active": _("The campaign is not active."),
+        "configuration_unavailable": _("Advertiser, campaign, media or funding requirements are not satisfied."),
+        "video_duration_unavailable": _("Video delivery requires a known duration of at most five minutes."),
+    }.get(decision.reason, _("Currently unavailable for delivery."))

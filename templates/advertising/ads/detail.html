@@ -4,7 +4,7 @@
 {% block member_content %}{% block console_content %}
 <div class="page-heading"><h1 class="page-title">{{ item.name }}</h1><a href="{{ list_url }}">{% translate "Advertisements" %}</a></div>
 <p><span class="badge badge--{{ item.status|lower }}">{{ item.get_status_display }}</span> {{ item.organization.display_name }} · {{ item.campaign.name }}</p>
-<p class="notice">{% translate "Publication saves an approved advertisement. Automatic member delivery is not enabled yet. Performance tracking is not available yet." %}</p>
+{% include 'advertising/ads/delivery_status.html' %}<p class="notice">{{ delivery_reason }}</p>
 {% if error %}<div class="errorlist" role="alert">{{ error }}</div>{% endif %}
 <div class="ad-detail"><section class="ad-card"><h2>{% translate "Advertisement preview" %}</h2><p>{% if item.placement == 'BANNER' %}{% translate "Sponsored banner preview" %}{% else %}{% translate "Timed advertisement preview" %}{% endif %} · {{ item.get_placement_display }}</p>
 {% if item.media_type == 'PICTURE' %}{% if item.image_key %}<img class="ad-picture" src="{{ image_url }}" alt="{{ item.title }}">{% else %}<p>{% translate "Media not ready" %}</p>{% endif %}{% else %}{% include 'components/preview_player.html' %}{% endif %}

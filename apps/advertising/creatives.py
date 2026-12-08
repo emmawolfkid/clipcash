@@ -1,4 +1,4 @@
-"""ADS-01 management boundary. No billing, rewards, watch sessions or member delivery."""
+"""Reviewed creative management and shared configuration eligibility. No accounting."""
 from dataclasses import dataclass
 from urllib.parse import urlsplit
 
@@ -236,11 +236,11 @@ class DeliveryDecision:
     reason: str
 
 
-def delivery_eligibility(item, *, placement, now=None):
-    """ADS-02 contract: this phase always denies member delivery, even if published.
+def delivery_eligibility(item, *, placement, now=None, member=None, original=None):
+    """Configuration gate, plus current member/original access when supplied.
 
-    ADS-02 must enforce member eligibility, session frequency and rotation in
-    addition to these configuration checks, atomically at delivery time.
+    Frequency and idempotency are enforced under session locks by delivery.select.
+    A configuration-only decision is suitable for management, not a media grant.
     """
     now = now or timezone.now()
     if not features.is_enabled("advertisers"):
@@ -249,7 +249,7 @@ def delivery_eligibility(item, *, placement, now=None):
         return DeliveryDecision(False, "not_published")
     if item.placement != placement:
         return DeliveryDecision(False, "placement_mismatch")
-    if placement == Advertisement.Placement.BANNER and not item.rotation_enabled:
+    if not item.rotation_enabled:
         return DeliveryDecision(False, "rotation_disabled")
     if not (item.starts_at <= now < item.ends_at and item.campaign.starts_at <= now < item.campaign.ends_at):
         return DeliveryDecision(False, "outside_schedule")
@@ -257,7 +257,26 @@ def delivery_eligibility(item, *, placement, now=None):
         return DeliveryDecision(False, "campaign_not_active")
     if publication_blocker(item):
         return DeliveryDecision(False, "configuration_unavailable")
-    return DeliveryDecision(False, "delivery_not_enabled")
+    if not features.is_enabled("advertisement_delivery"):
+        return DeliveryDecision(False, "delivery_not_enabled")
+    if not features.is_enabled("videos") or not features.is_enabled("memberships"):
+        return DeliveryDecision(False, "viewing_features_disabled")
+    if member is not None:
+        from apps.videos.services import playback_decision
+        if original is None or playback_decision(member, original)[0] != "ok":
+            return DeliveryDecision(False, "original_unavailable")
+        from apps.memberships.access import check_access
+        access = check_access(member, entitlement=original.required_entitlement)
+        if not access:
+            return DeliveryDecision(False, access.reason)
+        plans = item.campaign.target_plans
+        if plans.exists() and not plans.filter(pk=access.subscription.plan_id).exists():
+            return DeliveryDecision(False, "plan_not_targeted")
+        if item.campaign.kind == Campaign.Kind.VIDEO_VIEW and not services.campaign_eligibility(item.campaign, member, now):
+            return DeliveryDecision(False, "campaign_member_ineligible")
+    if item.media_type == Advertisement.Type.VIDEO and (not item.video.duration_seconds or item.video.duration_seconds > 300):
+        return DeliveryDecision(False, "video_duration_unavailable")
+    return DeliveryDecision(True, "ok")
 
 
 def preview(actor, item):

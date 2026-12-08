@@ -56,6 +56,7 @@ FEATURES = {
         Feature("memberships", _("Membership features"), False, "memberships_enabled"),
         Feature("videos", _("Video features"), False, "videos_enabled"),
         Feature("advertisers", _("Advertiser features"), False, "advertisers_enabled"),
+        Feature("advertisement_delivery", _("Automatic advertisement delivery"), False, "advertisement_delivery_enabled"),
         # FIN-01: environment-owned and approval-gated; no field and no admin control.
         Feature("real_money_rewards", _("Real-money rewards"), False, financial=True, demo_restricted=True,
                 setting="REAL_MONEY_REWARDS_ENABLED", requires_setting="REAL_MONEY_REWARDS_APPROVED"),

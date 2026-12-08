@@ -14393,3 +14393,84 @@ msgstr "Video ya kampeni lazima iendelee kuruhusiwa, kuidhinishwa na kuwa tayari
 
 msgid "Advertisement-only videos cannot be used for sponsored viewing campaigns."
 msgstr "Video za matangazo pekee haziwezi kutumika katika kampeni za kutazama zinazodhaminiwa."
+
+msgid "automatic advertisement delivery"
+msgstr "uonyeshaji wa matangazo kiotomatiki"
+
+msgid "Automatic advertisement delivery"
+msgstr "Uonyeshaji wa matangazo kiotomatiki"
+
+msgid "Show approved advertisements during ordinary member videos. Sponsored reward sessions remain separate."
+msgstr "Onyesha matangazo yaliyoidhinishwa wakati wa video za kawaida za wanachama. Vipindi vya zawadi vinaendelea kivyake."
+
+msgid "Selected"
+msgstr "Limechaguliwa"
+
+msgid "Presented"
+msgstr "Limeonyeshwa"
+
+msgid "Skipped"
+msgstr "Limerukwa"
+
+msgid "Advertisement"
+msgstr "Tangazo"
+
+msgid "seconds remaining"
+msgstr "sekunde zimebaki"
+
+msgid "Skip ad"
+msgstr "Ruka tangazo"
+
+msgid "Continue video"
+msgstr "Endelea na video"
+
+msgid "Play advertisement"
+msgstr "Cheza tangazo"
+
+msgid "Advertisement unavailable. Continue watching your video."
+msgstr "Tangazo halipatikani. Endelea kutazama video yako."
+
+msgid "Preparing playback…"
+msgstr "Video inaandaliwa…"
+
+msgid "Start video"
+msgstr "Anza video"
+
+msgid "Available to eligible members during ordinary videos."
+msgstr "Linapatikana kwa wanachama wanaostahiki wakati wa video za kawaida."
+
+msgid "Automatic advertisement delivery is switched off."
+msgstr "Uonyeshaji wa matangazo kiotomatiki umezimwa."
+
+msgid "Only a published advertisement with current approval can be delivered."
+msgstr "Tangazo lililochapishwa na lenye idhini halali pekee linaweza kuonyeshwa."
+
+msgid "This advertisement is excluded from rotation."
+msgstr "Tangazo hili halijajumuishwa katika mzunguko."
+
+msgid "Outside the advertisement or campaign schedule."
+msgstr "Nje ya ratiba ya tangazo au kampeni."
+
+msgid "Advertiser, campaign, media or funding requirements are not satisfied."
+msgstr "Masharti ya mtangazaji, kampeni, picha au video, au ufadhili hayajatimizwa."
+
+msgid "Video delivery requires a known duration of at most five minutes."
+msgstr "Video lazima iwe na muda unaojulikana usiozidi dakika tano."
+
+msgid "Currently unavailable for delivery."
+msgstr "Halipatikani kwa kuonyeshwa kwa sasa."
+
+msgid "Save a draft, preview it, then submit for independent review."
+msgstr "Hifadhi rasimu, hakiki mwonekano, kisha wasilisha kwa ukaguzi huru."
+
+msgid "Automatic advertisement delivery is enabled for ordinary member videos."
+msgstr "Uonyeshaji wa matangazo kiotomatiki umewezeshwa katika video za kawaida za wanachama."
+
+msgid "Performance tracking is not available yet."
+msgstr "Ufuatiliaji wa matokeo bado haujapatikana."
+
+msgid "Pause advertisement"
+msgstr "Sitisha tangazo kwa muda"
+
+msgid "Video and membership features must be enabled."
+msgstr "Huduma za video na uanachama lazima ziwezeshwe."

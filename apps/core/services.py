@@ -45,6 +45,7 @@ EDITABLE_FIELDS = frozenset(
         "memberships_enabled",
         "videos_enabled",
         "advertisers_enabled",
+        "advertisement_delivery_enabled",
     }
 )
 
