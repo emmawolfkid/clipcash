@@ -1,0 +1,30 @@
+.performance-filters.form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; margin-block: 1rem; max-width: none; width: 100%; align-items: end; }
+.performance-filters.form > div { min-width: 0; margin: 0; }
+.performance-filters.form label { margin: 0 0 .3rem; font-size: .9rem; }
+.performance-filters .performance-actions { grid-column: 1 / -1; justify-content: flex-start; }
+.performance-filters input, .performance-filters select { width: 100%; min-height: 44px; }
+.performance-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-block: .75rem; }
+.performance-actions .button { min-height: 44px; }
+.performance-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.performance-surface { background: #fff; border: 1px solid #dce3f0; border-radius: .75rem; padding: 1rem; min-width: 0; }
+.performance-card h2 { font-size: .85rem; color: #536580; margin: 0 0 .4rem; font-weight: 500; min-height: 2.6em; line-height: 1.3; }
+.performance-card p { font-size: 1.5rem; color: #142344; margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.performance-panel { margin-block: 1rem; }
+.performance-panel h2 { font-size: 1.1rem; margin-block: 0 .8rem; }
+.performance-scroll { overflow-x: auto; max-width: 100%; }
+.performance-scroll th, .performance-scroll td { padding: .65rem; text-align: start; vertical-align: top; overflow-wrap: normal; word-break: normal; }
+.performance-scroll .table { width: 100%; display: table; min-width: 34rem; }
+.performance-results .table { min-width: 48rem; }
+.performance-results th:first-child { min-width: 13rem; }
+.performance-row-note { display: block; color: #536580; font-size: .8rem; font-weight: 400; margin-top: .25rem; }
+.performance-chart { display: block; width: 100%; height: auto; max-height: 18rem; }
+.performance-chart__axis { stroke: #dce3f0; fill: none; stroke-width: 2; }
+.performance-chart__line { stroke: #2453d4; fill: none; stroke-width: 4; stroke-linejoin: round; }
+.performance-chart__point { fill: #2453d4; stroke: #fff; stroke-width: 2; }
+.performance-summary { list-style: none; padding: 0; margin: 0; }
+.performance-summary li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; border-bottom: 1px solid #dce3f0; padding-block: .75rem; overflow-wrap: anywhere; }
+.performance-note { color: #536580; font-size: .9rem; margin-block: .75rem; }
+.performance-panel dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem 1rem; }
+.performance-panel dd { margin: 0; font-weight: 600; }
+@media (max-width: 1024px) { .performance-filters.form, .performance-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 375px) { .performance-filters.form, .performance-cards { grid-template-columns: minmax(0, 1fr); } .performance-card, .performance-panel { padding: .75rem; } }

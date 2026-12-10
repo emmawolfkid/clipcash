@@ -1,6 +1,6 @@
 {% extends "advertising/layout.html" %}{% load i18n %}
 {% block title %}{% translate "Reports" %}{% endblock %}
-{% block member_content %}
+{% block member_content %}<p><a href="{% url 'advertising:performance' organization.pk %}">{% translate "Advertisement performance" %}</a> · {% translate "Promotional metrics are separate from verified sponsored viewing, rewards and billing." %}</p>
 {% include "advertising/_header.html" %}
 <div class="page-heading"><div class="page-heading__text"><h1 class="page-title">{% translate "Reports" %}</h1>
   <p class="page-intro">{% translate "Results come from verified viewing sessions started in this period. Small counts are shown as a range to protect viewers' privacy. Demo rewards are simulated, never money." %}</p></div></div>

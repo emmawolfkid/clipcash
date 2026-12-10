@@ -18,7 +18,7 @@
         <li><a class="app-nav__link{% if tab == 'creatives' %} is-current{% endif %}"{% if tab == 'creatives' %} aria-current="page"{% endif %} href="{% url 'advertising:creatives' organization.pk %}">{% include "components/nav_icon.html" with icon="film" %}<span class="app-nav__label">{% translate "Video creatives" %}</span></a></li>
       </ul>
       <p class="app-nav__group app-nav__group--quiet" id="adv-nav-performance">{% translate "Performance" %}</p>
-      <ul class="app-nav__list" aria-labelledby="adv-nav-performance">
+      <ul class="app-nav__list" aria-labelledby="adv-nav-performance"><li><a class="app-nav__link{% if tab == 'performance' %} is-current{% endif %}" href="{% url 'advertising:performance' organization.pk %}">{% include "components/nav_icon.html" with icon="chart" %}<span class="app-nav__label">{% translate "Advertisement performance" %}</span></a></li>
         <li><a class="app-nav__link{% if tab == 'reports' %} is-current{% endif %}"{% if tab == 'reports' %} aria-current="page"{% endif %} href="{% url 'advertising:reports' organization.pk %}">{% include "components/nav_icon.html" with icon="activity" %}<span class="app-nav__label">{% translate "Reports" %}</span></a></li>
       </ul>
       <p class="app-nav__group app-nav__group--quiet" id="adv-nav-organization">{% translate "Organization" %}</p>

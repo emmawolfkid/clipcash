@@ -117,10 +117,24 @@
         link.addEventListener("click", () => send("click")); actions.append(link);
       }
       region.append(media, text("h2", ad.title), text("p", ad.description), actions);
+      if (!isBanner) region.scrollIntoView({block: "nearest", behavior: "auto"});
       ad.started = ad.state === "STARTED";
       let sequence = ad.sequence, chain = Promise.resolve(), finished = false, loaded = false, elapsed = 0;
       let previousPosition = 0, lastTick = performance.now(), lastProgress = performance.now(), player = null;
       let lastMovement = performance.now(), pausedByUser = false;
+      let presentationSent = false;
+      function visibleFraction() {
+        const box = media.getBoundingClientRect();
+        if (document.hidden || !box.width || !box.height) return 0;
+        const width = Math.max(0, Math.min(box.right, innerWidth) - Math.max(0, box.left));
+        const height = Math.max(0, Math.min(box.bottom, innerHeight) - Math.max(0, box.top));
+        return Math.min(1, width * height / (box.width * box.height));
+      }
+      function present() {
+        if (!loaded || visibleFraction() < 0.5) return;
+        if (!presentationSent) { presentationSent = true; send("presented"); }
+        if (player && player.state.playing && !ad.started) { ad.started = true; send("started"); }
+      }
       function visibility() {
         lastTick = performance.now();
         if (document.hidden && player) player.pause();
@@ -128,7 +142,8 @@
       document.addEventListener("visibilitychange", visibility);
       function send(event) {
         const body = {action: "event", authorization: ad.authorization, event, sequence: ++sequence,
-          position: Math.floor(elapsed * 1000)};
+          position: Math.floor(elapsed * 1000), visible: !document.hidden, ready: loaded,
+          visible_fraction: visibleFraction()};
         chain = chain.then(() => api(body));
         chain.catch(() => { if (!finished) finish("failed"); });
         return chain;
@@ -148,12 +163,12 @@
       function ready() {
         if (loaded) return; loaded = true; lastTick = performance.now(); lastMovement = performance.now();
         if (!isBanner) status.textContent = "";
-        send("presented");
+        present();
         if (player) player.play().catch(() => { play.hidden = false; });
       }
       if (ad.kind === "picture") { media.addEventListener("load", ready, {once: true}); media.addEventListener("error", () => finish("failed"), {once: true}); }
       else {
-        player = adapter(media, {ready, play: () => { ready(); play.hidden = false; play.textContent = root.dataset.pause; if (!ad.started) { ad.started = true; send("started"); } },
+        player = adapter(media, {ready, play: () => { ready(); play.hidden = false; play.textContent = root.dataset.pause; present(); },
           pause: () => { play.hidden = false; play.textContent = root.dataset.play; },
           timeupdate: state => {
             const delta = state.position - previousPosition;
@@ -171,7 +186,8 @@
       const ticker = setInterval(() => {
         if (finished) return;
         const now = performance.now(), delta = Math.min(1, (now - lastTick) / 1000); lastTick = now;
-        if (loaded && !document.hidden && ad.kind === "picture") elapsed += delta;
+        present();
+        if (loaded && !document.hidden && visibleFraction() >= 0.5 && ad.kind === "picture") elapsed += delta;
         countdown.textContent = Math.max(0, Math.ceil(ad.seconds - elapsed)) + " " + root.dataset.remaining;
         skip.disabled = elapsed < ad.skip;
         if (document.hidden && player) player.pause();

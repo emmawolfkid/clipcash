@@ -9,10 +9,13 @@ from apps.support import console as support
 from . import memberships as membership_console
 from . import views
 from apps.advertising.creative_views import AdvertisementView
+from apps.advertising.performance_views import PerformanceView
 
 app_name = "administration"
 
 urlpatterns = [
+    path("advertising-performance/", PerformanceView.as_view(), name="advertisement_performance"),
+    path("advertising-performance/export/", PerformanceView.as_view(export=True), name="advertisement_performance_export"),
     path("advertisements/", AdvertisementView.as_view(), name="advertisements"),
     path("advertisements/new/", AdvertisementView.as_view(page="create"), name="advertisement_create"),
     path("advertisements/<uuid:pk>/", AdvertisementView.as_view(page="detail"), name="advertisement"),

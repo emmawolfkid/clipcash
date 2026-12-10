@@ -1,7 +1,7 @@
 {% extends "advertising/layout.html" %}{% load i18n static money %}
 {% block page_styles %}<link rel="stylesheet" href="{% static 'css/pages/advertising/dashboard.css' %}">{% endblock %}
 {% block title %}{{ organization.display_name }}{% endblock %}
-{% block member_content %}
+{% block member_content %}<p><a href="{% url 'advertising:performance' organization.pk %}">{% translate "Advertisement performance" %}</a></p>
 {# UI-DASH-02: advertiser dashboard. Figures: services.organization_report (all time) and the masked #}
 {# reports.advertiser_report for the default period. Demo budgets are planning figures, never money. #}
 <div class="advertiser-dashboard">

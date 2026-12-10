@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT))
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 
 
-def main():
+def main(*, before_activity=None, after_activity=None, on_picture=None, on_video=None, evidence_name="ads02-evidence"):
     os.environ["DJANGO_ALLOW_ASYNC_UNSAFE"] = "true"
     import django
     django.setup()
@@ -55,7 +55,7 @@ def main():
         assert cursor.fetchone()[0] == "test_clipcash"
     call_command("flush", interactive=False, verbosity=0)
     runner._restore_baseline_data()
-    evidence = ROOT / "docs/implementation/ads02-evidence"
+    evidence = ROOT / "docs/implementation" / evidence_name
     evidence.mkdir(parents=True, exist_ok=True)
     results, errors = [], []
     server = None
@@ -67,6 +67,7 @@ def main():
             EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
         ), BUNNY, patch("apps.videos.providers.bunny._OPENER.open", side_effect=AssertionError("External operations forbidden")):
             fixture = AdvertisingTestCase(); fixture.setUp(); fixture.active_membership()
+            if before_activity: before_activity()
             reviewer = make_user("ads02-reviewer@example.com", role="SUPER_ADMIN")
             with override_settings(VIDEO_PROVIDER="local"):
                 original = fixture.make_video("Explore ClipCash")
@@ -185,11 +186,13 @@ def main():
                 member.goto(url); member.locator(".ad-start").click()
                 member.locator(".member-ad--timed img").wait_for()
                 wait(member, "document.querySelector('.member-ad--timed img').naturalWidth === 1200")
+                if on_picture: on_picture(member)
                 assert member.locator(".player").evaluate("el => getComputedStyle(el).display === 'none'")
                 member.screenshot(path=str(evidence / "picture-preroll-1366.png"), full_page=True)
                 wait(member, "document.querySelector('.player video').currentTime > 0.5", timeout=15000)
                 assert member.locator(".member-ad--timed").is_hidden()
                 wait(member, "document.querySelector('.member-ad--banner h2') !== null")
+                member.locator(".member-ad--banner").scroll_into_view_if_needed()
                 banner_title = member.locator(".member-ad--banner h2").inner_text()
                 wait(member, "old => Boolean(document.querySelector('.member-ad--banner h2')?.textContent && document.querySelector('.member-ad--banner h2').textContent !== old)", arg=banner_title, timeout=12000)
                 member.locator(".player video").evaluate("video => video.pause()")
@@ -256,6 +259,7 @@ def main():
                 sw.locator(".ad-start").click(); sw.locator(".member-ad--timed video").wait_for()
                 assert sw.locator(".member-ad__label").first.inner_text() == "Tangazo"
                 sw.screenshot(path=str(evidence / "video-preroll-sw-390.png"), full_page=True)
+                if on_video: on_video(sw, wait)
                 sw_ctx.close()
                 # Actual frame messaging/native sample behind a mocked provider
                 # origin. This verifies our protocol adapter, not live Bunny.
@@ -332,6 +336,8 @@ def main():
                     staff.evaluate("window.scrollTo(0,0)")
                     staff.screenshot(path=str(evidence / f"administration-advertisements-{width}.png"), full_page=True)
                 assert not errors, errors
+                if after_activity:
+                    after_activity(locals())
                 browser.close()
             (evidence / "browser-results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
             print(json.dumps(results, indent=2))

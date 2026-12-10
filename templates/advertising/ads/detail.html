@@ -3,6 +3,7 @@
 {% block page_styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/pages/advertising/advertisements.css' %}">{% endblock %}
 {% block member_content %}{% block console_content %}
 <div class="page-heading"><h1 class="page-title">{{ item.name }}</h1><a href="{{ list_url }}">{% translate "Advertisements" %}</a></div>
+{% if staff_surface %}{% if can.advertisement_performance %}<p><a href="{% url 'administration:advertisement_performance' %}?advertisement={{ item.pk }}">{% translate "Advertisement performance" %}</a></p>{% endif %}{% else %}<p><a href="{% url 'advertising:performance' item.organization.pk %}?advertisement={{ item.pk }}">{% translate "Advertisement performance" %}</a></p>{% endif %}
 <p><span class="badge badge--{{ item.status|lower }}">{{ item.get_status_display }}</span> {{ item.organization.display_name }} · {{ item.campaign.name }}</p>
 {% include 'advertising/ads/delivery_status.html' %}<p class="notice">{{ delivery_reason }}</p>
 {% if error %}<div class="errorlist" role="alert">{{ error }}</div>{% endif %}

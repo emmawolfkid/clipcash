@@ -14474,3 +14474,222 @@ msgstr "Sitisha tangazo kwa muda"
 
 msgid "Video and membership features must be enabled."
 msgstr "Huduma za video na uanachama lazima ziwezeshwe."
+
+msgid "Advertisement performance"
+msgstr "Matokeo ya matangazo"
+
+msgid "Selections"
+msgstr "Matangazo yaliyochaguliwa"
+
+msgid "Impressions"
+msgstr "Maonyesho ya matangazo"
+
+msgid "Unique members reached"
+msgstr "Wanachama tofauti waliofikiwa"
+
+msgid "Clicks"
+msgstr "Mibofyo"
+
+msgid "Click-through rate"
+msgstr "Kiwango cha mibofyo"
+
+msgid "Video starts"
+msgstr "Video zilizoanza"
+
+msgid "Video completions"
+msgstr "Video zilizokamilika"
+
+msgid "Completion rate"
+msgstr "Kiwango cha ukamilishaji"
+
+msgid "Skips"
+msgstr "Matangazo yaliyorukwa"
+
+msgid "Skip rate"
+msgstr "Kiwango cha kuruka matangazo"
+
+msgid "Delivery failures"
+msgstr "Matangazo yaliyoshindwa kuonyeshwa"
+
+msgid "Failure rate"
+msgstr "Kiwango cha kushindwa kuonyesha"
+
+msgid "Failures before presentation"
+msgstr "Hitilafu kabla ya kuonyeshwa"
+
+msgid "Failures after presentation"
+msgstr "Hitilafu baada ya kuonyeshwa"
+
+msgid "Selections without qualifying presentation"
+msgstr "Yaliyochaguliwa bila onyesho linalokidhi masharti"
+
+msgid "Today"
+msgstr "Leo"
+
+msgid "Yesterday"
+msgstr "Jana"
+
+msgid "Last 7 days"
+msgstr "Siku 7 zilizopita"
+
+msgid "Last 30 days"
+msgstr "Siku 30 zilizopita"
+
+msgid "This month"
+msgstr "Mwezi huu"
+
+msgid "Custom date range"
+msgstr "Chagua kipindi cha tarehe"
+
+msgid "Reporting period"
+msgstr "Kipindi cha ripoti"
+
+msgid "Placement"
+msgstr "Sehemu ya onyesho"
+
+msgid "Withheld for privacy"
+msgstr "Imefichwa kulinda faragha"
+
+msgid "This export is too large. Narrow the reporting period or filters."
+msgstr "Ripoti hii ni kubwa sana. Punguza kipindi au tumia vichujio zaidi."
+
+msgid "Not an invoice or billing statement"
+msgstr "Si ankara wala taarifa ya malipo"
+
+msgid "Generated"
+msgstr "Imetolewa"
+
+msgid "Timezone"
+msgstr "Ukanda wa saa"
+
+msgid "Metric definition"
+msgstr "Maana ya kipimo"
+
+msgid "Impressions require accepted loaded, visible presentation. Client reports do not verify human attention."
+msgstr "Maonyesho yanahitaji picha au video iliyopakiwa na kuonekana, na taarifa yake kukubaliwa. Taarifa za kivinjari hazithibitishi umakini wa mtu."
+
+msgid "Clicks, starts, completions and skips use the presentation cohort; selections use selection time. CTR is unique clicked impressions / impressions."
+msgstr "Mibofyo, mwanzo, ukamilishaji na kuruka huhusishwa na kipindi tangazo lilipoonyeshwa. Uchaguzi hutumia muda wa kuchaguliwa. Kiwango cha mibofyo ni maonyesho yaliyobofya mara moja yakigawanywa kwa maonyesho yote."
+
+msgid "Choose a campaign belonging to the selected advertiser."
+msgstr "Chagua kampeni ya mtangazaji aliyechaguliwa."
+
+msgid "Choose an advertisement belonging to the selected campaign and advertiser."
+msgstr "Chagua tangazo la kampeni na mtangazaji waliochaguliwa."
+
+msgid "Fewer than %(count)s"
+msgstr "Chini ya %(count)s"
+
+msgid "Not applicable"
+msgstr "Haihusiki"
+
+msgid "All placements"
+msgstr "Sehemu zote"
+
+msgid "All types"
+msgstr "Aina zote"
+
+msgid "Enter both dates for a custom reporting period."
+msgstr "Weka tarehe ya kuanza na kumaliza kipindi cha ripoti."
+
+msgid "Performance filters"
+msgstr "Vichujio vya matokeo"
+
+msgid "Apply filters"
+msgstr "Tumia vichujio"
+
+msgid "Reset filters"
+msgstr "Ondoa vichujio"
+
+msgid "Durable analytics coverage starts"
+msgstr "Uhifadhi wa takwimu unaanza"
+
+msgid "This period includes time before durable collection. Earlier activity is not reconstructed."
+msgstr "Kipindi hiki kinajumuisha muda kabla ya uhifadhi wa takwimu kuanza. Shughuli za awali hazijatengenezewa takwimu."
+
+msgid "Analytics coverage is unavailable. Zero values must not be treated as complete historical data."
+msgstr "Taarifa ya mwanzo wa takwimu haipatikani. Sifuri haimaanishi kuwa historia yote imejumuishwa."
+
+msgid "No recorded advertisement activity matches these filters."
+msgstr "Hakuna shughuli za matangazo zilizorekodiwa zinazolingana na vichujio hivi."
+
+msgid "Video starts, completions and skips: not applicable to picture advertisements."
+msgstr "Mwanzo, ukamilishaji na kuruka video havihusiki na matangazo ya picha."
+
+msgid "Daily advertisement impressions"
+msgstr "Maonyesho ya matangazo kwa siku"
+
+msgid "Qualifying presentations by day"
+msgstr "Maonyesho yanayokidhi masharti kwa siku"
+
+msgid "No qualifying presentations recorded."
+msgstr "Hakuna maonyesho yanayokidhi masharti yaliyorekodiwa."
+
+msgid "Performance by placement and media"
+msgstr "Matokeo kwa sehemu na aina ya tangazo"
+
+msgid "Advertisement results by historical revision"
+msgstr "Matokeo ya tangazo kwa toleo la awali"
+
+msgid "Advertiser / campaign"
+msgstr "Mtangazaji / kampeni"
+
+msgid "Clicks / CTR"
+msgstr "Mibofyo / kiwango chake"
+
+msgid "Video starts / completions"
+msgstr "Video zilizoanza / zilizokamilika"
+
+msgid "Report pages"
+msgstr "Kurasa za ripoti"
+
+msgid "impressions"
+msgstr "maonyesho"
+
+msgid "clicks"
+msgstr "mibofyo"
+
+msgid "Advertiser performance"
+msgstr "Matokeo ya mtangazaji"
+
+msgid "unique members"
+msgstr "wanachama tofauti"
+
+msgid "Delivery health"
+msgstr "Hali ya uonyeshaji"
+
+msgid "Selections without qualifying presentation are opportunities without confirmed presentation, not automatically technical failures."
+msgstr "Tangazo lililochaguliwa bila onyesho linalokidhi masharti ni nafasi bila onyesho lililothibitishwa. Haimaanishi kuwa kulikuwa na hitilafu."
+
+msgid "Failure counts include only accepted failure events. Missing files, processing, grants and schedules can be checked in current advertisement management."
+msgstr "Idadi ya hitilafu inajumuisha taarifa za hitilafu zilizokubaliwa tu. Kagua faili, uchakataji, ruhusa na ratiba katika usimamizi wa matangazo."
+
+msgid "Review current advertisements"
+msgstr "Kagua matangazo ya sasa"
+
+msgid "Export performance report"
+msgstr "Pakua ripoti ya matokeo"
+
+msgid "Metric definitions and privacy"
+msgstr "Maana za vipimo na faragha"
+
+msgid "Unique reach counts distinct members across the whole period, never a sum of daily reach. Completion and skip rates use started video deliveries. Failure rate uses deliveries selected or presented in the period."
+msgstr "Waliofikiwa huhesabiwa mara moja kwa kipindi chote, si kwa kujumlisha kila siku. Viwango vya ukamilishaji na kuruka hutumia video zilizoanza. Kiwango cha hitilafu hutumia matangazo yaliyochaguliwa au kuonyeshwa katika kipindi hicho."
+
+msgid "Small non-zero counts and derived rates are withheld in advertiser reports and downloadable files. No private member identifiers are included."
+msgstr "Idadi ndogo isiyo sifuri na viwango vinavyotokana nayo hufichwa katika ripoti za watangazaji na faili zinazopakuliwa. Hakuna vitambulisho binafsi vya wanachama."
+
+msgid "Promotional metrics are separate from verified sponsored viewing, rewards and billing."
+msgstr "Takwimu za matangazo zimetenganishwa na utazamaji uliothibitishwa wa video zinazodhaminiwa, zawadi na malipo."
+
+msgid "Top performing advertisements"
+msgstr "Matangazo yenye matokeo bora"
+
+msgid "Results are ordered by qualifying impressions and retain historical revisions."
+msgstr "Matokeo yamepangwa kwa maonyesho yanayokidhi masharti, huku matoleo ya awali yakihifadhiwa."
+
+msgid "Performance reports include accepted activity recorded since durable collection began."
+msgstr "Ripoti za matokeo zinajumuisha shughuli zilizokubaliwa na kurekodiwa tangu uhifadhi wa takwimu kuanza."
+
+msgid "All advertisements"
+msgstr "Matangazo yote"

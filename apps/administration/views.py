@@ -117,6 +117,7 @@ def console_links(user):
         "settings": can_change_site_configuration(user),
         "audit": can_view_audit(user),
         "advertisers": advertising.can_review_advertisers(user) or advertising.can_manage_campaigns(user),
+        "advertisement_performance": report_services.can_view(user, "advertising"),
         "campaigns": advertising.can_review_campaigns(user) or advertising.can_manage_campaigns(user),
         # UI-DASH-03: create and manage campaigns on behalf of advertisers (separate from reviewing).
         "campaign_manage": advertising.can_manage_campaigns(user),

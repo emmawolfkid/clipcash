@@ -1,7 +1,7 @@
 {% extends "advertising/layout.html" %}{% load static i18n money %}
 {% block page_styles %}<link rel="stylesheet" href="{% static 'css/pages/advertising/campaign.css' %}">{% endblock %}
 {% block title %}{{ campaign.name }}{% endblock %}
-{% block member_content %}
+{% block member_content %}<p><a href="{% url 'advertising:performance' organization.pk %}?campaign={{ campaign.pk }}">{% translate "Advertisement performance" %}</a></p>
 {% include "advertising/_header.html" %}
 <p><a href="{% url 'advertising:campaigns' organization.pk %}">{% translate "All campaigns" %}</a></p>
 <div class="page-heading"><div class="page-heading__text"><h1 class="page-title">{{ campaign.name }}</h1></div>{% include "advertising/_campaign_status.html" %}</div>

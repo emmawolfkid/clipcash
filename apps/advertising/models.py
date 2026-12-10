@@ -431,3 +431,74 @@ class AdvertisementDelivery(BaseModel):
 class AdvertisementRotation(models.Model):
     """One mutex per placement, shared across members and application processes."""
     placement = models.CharField(primary_key=True, max_length=9, choices=Advertisement.Placement.choices)
+
+
+class AdvertisementAnalyticsCoverage(models.Model):
+    """Start of durable collection, never a backfill of ADS-02 coordination."""
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    started_at = models.DateTimeField()
+
+
+class AdvertisementPerformance(models.Model):
+    """Transactional projection of immutable events; independent of lease cleanup.
+
+    IDs/names are historical snapshots. No member FK, cookie, URL or provider ID.
+    Each timestamp can be set only once by the owning event service.
+    """
+    id = models.UUIDField(primary_key=True, editable=False)  # delivery identifier
+    advertisement_id = models.UUIDField(editable=False)
+    revision = models.PositiveIntegerField(editable=False)
+    campaign_id = models.UUIDField(editable=False)
+    organization_id = models.UUIDField(editable=False)
+    advertisement_name = models.CharField(max_length=120)
+    campaign_name = models.CharField(max_length=120)
+    organization_name = models.CharField(max_length=100)
+    placement = models.CharField(max_length=9, choices=Advertisement.Placement.choices)
+    media_type = models.CharField(max_length=7, choices=Advertisement.Type.choices)
+    audience_key = models.CharField(max_length=64, editable=False)
+    selected_at = models.DateTimeField()
+    presented_at = models.DateTimeField(null=True)
+    started_at = models.DateTimeField(null=True)
+    completed_at = models.DateTimeField(null=True)
+    skipped_at = models.DateTimeField(null=True)
+    clicked_at = models.DateTimeField(null=True)
+    failed_at = models.DateTimeField(null=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["selected_at"], name="ad_perf_selected_idx"),
+                   models.Index(fields=["presented_at", "audience_key"], name="ad_perf_audience_idx"),
+                   models.Index(fields=["organization_id", "selected_at"], name="ad_perf_org_idx"),
+                   models.Index(fields=["campaign_id", "selected_at"], name="ad_perf_campaign_idx"),
+                   models.Index(fields=["advertisement_id", "revision"], name="ad_perf_revision_idx"),
+                   models.Index(fields=["organization_id", "presented_at"], name="ad_perf_org_present_idx"),
+                   models.Index(fields=["campaign_id", "presented_at"], name="ad_perf_camp_present_idx"),
+                   models.Index(fields=["advertisement_id", "presented_at"], name="ad_perf_ad_present_idx")]
+        constraints = [
+            models.CheckConstraint(condition=Q(revision__gte=1), name="ad_perf_revision"),
+            models.CheckConstraint(condition=Q(placement__in=Advertisement.Placement.values), name="ad_perf_placement"),
+            models.CheckConstraint(condition=Q(media_type__in=Advertisement.Type.values), name="ad_perf_type"),
+            models.CheckConstraint(condition=Q(started_at__isnull=True) | Q(media_type="VIDEO", presented_at__isnull=False), name="ad_perf_started"),
+            models.CheckConstraint(condition=Q(completed_at__isnull=True) | Q(media_type="VIDEO", started_at__isnull=False) | Q(media_type="PICTURE", presented_at__isnull=False), name="ad_perf_completed"),
+            models.CheckConstraint(condition=Q(skipped_at__isnull=True) | Q(media_type="VIDEO", started_at__isnull=False), name="ad_perf_skipped"),
+            models.CheckConstraint(condition=Q(clicked_at__isnull=True) | Q(presented_at__isnull=False), name="ad_perf_clicked"),
+            models.CheckConstraint(condition=Q(completed_at__isnull=True) | Q(skipped_at__isnull=True), name="ad_perf_terminal"),
+        ]
+
+
+class AdvertisementPerformanceEvent(models.Model):
+    """Immutable source records: at most seven canonical events per delivery.
+
+    PROTECT deliberately prevents a projection cleanup from erasing history.
+    No automatic deletion policy is introduced for durable analytics.
+    """
+    performance = models.ForeignKey(AdvertisementPerformance, on_delete=models.PROTECT, related_name="events")
+    kind = models.CharField(max_length=10)
+    sequence = models.PositiveSmallIntegerField()
+    occurred_at = models.DateTimeField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["performance", "kind"], name="ad_event_kind_unique"),
+                       models.UniqueConstraint(fields=["performance", "sequence"], name="ad_event_sequence_unique"),
+                       models.CheckConstraint(condition=Q(sequence__lte=100), name="ad_event_sequence_bound"),
+                       models.CheckConstraint(condition=Q(kind="selected", sequence=0) | (~Q(kind="selected") & Q(sequence__gte=1)), name="ad_event_initial_sequence"),
+                       models.CheckConstraint(condition=Q(kind__in=["selected", "presented", "started", "completed", "skipped", "click", "failed"]), name="ad_event_kind")]

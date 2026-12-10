@@ -56,6 +56,8 @@ def token_id(value, request):
 
 
 def emit(row, event):
+    from .performance_events import record
+    record(row, event)
     payload = {"delivery_id": str(row.pk), "advertisement_id": str(row.advertisement_id),
                "revision": row.revision, "placement": row.placement,
                "sequence": row.last_sequence, "event": event}
@@ -132,8 +134,8 @@ def context_for(request, authorization, now):
     return context
 
 
-def valid(row, request, now):
-    if not enabled() or row.expires_at <= now or row.state in TERMINAL:
+def valid(row, request, now, *, allow_terminal=False):
+    if not enabled() or row.expires_at <= now or (row.state in TERMINAL and not allow_terminal):
         raise Unavailable("delivery_expired")
     access(row.context, request, now)
     item = row.advertisement
@@ -231,7 +233,7 @@ def select(request, authorization, placement, *, position=0, ended=False, previo
 
 
 @transaction.atomic
-def event(request, authorization, event_name, sequence, position=0):
+def event(request, authorization, event_name, sequence, position=0, *, visible=True, media_ready=True, visible_fraction=1):
     lock_member(request)
     now = timezone.now()
     pk = token_id(authorization, request)
@@ -243,27 +245,47 @@ def event(request, authorization, event_name, sequence, position=0):
         raise Unavailable("delivery_unavailable")
     rate(session, now)
     row = Delivery.objects.select_for_update().get(pk=pk)
+    if row.expires_at <= now or session.expires_at <= now:
+        raise Unavailable("delivery_expired")
+    access(row.context, request, now)
     # Replays acknowledge existing state but never emit duplicate signals.
     if sequence <= row.last_sequence:
+        valid(row, request, now, allow_terminal=True)
         return row
-    row = delivery_for(request, pk, now=now)
+    if event_name == "failed":
+        # An authorized active lease can report broken media even when media
+        # readiness has just changed. This grants no bytes or impressions.
+        if row.state in TERMINAL or row.advertisement.revision != row.revision or row.advertisement.approved_revision != row.revision:
+            raise Unavailable("delivery_ineligible")
+    else:
+        row = delivery_for(request, pk, now=now)
     if not 1 <= sequence <= 100 or sequence != row.last_sequence + 1:
         raise Unavailable("invalid_sequence")
     item = row.advertisement
+    if event_name in {"presented", "started"} and not (
+            visible is True and media_ready is True and type(visible_fraction) in (int, float)
+            and 0.5 <= visible_fraction <= 1):
+        raise Unavailable("presentation_unavailable")
     if event_name in {"presented", "started"} and getattr(row, event_name + "_at"):
         row.last_sequence = sequence
         row.save(update_fields=["last_sequence"])
         return row
     if event_name == "presented" and row.state == Delivery.State.SELECTED:
         row.state, row.presented_at = Delivery.State.PRESENTED, now
-    elif event_name == "started" and row.state == Delivery.State.PRESENTED:
+    elif event_name == "started" and item.media_type == Ad.Type.VIDEO and row.state == Delivery.State.PRESENTED:
         row.state, row.started_at = Delivery.State.STARTED, now
     elif event_name == "click" and row.presented_at and item.destination_url:
-        row.clicked_at = row.clicked_at or now
+        if row.clicked_at:
+            row.last_sequence = sequence
+            row.save(update_fields=["last_sequence"])
+            return row
+        row.clicked_at = now
     elif event_name == "failed":
         row.state, row.finished_at = Delivery.State.FAILED, now
         logger.info("Advertisement playback failed", extra={"delivery_id": str(row.pk)})
     elif event_name in {"progress", "completed", "skipped"} and row.presented_at:
+        if item.media_type == Ad.Type.VIDEO and event_name != "progress" and not row.started_at:
+            raise Unavailable("start_required")
         elapsed = (now - (row.started_at or row.presented_at)).total_seconds()
         max_seconds = item.display_seconds if item.media_type == Ad.Type.PICTURE else item.video.duration_seconds
         # These bounded hints are never input to a financial decision. Reject an

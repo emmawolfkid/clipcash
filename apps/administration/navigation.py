@@ -68,6 +68,7 @@ SECTIONS = (
         Item("viewing", "administration:viewing", _("Viewing review"), "viewing", keywords=("fraud", "sessions")),
     )),
     Section("advertising", _("Advertising"), "advertiser", "management", (
+        Item("advertisement_performance", "administration:advertisement_performance", _("Advertisement performance"), "advertisement_performance"),
         Item("advertisements", "administration:advertisements", _("Advertisements"), "campaigns"),
         Item("campaigns", "administration:campaigns", _("Campaigns"), "campaigns", keywords=("approve",)),
         Item("campaign_new", "administration:campaign_create", _("New campaign"), "campaign_manage"),
@@ -148,6 +149,7 @@ SECTION_OF = {item.key: section for section in SECTIONS for item in section.item
 
 # Console route -> the menu entry highlighted on it (None: not a page of its own).
 ROUTE_TO_ITEM = {
+    "advertisement_performance": "advertisement_performance", "advertisement_performance_export": None,
     "advertisements": "advertisements", "advertisement_create": "advertisements", "advertisement": "advertisements",
     "advertisement_edit": "advertisements", "advertisement_media": "advertisements",
     "overview": "overview", "health": "health", "settings": "settings_hub", "video_storage": "video_storage",

@@ -2,14 +2,18 @@
 import json
 
 from django.core.exceptions import ValidationError
+from django.db import DatabaseError
 from django.http import FileResponse, HttpResponse, JsonResponse
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
 from apps.videos.models import Video
 from apps.videos.providers import get_provider, ProviderError, ProviderNotConfigured
 from apps.videos.media import stream_video
+from apps.accounts.throttling import Throttle
 from . import creative_media, delivery
 from .models import Advertisement
+
+DELIVERY_REQUESTS = Throttle("advertisement-delivery-request", limit=180, window_seconds=60)
 
 
 def private(response):
@@ -43,6 +47,13 @@ def payload(row, request):
 def api(request):
     if not request.user.is_authenticated:
         return private(JsonResponse({"available": False}, status=403))
+    # Count invalid/rolled-back attempts too. The lease's transactional counter
+    # alone cannot retain a hit when validation rolls back its transaction.
+    if DELIVERY_REQUESTS.is_limited(request.user.pk):
+        response = private(JsonResponse({"available": False}, status=429))
+        response["Retry-After"] = "60"
+        return response
+    DELIVERY_REQUESTS.hit(request.user.pk)
     try:
         if int(request.META.get("CONTENT_LENGTH") or 0) > 2048:
             raise ValueError()
@@ -62,12 +73,19 @@ def api(request):
                 raise ValueError()
             row = delivery.select(request, data.get("context"), data.get("placement"), position=position,
                 ended=data.get("ended") is True, previous=str(data.get("previous", ""))[:40])
-            result = {"advertisement": payload(row, request)}
+            try:
+                result = {"advertisement": payload(row, request)}
+            except (ProviderError, ProviderNotConfigured):
+                if row:
+                    delivery.event(request, delivery.token(row, request), "failed", row.last_sequence + 1)
+                raise
         elif action == "event":
             sequence, position = data.get("sequence"), data.get("position", 0)
             if type(sequence) is not int or type(position) is not int or not 0 <= position <= 360_000:
                 raise ValueError()
-            row = delivery.event(request, data.get("authorization"), data.get("event"), sequence, position)
+            row = delivery.event(request, data.get("authorization"), data.get("event"), sequence, position,
+                visible=data.get("visible") is True, media_ready=data.get("ready") is True,
+                visible_fraction=data.get("visible_fraction", 0))
             result = {"state": row.state, "sequence": row.last_sequence}
         else:
             raise ValueError()
@@ -77,6 +95,11 @@ def api(request):
         return private(JsonResponse({"available": False}, status=409))
     except (ValueError, TypeError, ValidationError, UnicodeDecodeError):
         return private(JsonResponse({"available": False}, status=400))
+    except DatabaseError:
+        # The transaction was rolled back: no state is acknowledged without its
+        # durable event. Never log request bodies, tokens, media URLs or SQL.
+        delivery.logger.error("Advertisement persistence unavailable")
+        return private(JsonResponse({"available": False}, status=503))
 
 
 @require_GET
