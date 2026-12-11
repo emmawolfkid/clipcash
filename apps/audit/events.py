@@ -77,10 +77,12 @@ EVENT_TYPES = {
         # Authentication (sign-in activity is security-kind: no business transaction).
         _event("auth.login.succeeded", Category.AUTHENTICATION, SECURITY, ["interface"]),
         _event("auth.login.failed", Category.AUTHENTICATION, SECURITY,
-               ["interface", "identifier_hash", "account_exists"]),
+               ["interface", "identifier_hash", "account_exists", "reason", "account_role", "account_category"]),
         _event("auth.login.throttled", Category.AUTHENTICATION, SECURITY,
                ["interface", "identifier_hash"]),
         _event("auth.logout", Category.AUTHENTICATION, SECURITY),
+        _event("auth.session.revoked", Category.AUTHENTICATION, BUSINESS, ["reference", "reason", "bulk"]),
+        _event("authorization.permissions.changed", Category.AUTHORIZATION, BUSINESS, ["fields"]),
         _event("auth.password_reset.requested", Category.AUTHENTICATION, SECURITY,
                ["identifier_hash", "throttled"]),
         _event("auth.password_reset.completed", Category.AUTHENTICATION, BUSINESS),

@@ -216,9 +216,8 @@ class RegisterView(AnonymousOnlyMixin, FormView):
         from apps.core.language import remember_new_account_language
 
         remember_new_account_language(self.request, user)  # ACC-01: the language chosen on this page.
+        self.request._login_interface = "registration"
         login(self.request, user, backend="apps.accounts.backends.AccountStatusBackend")
-        record_security_event("auth.login.succeeded", outcome=SUCCESS, actor=user, target=user,
-                              metadata={"interface": "registration"})
         messages.success(self.request, _("Welcome to ClipCash. Your account is ready."))
         return redirect("dashboard")
 
@@ -385,8 +384,6 @@ class LogoutView(auth_views.LogoutView):
         return render(request, self.template_name)
 
     def post(self, request, *args, **kwargs):
-        if request.user.is_authenticated:
-            record_security_event("auth.logout", outcome=SUCCESS, target=request.user)
         return super().post(request, *args, **kwargs)
 
 

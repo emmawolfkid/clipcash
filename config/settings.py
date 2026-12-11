@@ -108,6 +108,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'apps.accounts.middleware.AccountStatusMiddleware',
     'apps.audit.middleware.AuditContextMiddleware',
+    'apps.accounts.security_middleware.SessionSecurityMiddleware',
     # ACC-01: the one language resolver (account choice, device choice, console default, browser).
     'apps.core.language.LanguagePreferenceMiddleware',
     'apps.core.middleware.SiteConfigurationMiddleware',
@@ -300,6 +301,7 @@ DEMO_ACCOUNTS = env.list("DJANGO_DEMO_ACCOUNTS", default=[])
 
 SESSION_COOKIE_AGE = env.int("DJANGO_SESSION_COOKIE_AGE", default=60 * 60 * 12)
 SESSION_COOKIE_HTTPONLY = True
+SESSION_ENGINE = "apps.accounts.session_backend"
 SESSION_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_SECURE = env.bool("DJANGO_SECURE_COOKIES", default=not DEBUG)
 CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE

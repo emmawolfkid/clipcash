@@ -177,6 +177,8 @@ class ThrottledLoginMixin:
 
     def clean(self):
         account = sign_in_key(self.cleaned_data.get("username"))
+        from .session_security import failed_login
+        self.request._login_interface = self.interface
         # None when the client cannot be told apart from other visitors (proxy
         # misconfiguration): per-IP limits are then skipped instead of becoming one
         # shared, site-wide limit; the per-account ceiling still applies.
@@ -189,7 +191,7 @@ class ThrottledLoginMixin:
             or LOGIN_FAILURES_PER_ACCOUNT.is_limited(account)
             or (ip and LOGIN_FAILURES_PER_IP.is_limited(ip))
         ):
-            record_security_event("auth.login.throttled", outcome=DENIED, metadata=identifier)
+            failed_login(self.request, "auth.login.throttled", metadata=identifier)
             raise ValidationError(self.throttled_message, code="throttled")
 
         try:
@@ -202,25 +204,17 @@ class ThrottledLoginMixin:
             if ip:
                 LOGIN_FAILURES_PER_IP.hit(ip)
             target = _account_for(account)
-            record_security_event(
-                "auth.login.failed",
-                outcome=FAILURE,
-                target=target,
-                metadata={**identifier, "account_exists": target is not None},
-            )
+            failed_login(self.request, "auth.login.failed", target=target,
+                metadata={**identifier, "account_exists": target is not None,
+                          "account_role": target.role if target else "",
+                          "account_category": "advertiser" if target and target.advertiser_memberships.filter(is_active=True).exists() else "",
+                          "reason": "invalid_credentials" if target is None or target.status == "ACTIVE" else target.status.lower()})
             raise
 
         user = self.get_user()
         if user is not None:
             if ip:
                 LOGIN_FAILURES_PER_ACCOUNT_IP.reset(account, ip)
-            record_security_event(
-                "auth.login.succeeded",
-                outcome=SUCCESS,
-                actor=user,
-                target=user,
-                metadata={"interface": self.interface},
-            )
         return cleaned_data
 
 

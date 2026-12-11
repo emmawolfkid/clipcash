@@ -6,6 +6,12 @@ register = template.Library()
 
 
 @register.filter
+def security_action_label(code):
+    from ..security_labels import action_label
+    return action_label(code)
+
+
+@register.filter
 def code_label(code):
     """``{{ session.outcome|code_label }}``: readable text for an internal code. Display only."""
     return _code_label(code)

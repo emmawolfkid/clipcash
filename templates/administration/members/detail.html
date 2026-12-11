@@ -3,6 +3,7 @@
 {% block crumb %}{{ member.sign_in_identifier }}{% endblock %}
 {% block console_content %}
 <h1 class="page-title">{{ member.sign_in_identifier }}</h1>
+{% include "administration/security/account_activity.html" %}
 <div class="console-split">
 <section><h2 class="workspace-section__title">{% translate "Account" %}</h2><dl class="details">
   <dt>{% translate "Status" %}</dt><dd>{{ member.get_status_display }}</dd>

@@ -100,6 +100,8 @@ class User(AbstractUser):
         validators=[validate_username], error_messages={"unique": DUPLICATE_USERNAME_MESSAGE},
         help_text=USERNAME_HELP_TEXT,
     )
+    security_epoch = models.UUIDField(default=uuid.uuid4, editable=False)
+
     phone_verified = models.BooleanField(
         _("phone verified"), default=False,
         help_text=_("Ownership of the number was proven (by SMS). Not required to sign in; "
@@ -413,6 +415,21 @@ class User(AbstractUser):
 
         role_changed = self._state.adding or self.role != getattr(self, "_loaded_role", None)
         with transaction.atomic(using=kwargs.get("using") or router.db_for_write(type(self))):
+            # Serialize epoch changes with credentials/status. A stale model save
+            # must never restore a previous monitoring epoch.
+            if not self._state.adding:
+                fields = kwargs.get("update_fields")
+                protected = {"password", "email", "phone_number", "username", "status"}
+                if fields is None or protected.intersection(fields):
+                    original = type(self).objects.select_for_update().filter(pk=self.pk).values(*protected,"security_epoch").first()
+                    saved = {key: getattr(self,key) if fields is None or key in fields else original[key] for key in protected} if original else None
+                    def authentication_values(values):
+                        identifier = values["email"] or ("phone:"+values["phone_number"] if values["phone_number"] else "username:"+(values["username"] or ""))
+                        return values["password"],identifier,values["status"]
+                    if original:
+                        changed = authentication_values(original) != authentication_values(saved)
+                        self.security_epoch = uuid.uuid4() if changed else original["security_epoch"]
+                        if fields is not None and changed: kwargs["update_fields"] = set(fields)|{"security_epoch"}
             super().save(*args, **kwargs)
             if role_changed and (update_fields is None or "role" in update_fields):
                 sync_role_group(self)
@@ -498,3 +515,49 @@ class PhoneVerificationChallenge(BaseModel):
 
     def __str__(self):
         return f"{self.user_id} [{self.status}]"  # Never the number or the hash.
+
+
+class AuthenticatedSession(models.Model):
+    """Monitoring reference to Django's session; never an authentication token."""
+    class State(models.TextChoices):
+        VALID = "VALID", _("Valid session")
+        LOGGED_OUT = "LOGGED_OUT", _("Logged out")
+        REVOKED = "REVOKED", _("Revoked")
+        EXPIRED = "EXPIRED", _("Expired")
+        INVALIDATED = "INVALIDATED", _("No longer valid")
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="security_sessions")
+    account_reference = models.UUIDField(editable=False)
+    account_label = models.CharField(max_length=254, blank=True, editable=False)
+    session = models.OneToOneField("sessions.Session", on_delete=models.SET_NULL, null=True, editable=False)
+    session_key_digest = models.CharField(max_length=64, null=True, blank=True, editable=False, unique=True)
+    credential_epoch = models.UUIDField(editable=False)
+    created_at = models.DateTimeField(null=True, editable=False)  # Unknown for pre-SEC-01 sessions.
+    first_observed_at = models.DateTimeField(default=timezone.now, editable=False)
+    last_activity_at = models.DateTimeField(null=True, editable=False)
+    expires_at = models.DateTimeField(editable=False)
+    state = models.CharField(max_length=16, choices=State.choices, default=State.VALID)
+    closed_at = models.DateTimeField(null=True, editable=False)
+    revoked_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="revoked_security_sessions")
+    reason = models.CharField(max_length=300, blank=True)
+    browser = models.CharField(max_length=32, blank=True)
+    operating_system = models.CharField(max_length=32, blank=True)
+    device = models.CharField(max_length=20, blank=True)
+    ip_address = models.GenericIPAddressField(null=True)
+    login_request_id = models.CharField(max_length=64, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["user", "state", "-last_activity_at"], name="sec_account_activity_idx"),
+                   models.Index(fields=["state", "expires_at"], name="sec_state_expiry_idx")]
+        constraints = [models.CheckConstraint(condition=Q(state__in=["VALID", "LOGGED_OUT", "REVOKED", "EXPIRED", "INVALIDATED"]), name="sec_state_valid"),
+                       models.CheckConstraint(condition=Q(state="VALID", closed_at__isnull=True) | (~Q(state="VALID") & Q(closed_at__isnull=False)), name="sec_closed_recorded")]
+        permissions = [("view_security_summary", "Can view security summary"),
+                       ("view_login_history", "Can view login history"),
+                       ("view_security_events", "Can view security events"),
+                       ("view_sensitive_ip", "Can view full security IP addresses"),
+                       ("revoke_authenticatedsession", "Can revoke eligible authentication sessions"),
+                       ("export_security_records", "Can export security records")]
+
+    def __str__(self):
+        return str(self.pk)

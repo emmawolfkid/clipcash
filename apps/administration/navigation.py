@@ -131,8 +131,8 @@ SECTIONS = (
     Section("system", _("System administration"), "server", "system", (
         Item("health", "administration:health", _("System health"), "staff",
              keywords=("jobs", "worker", "cron", "integrity")),
-        Item("security", "administration:security", _("Security"), "audit"),
-        Item("audit_logs", "admin:audit_auditevent_changelist", _("Audit logs"), "audit", external=True),
+        Item("security", "administration:security", _("Security Centre"), "security"),
+        Item("audit_logs", "administration:security_audit", _("Audit logs"), "audit"),
         Item("django_admin", "admin:index", _("Django administration"), "admin_site", external=True),
     )),
     Section("simulation", _("Testing tools"), "flag", "simulation", (
@@ -181,6 +181,12 @@ ROUTE_TO_ITEM = {
     "support": "support", "support_ticket": "support",
     "analytics": "analytics", "reports": "reports", "report": "reports", "report_export": None,
     "security": "security",
+    "security_tab": "security",
+    "security_account": "security",
+    "security_revoke": "security",
+    "security_revoke_all": "security",
+    "security_export": "security",
+    "security_audit": "audit_logs",
 }
 
 

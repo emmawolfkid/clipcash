@@ -48,10 +48,14 @@ class AuditContextMiddleware:
         context = audit_context.current()
         if (
             isinstance(exception, PermissionDenied)
-            and request.method not in SAFE_METHODS
             and context is not None
             and not context.denial_recorded
         ):
+            from apps.accounts.throttling import Throttle
+            limit = Throttle("security-route-denial", 20, 900)
+            identity = str(getattr(request.user, "pk", "")) + ":" + str(context.ip_address)
+            if limit.is_limited(identity): return None
+            limit.hit(identity)
             match = getattr(request, "resolver_match", None)
             record_security_event(
                 "authorization.denied",

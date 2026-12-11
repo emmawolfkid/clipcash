@@ -14693,3 +14693,552 @@ msgstr "Ripoti za matokeo zinajumuisha shughuli zilizokubaliwa na kurekodiwa tan
 
 msgid "All advertisements"
 msgstr "Matangazo yote"
+
+msgid "Valid session"
+msgstr "Kipindi halali"
+
+msgid "Logged out"
+msgstr "Ametoka"
+
+msgid "No longer valid"
+msgstr "Si halali tena"
+
+msgid "Authentication service temporarily unavailable."
+msgstr "Huduma ya kuingia haipatikani kwa sasa."
+
+msgid "Use Sign out to end your current session deliberately."
+msgstr "Tumia Toka ili kufunga kipindi chako cha sasa kwa makusudi."
+
+msgid "Enter a reason between 3 and 300 characters."
+msgstr "Weka sababu yenye herufi 3 hadi 300."
+
+msgid "Too many sessions. Revoke selected sessions first."
+msgstr "Vipindi ni vingi mno. Funga vipindi ulivyochagua kwanza."
+
+msgid "Sign-in limited by existing protection"
+msgstr "Kuingia kumezuiwa kwa muda na ulinzi uliopo"
+
+msgid "Signed out"
+msgstr "Ametoka"
+
+msgid "Authentication session revoked"
+msgstr "Kipindi cha kuingia kimefungwa"
+
+msgid "Password reset completed"
+msgstr "Kuweka upya nenosiri kumekamilika"
+
+msgid "Account or group permissions changed"
+msgstr "Ruhusa za akaunti au kundi zimebadilishwa"
+
+msgid "Access refused"
+msgstr "Ufikiaji umekataliwa"
+
+msgid "Account status changed"
+msgstr "Hali ya akaunti imebadilishwa"
+
+msgid "Account role changed"
+msgstr "Jukumu la akaunti limebadilishwa"
+
+msgid "Account created by staff"
+msgstr "Akaunti imesajiliwa na mfanyakazi"
+
+msgid "Platform configuration changed"
+msgstr "Mipangilio ya mfumo imebadilishwa"
+
+msgid "Security or audit records exported"
+msgstr "Kumbukumbu za usalama au ukaguzi zimepakuliwa"
+
+msgid "Security Centre"
+msgstr "Kituo cha usalama"
+
+msgid "Unknown"
+msgstr "Haijulikani"
+
+msgid "Other"
+msgstr "Nyingine"
+
+msgid "Desktop"
+msgstr "Kompyuta"
+
+msgid "Mobile"
+msgstr "Simu"
+
+msgid "Tablet"
+msgstr "Kompyuta kibao"
+
+msgid "Automated client"
+msgstr "Programu ya kiotomatiki"
+
+msgid "Login history"
+msgstr "Historia ya kuingia"
+
+msgid "Authentication sessions"
+msgstr "Vipindi vya kuingia"
+
+msgid "Security events"
+msgstr "Matukio ya usalama"
+
+msgid "Account security activity"
+msgstr "Shughuli za usalama wa akaunti"
+
+msgid "Search account or target"
+msgstr "Tafuta akaunti au rekodi iliyohusika"
+
+msgid "Account role"
+msgstr "Jukumu la akaunti"
+
+msgid "Actor account ID"
+msgstr "Kitambulisho cha akaunti iliyotenda"
+
+msgid "Target record"
+msgstr "Rekodi iliyohusika"
+
+msgid "Session status"
+msgstr "Hali ya kipindi"
+
+msgid "Informational"
+msgstr "Taarifa"
+
+msgid "I confirm that these sessions should be signed out."
+msgstr "Ninathibitisha kuwa vipindi hivi vifungwe."
+
+msgid "Please wait before exporting another report."
+msgstr "Tafadhali subiri kabla ya kupakua ripoti nyingine."
+
+msgid "Narrow the dates or filters to export at most 5,000 records."
+msgstr "Punguza kipindi au tumia vichujio ili kupakua rekodi zisizozidi 5,000."
+
+msgid "Event code"
+msgstr "Msimbo wa tukio"
+
+msgid "Reported browser"
+msgstr "Kivinjari kilichoripotiwa"
+
+msgid "Reported operating system"
+msgstr "Mfumo wa kifaa ulioripotiwa"
+
+msgid "Reported device"
+msgstr "Kifaa kilichoripotiwa"
+
+msgid "All roles"
+msgstr "Majukumu yote"
+
+msgid "All outcomes"
+msgstr "Matokeo yote"
+
+msgid "Any activity"
+msgstr "Shughuli zote"
+
+msgid "Within five minutes"
+msgstr "Ndani ya dakika tano"
+
+msgid "No activity in five minutes"
+msgstr "Hakuna shughuli ndani ya dakika tano"
+
+msgid "All actions"
+msgstr "Vitendo vyote"
+
+msgid "Sessions could not be revoked. No change was saved. Please try again."
+msgstr "Vipindi havikuweza kufungwa. Hakuna mabadiliko yaliyohifadhiwa. Tafadhali jaribu tena."
+
+msgid "Revoked %(count)s sessions. Your current session was preserved."
+msgstr "Vipindi %(count)s vimefungwa. Kipindi chako cha sasa kimehifadhiwa."
+
+msgid "Valid authenticated sessions"
+msgstr "Vipindi halali vya kuingia"
+
+msgid "Last recorded activity"
+msgstr "Shughuli ya mwisho iliyorekodiwa"
+
+msgid "Last successful login"
+msgstr "Kuingia kwa mafanikio mara ya mwisho"
+
+msgid "View account sessions"
+msgstr "Angalia vipindi vya akaunti"
+
+msgid "View actions performed by this account"
+msgstr "Angalia vitendo vilivyofanywa na akaunti hii"
+
+msgid "Revoke other eligible sessions"
+msgstr "Funga vipindi vingine vinavyoruhusiwa"
+
+msgid "Recent activity means an eligible request within five minutes; it does not establish that someone is watching the screen."
+msgstr "Shughuli ya karibuni ni ombi linalohesabiwa ndani ya dakika tano; haithibitishi kuwa mtu anatazama skrini."
+
+msgid "Recently active accounts"
+msgstr "Akaunti zilizotumika hivi karibuni"
+
+msgid "Successful logins today"
+msgstr "Kuingia kwa mafanikio leo"
+
+msgid "Failed or throttled logins today"
+msgstr "Kuingia kulikoshindwa au kuzuiwa kwa muda leo"
+
+msgid "Recent sensitive staff actions"
+msgstr "Vitendo nyeti vya wafanyakazi vya karibuni"
+
+msgid "No matching records."
+msgstr "Hakuna rekodi zinazolingana."
+
+msgid "Pre-existing sessions are discovered on their next authenticated request or by bounded maintenance. Unknown login times and original devices are not reconstructed."
+msgstr "Vipindi vya awali hutambuliwa vinapotumika tena au kupitia matengenezo yenye kikomo. Muda wa kuingia na kifaa cha awali visipojulikana havikadiriwi."
+
+msgid "Security filters"
+msgstr "Vichujio vya usalama"
+
+msgid "More filters"
+msgstr "Vichujio zaidi"
+
+msgid "Session dates filter first observation."
+msgstr "Tarehe za vipindi huchuja muda vilipotambuliwa kwa mara ya kwanza."
+
+msgid "Activity and expiry"
+msgstr "Shughuli na mwisho wa kipindi"
+
+msgid "Actor and target"
+msgstr "Aliyetenda na rekodi iliyohusika"
+
+msgid "Account removed"
+msgstr "Akaunti imeondolewa"
+
+msgid "Recently active"
+msgstr "Imetumika hivi karibuni"
+
+msgid "Inactive but valid"
+msgstr "Haitumiki kwa sasa lakini ni halali"
+
+msgid "Login time"
+msgstr "Muda wa kuingia"
+
+msgid "Unknown (pre-existing session)"
+msgstr "Haijulikani (kipindi cha awali)"
+
+msgid "Revoke session"
+msgstr "Funga kipindi"
+
+msgid "Revoked by"
+msgstr "Kimefungwa na"
+
+msgid "Unknown account or system"
+msgstr "Akaunti isiyojulikana au mfumo"
+
+msgid "Pagination"
+msgstr "Kurasa za matokeo"
+
+msgid "Device information is reported by the browser and may be inaccurate. IP addresses are masked unless full-IP access was granted."
+msgstr "Taarifa za kifaa huripotiwa na kivinjari na huenda zisiwe sahihi. Anwani za IP zimefichwa isipokuwa ruhusa ya kuona anwani kamili imetolewa."
+
+msgid "Confirm session revocation"
+msgstr "Thibitisha kufunga kipindi"
+
+msgid "Revoke eligible sessions for this account. Your current session is excluded."
+msgstr "Funga vipindi vinavyoruhusiwa vya akaunti hii. Kipindi chako cha sasa hakitajumuishwa."
+
+msgid "This session will be signed out. Other sessions will continue."
+msgstr "Kipindi hiki kitafungwa. Vipindi vingine vitaendelea."
+
+msgid "Confirm revocation"
+msgstr "Thibitisha kufunga"
+
+msgid "Access"
+msgstr "Ufikiaji"
+
+msgid "Access change"
+msgstr "Mabadiliko ya ufikiaji"
+
+msgid "Activation"
+msgstr "Uwezeshaji"
+
+msgid "Allocation"
+msgstr "Mgao"
+
+msgid "Approval recorded"
+msgstr "Idhini imerekodiwa"
+
+msgid "Authentication"
+msgstr "Uthibitishaji wa kuingia"
+
+msgid "Authorization"
+msgstr "Ruhusa"
+
+msgid "Beneficiary"
+msgstr "Mpokeaji"
+
+msgid "Changed"
+msgstr "Imebadilishwa"
+
+msgid "Claimed"
+msgstr "Imedaiwa"
+
+msgid "Cleared"
+msgstr "Imeruhusiwa"
+
+msgid "Committed"
+msgstr "Imetengwa"
+
+msgid "Complimentary"
+msgstr "Uanachama wa bure"
+
+msgid "Copy created"
+msgstr "Nakala imetengenezwa"
+
+msgid "Created by staff"
+msgstr "Imesajiliwa na mfanyakazi"
+
+msgid "Credit terms"
+msgstr "Masharti ya mkopo"
+
+msgid "Customer replied"
+msgstr "Mteja amejibu"
+
+msgid "Deactivated"
+msgstr "Imezimwa"
+
+msgid "Deleted"
+msgstr "Imefutwa"
+
+msgid "Deletion requested"
+msgstr "Kufuta kumeombwa"
+
+msgid "Demo verified"
+msgstr "Imehakikiwa kwa majaribio"
+
+msgid "Discrepancy"
+msgstr "Tofauti ya ukaguzi"
+
+msgid "Duplicate"
+msgstr "Nakala inayojirudia"
+
+msgid "Duplicate refused"
+msgstr "Kurudia kumekataliwa"
+
+msgid "Earnings"
+msgstr "Mapato"
+
+msgid "Email change"
+msgstr "Kubadilisha barua pepe"
+
+msgid "Email changed"
+msgstr "Barua pepe imebadilishwa"
+
+msgid "Enabled"
+msgstr "Imewezeshwa"
+
+msgid "End"
+msgstr "Maliza"
+
+msgid "Entry"
+msgstr "Ingizo"
+
+msgid "Evidence"
+msgstr "Ushahidi"
+
+msgid "Evidence viewed"
+msgstr "Ushahidi umeangaliwa"
+
+msgid "Exception"
+msgstr "Tatizo linalohitaji ukaguzi"
+
+msgid "Exhausted"
+msgstr "Kikomo kimefikiwa"
+
+msgid "Exported"
+msgstr "Imepakuliwa"
+
+msgid "Extended"
+msgstr "Muda umeongezwa"
+
+msgid "Finalized"
+msgstr "Imekamilishwa"
+
+msgid "Flagged"
+msgstr "Imewekewa alama ya ukaguzi"
+
+msgid "Fraud"
+msgstr "Udanganyifu"
+
+msgid "Granted"
+msgstr "Imetolewa"
+
+msgid "Held"
+msgstr "Imeshikiliwa"
+
+msgid "Hold lifted"
+msgstr "Zuio limeondolewa"
+
+msgid "Info requested"
+msgstr "Taarifa zimeombwa"
+
+msgid "Initiated"
+msgstr "Imeanzishwa"
+
+msgid "Inspected"
+msgstr "Imekaguliwa"
+
+msgid "Intent"
+msgstr "Ombi la malipo"
+
+msgid "Invalidated"
+msgstr "Imebatilishwa"
+
+msgid "Invitation"
+msgstr "Mwaliko"
+
+msgid "Invited"
+msgstr "Amealikwa"
+
+msgid "Issued"
+msgstr "Imetolewa"
+
+msgid "Jobs"
+msgstr "Kazi za mfumo"
+
+msgid "Ledger"
+msgstr "Daftari la fedha"
+
+msgid "Lift declined"
+msgstr "Kuondoa kumekataliwa"
+
+msgid "Local"
+msgstr "Ya ndani"
+
+msgid "Login"
+msgstr "Kuingia"
+
+msgid "Logout"
+msgstr "Kutoka"
+
+msgid "Manual payment"
+msgstr "Malipo ya kuhakikiwa"
+
+msgid "Marketing deposit"
+msgstr "Amana ya matangazo"
+
+msgid "Media replaced"
+msgstr "Picha au video imebadilishwa"
+
+msgid "Note added"
+msgstr "Dokezo limeongezwa"
+
+msgid "Password reset"
+msgstr "Kuweka upya nenosiri"
+
+msgid "Payment instructions"
+msgstr "Maelekezo ya malipo"
+
+msgid "Payment recorded"
+msgstr "Malipo yamerekodiwa"
+
+msgid "Payout"
+msgstr "Kutuma malipo"
+
+msgid "Permissions"
+msgstr "Ruhusa"
+
+msgid "Phone verification"
+msgstr "Uhakiki wa namba ya simu"
+
+msgid "Phone verified"
+msgstr "Namba ya simu imehakikiwa"
+
+msgid "Placed"
+msgstr "Imewekwa"
+
+msgid "Policy"
+msgstr "Sera"
+
+msgid "Posting"
+msgstr "Kuingiza kwenye daftari"
+
+msgid "Proposed"
+msgstr "Imependekezwa"
+
+msgid "Provisioned"
+msgstr "Ruhusa zimewekwa"
+
+msgid "Purged"
+msgstr "Imefutwa kwa sera ya uhifadhi"
+
+msgid "Recovery required"
+msgstr "Urejeshaji unahitajika"
+
+msgid "Registration"
+msgstr "Usajili"
+
+msgid "Reinstated"
+msgstr "Imerejeshwa"
+
+msgid "Reopen"
+msgstr "Fungua tena"
+
+msgid "Repeated"
+msgstr "Imerudiwa"
+
+msgid "Resubmitted"
+msgstr "Imewasilishwa tena"
+
+msgid "Resumed"
+msgstr "Imeendelezwa"
+
+msgid "Retried"
+msgstr "Imejaribiwa tena"
+
+msgid "Revealed"
+msgstr "Imeonyeshwa"
+
+msgid "Review approved"
+msgstr "Ukaguzi umeidhinishwa"
+
+msgid "Review started"
+msgstr "Ukaguzi umeanza"
+
+msgid "Role changed"
+msgstr "Jukumu limebadilishwa"
+
+msgid "Roles"
+msgstr "Majukumu"
+
+msgid "Rules"
+msgstr "Kanuni"
+
+msgid "Settlement"
+msgstr "Uthibitishaji wa malipo"
+
+msgid "Staff replied"
+msgstr "Mfanyakazi amejibu"
+
+msgid "Stored"
+msgstr "Imehifadhiwa"
+
+msgid "Subscription"
+msgstr "Usajili wa uanachama"
+
+msgid "Sync failed"
+msgstr "Usawazishaji umeshindwa"
+
+msgid "Throttled"
+msgstr "Imezuiwa kwa muda"
+
+msgid "Uncertain"
+msgstr "Matokeo hayajathibitishwa"
+
+msgid "Unpublished"
+msgstr "Uchapishaji umeondolewa"
+
+msgid "Update"
+msgstr "Sasisha"
+
+msgid "Username added"
+msgstr "Jina la mtumiaji limeongezwa"
+
+msgid "Invalid credentials"
+msgstr "Taarifa za kuingia si sahihi"
+
+msgid "Disabled account"
+msgstr "Akaunti imezimwa"
+
+msgid "Suspended account"
+msgstr "Akaunti imesimamishwa"
+
+msgid "Account not active"
+msgstr "Akaunti haijawezeshwa"

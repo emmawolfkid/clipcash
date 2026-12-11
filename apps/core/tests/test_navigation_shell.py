@@ -57,7 +57,7 @@ class NavigationShellTests(SimpleTestCase):
 
     def test_console_capabilities_keep_every_existing_destination(self):
         capabilities = ['members','plans','membership_payments','payment_instructions','support',
-                        'advertisers','campaigns','videos','categories','viewing','rewards','payments',
+                        'advertisers','campaigns','videos','categories','viewing','rewards','payments','security',
                         'wallets','withdrawals','reports','analytics','settings','audit']
         context = self.context('/manage/', can=dict.fromkeys(capabilities, True), nav='payments')
         html = render_to_string('administration/layout.html', context)
@@ -65,7 +65,7 @@ class NavigationShellTests(SimpleTestCase):
                       'advertisers','campaigns','videos','categories','viewing','rewards','payments',
                       'wallets','withdrawals','reports','analytics','security','health']:
             self.assertIn('href="/manage/' + route + '/"', html)
-        for route in ('/admin/accounts/user/', '/admin/core/siteconfiguration/', '/admin/audit/auditevent/'):
+        for route in ('/admin/accounts/user/', '/admin/core/siteconfiguration/', '/manage/security/audit/'):
             self.assertIn('href="' + route + '"', html)
         hidden = render_to_string('administration/layout.html', self.context('/manage/', can={}))
         for route in ('members','plans','membership-payments','support','advertisers','campaigns','videos',

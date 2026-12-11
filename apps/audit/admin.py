@@ -47,6 +47,11 @@ class AuditEventAdmin(admin.ModelAdmin):
     list_max_show_all = 200
     show_full_result_count = False  # Avoid a full COUNT(*) on a large table.
     actions = None
+
+    def get_fieldsets(self, request, obj=None):
+        sections = super().get_fieldsets(request, obj)
+        if request.user.has_perm("accounts.view_sensitive_ip"): return sections
+        return [(title, {**options, "fields": tuple(field for field in options["fields"] if field != "ip_address")}) for title,options in sections]
     fieldsets = (
         (None, {"fields": ("id", "occurred_at", "action", "category", "outcome", "source")}),
         (_("Actor"), {"fields": ("actor_id", "actor_email", "actor_role")}),
@@ -63,6 +68,8 @@ class AuditEventAdmin(admin.ModelAdmin):
 
     # Filtering by exact actor or target id via the URL (?actor_id=...).
     def lookup_allowed(self, lookup, value, request=None):
+        if lookup.startswith("ip_address") and request is not None and not request.user.has_perm("accounts.view_sensitive_ip"):
+            return False
         if lookup in ("actor_id", "target_id", "request_id"):
             return True
         return super().lookup_allowed(lookup, value, request)

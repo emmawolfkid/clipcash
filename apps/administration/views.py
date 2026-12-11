@@ -109,6 +109,7 @@ def _referrals():
 
 def console_links(user):
     """Navigation entries; each target enforces its own permission too."""
+    from .security import can_open
     can = {
         "members": is_super_admin(user) or user.has_perm("accounts.view_user"),
         "plans": is_super_admin(user),
@@ -116,6 +117,7 @@ def console_links(user):
         "categories": videos.can_manage_categories(user),
         "settings": can_change_site_configuration(user),
         "audit": can_view_audit(user),
+        "security": can_open(user),
         "advertisers": advertising.can_review_advertisers(user) or advertising.can_manage_campaigns(user),
         "advertisement_performance": report_services.can_view(user, "advertising"),
         "campaigns": advertising.can_review_campaigns(user) or advertising.can_manage_campaigns(user),
@@ -235,6 +237,7 @@ class MemberDetailView(View):
         from apps.wallets.models import Wallet
 
         from . import memberships as membership_console
+        from .security import account_context
 
         return render(request, "administration/members/detail.html", {
             "member": member, "membership": check_access(member).subscription,
@@ -244,6 +247,7 @@ class MemberDetailView(View):
                               if can["membership_payments"] else None),
             "wallet": Wallet.objects.filter(member=member).first() if can["wallets"] else None,
             "activity": member_activity(member, limit=15),
+            "security_activity": account_context(request.user, member),
             "can_change": request.user.has_perm("accounts.change_user"), "can": can, "nav": "members",
             "can_grant": memberships.can_grant_complimentary(request.user),
             # PAY-LIVE-01D: membership details, history, audit trail and permitted actions.

@@ -1,0 +1,12 @@
+{% load i18n console_labels %}{% if security_activity %}
+<section class="workspace-section"><h2 class="workspace-section__title">{% translate "Account security activity" %}</h2>
+<p>{{ security_activity.account.get_full_name }} · {{ security_activity.account.sign_in_identifier }}</p>
+<dl class="details">{% if security_activity.caps.sessions %}<dt>{% translate "Valid authenticated sessions" %}</dt><dd>{{ security_activity.valid_count }}</dd><dt>{% translate "Last recorded activity" %}</dt><dd>{{ security_activity.last_activity|date:"SHORT_DATETIME_FORMAT"|default:"—" }}</dd>{% endif %}
+{% if security_activity.caps.logins %}<dt>{% translate "Last successful login" %}</dt><dd>{{ security_activity.last_login|date:"SHORT_DATETIME_FORMAT"|default:"—" }}</dd>{% endif %}</dl>
+{% if security_activity.caps.sessions %}<p><a href="{% url 'administration:security_tab' 'sessions' %}?q={{ security_activity.account.sign_in_identifier|urlencode }}">{% translate "View account sessions" %}</a></p>{% endif %}
+{% if security_activity.caps.audit %}<p><a href="{% url 'administration:security_tab' 'audit' %}?actor={{ security_activity.account.pk }}">{% translate "View actions performed by this account" %}</a></p>{% endif %}
+{% for e in security_activity.logins %}<p>{{ e.occurred_at|date:"SHORT_DATETIME_FORMAT" }} · {{ e.action|security_action_label }}</p>{% endfor %}
+{% for e in security_activity.events %}<p>{{ e.occurred_at|date:"SHORT_DATETIME_FORMAT" }} · {{ e.action|security_action_label }} · {{ e.get_outcome_display }}</p>{% endfor %}
+{% for e in security_activity.actions %}<p>{{ e.occurred_at|date:"SHORT_DATETIME_FORMAT" }} · {{ e.action|security_action_label }}</p>{% endfor %}
+{% if security_activity.can_revoke %}<a class="button button--secondary" href="{% url 'administration:security_revoke_all' security_activity.account.pk %}">{% translate "Revoke other eligible sessions" %}</a>{% endif %}
+</section>{% endif %}
