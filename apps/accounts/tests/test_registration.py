@@ -5,6 +5,7 @@ dashboard. Email is optional. One number, written any way, is one account.
 """
 
 from django.contrib.auth import get_user
+from django.conf import settings
 from django.core.cache import cache
 from django.test import override_settings
 from django.urls import reverse
@@ -22,25 +23,28 @@ OPEN = override_settings(RESTRICTED_DEMO_MODE=False, PUBLIC_REGISTRATION_APPROVE
 @OPEN
 class PhoneRegistrationTests(AccountsTestCase):
     def register(self, phone="0712 345 678", password=NEW_PASSWORD, confirm=None, client=None, **extra):
-        return (client or self.client).post(REGISTER_URL, {
+        target = client or self.client
+        target.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"  # Existing assertions below exercise English explicitly.
+        return target.post(REGISTER_URL, {
             "first_name": "Amina", "last_name": "Juma", "contact_method": "phone", "phone_number": phone, "password1": password,
             "password2": password if confirm is None else confirm, **extra})
 
     def test_form_asks_for_name_one_identifier_and_password_only(self):
-        # PRD-01: names, the choice of email or mobile number and its inputs; never access fields.
+        # SIM-03: the public form is phone-first and omits optional identifiers.
         response = self.client.get(REGISTER_URL)
-        for name in ("first_name", "last_name", "contact_method", "phone_number", "email",
-                     "password1", "password2"):
+        for name in ("first_name", "last_name", "contact_method", "phone_number", "password1", "password2"):
             self.assertContains(response, f'name="{name}"')
+        self.assertNotContains(response, 'name="email"')
+        self.assertNotContains(response, 'name="username"')
         for name in ("role", "status", "is_staff", "is_superuser", "groups"):
             self.assertNotContains(response, f'name="{name}"')
 
-    def test_creates_active_member_signed_in_on_the_dashboard(self):
+    def test_creates_active_member_and_starts_membership_activation(self):
         from apps.memberships.tests.helpers import enable_memberships
 
         enable_memberships()
         response = self.register("0712 345 678")
-        self.assertRedirects(response, DASHBOARD)
+        self.assertRedirects(response, reverse("memberships:plans"))
         user = User.objects.get()
         self.assertEqual((user.phone_number, user.email, user.role, user.status),
                          ("+255712345678", None, User.Role.MEMBER, User.Status.ACTIVE))

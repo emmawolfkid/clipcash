@@ -59,6 +59,10 @@ def path_of(link):
 class EntryPointTests(AccountsTestCase):
     """Every Create account entry point opens the real form, and the server applies the same policy."""
 
+    def setUp(self):
+        super().setUp()
+        self.client.cookies["django_language"] = "en"
+
     def register_links(self, response):
         return re.findall(r'<a [^>]*href="%s"[^>]*>([^<]+)</a>' % re.escape(REGISTER), response.content.decode())
 
@@ -66,9 +70,8 @@ class EntryPointTests(AccountsTestCase):
     def test_open_registration_shows_create_account_everywhere(self):
         home = self.client.get(HOME)
         labels = self.register_links(home)
-        self.assertIn("Create account", labels)  # Hero button and menu.
-        self.assertGreaterEqual(labels.count("Create account"), 2)
-        self.assertContains(home, 'class="public-register"')  # The menu entry (also the mobile menu).
+        self.assertGreaterEqual(labels.count("Register"), 1)
+        self.assertContains(home, 'class="discovery-register"')
         self.assertIn("Create account", self.register_links(self.client.get(LOGIN)))
         form = self.client.get(REGISTER)
         self.assertEqual(form.status_code, 200)
@@ -122,7 +125,7 @@ class NewMemberJourneyTests(AccountsTestCase):
         self.assertEqual((user.status, user.email_verified), (User.Status.ACTIVE, True))
 
         response = self.client.post(LOGIN, {"username": "asha@example.com", "password": NEW_PASSWORD})
-        self.assertRedirects(response, DASHBOARD)
+        self.assertRedirects(response, reverse("memberships:plans"))
         dashboard = self.client.get(DASHBOARD)
         self.assertContains(dashboard, "Next step: choose a membership")
         self.assertContains(dashboard, f'href="{reverse("memberships:plans")}"')
@@ -196,7 +199,7 @@ class NewMemberJourneyTests(AccountsTestCase):
         self.assertEqual(self.client.post(LOGIN, {"username": "member@example.com",
                                                   "password": PASSWORD}).status_code, 200)
         self.assertRedirects(self.client.post(LOGIN, {"username": "member@example.com", "password": NEW_PASSWORD}),
-                             DASHBOARD)
+                             reverse("memberships:plans"))
 
 
 @PUBLIC
@@ -261,6 +264,10 @@ class SignInAndStaffAccessTests(AccountsTestCase):
 class PublicCopyTests(AccountsTestCase):
     """Public mode describes what customers can do; the restricted demo keeps its disclosures."""
 
+    def setUp(self):
+        super().setUp()
+        self.client.cookies["django_language"] = "en"
+
     def visible_text(self, response):
         html = response.content.decode()
         html = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", html, flags=re.S)
@@ -278,25 +285,23 @@ class PublicCopyTests(AccountsTestCase):
                 for phrase in DEMO_WORDING:
                     self.assertNotIn(phrase, text, phrase)
                 if url == HOME:
-                    self.assertIn("cash rewards and withdrawals are not available", text)
+                    self.assertNotIn("cash rewards are not available at the moment", text)
+                    self.assertNotIn("withdrawals are not available at the moment", text)
 
     @PUBLIC
-    def test_public_homepage_explains_pending_plans_and_payment_state(self):
+    def test_public_homepage_keeps_purchase_details_on_the_activation_pages(self):
         text = self.visible_text(self.client.get(HOME))
-        self.assertIn("stays pending until it is activated", text)
-        self.assertIn("membership payments are not open yet", text)
+        self.assertIn("watch videos approved for public playback without an account", text)
         self.assertNotIn("airtel", text)
         with override_settings(MANUAL_MEMBERSHIP_PAYMENTS_ENABLED=True):
             text = self.visible_text(self.client.get(HOME))
-        self.assertIn("an available payment method", text)
-        self.assertNotIn("membership payments are not open yet", text)
-        self.assertIn("withdrawals and payouts are not available", text)
+        self.assertIn("some videos are available to everyone", text)
+        self.assertNotIn("withdrawals are not available at the moment", text)
 
     @DEMO
     def test_restricted_demo_keeps_its_disclosures(self):
         home = self.visible_text(self.client.get(HOME))
-        for phrase in ("restricted demonstration", "no money is paid out on this site",
-                       "demonstration rewards are not wallet money", "sandbox payments do not activate access"):
+        for phrase in ("restricted demonstration", "no money is paid out on this site"):
             self.assertIn(phrase, home)
         self.assertIn("demo rewards have no cash value", self.visible_text(self.client.get(LOGIN)))
         closed = self.client.get(REGISTER)

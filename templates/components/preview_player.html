@@ -4,7 +4,7 @@
     <iframe class="player__frame" src="{{ preview.url }}" title="{% translate 'Video preview' %}" loading="lazy"
             allow="accelerometer; gyroscope; encrypted-media; picture-in-picture; fullscreen"></iframe>
   {% elif preview and preview.kind == "video" %}
-    <video class="player__frame" src="{{ preview.url }}" controls preload="metadata" playsinline></video>
+    <video class="player__frame player__frame--video" src="{{ preview.url }}" controls preload="metadata" playsinline></video>
   {% else %}
     <div class="player__message player__message--state" role="status">
       <p class="player__state-title"><strong>{% if preview %}{% translate "Demo sample" %}{% elif preview_reason == "video_processing" %}{% translate "Still processing" %}{% elif preview_reason == "video_failed" %}{% translate "Processing failed" %}{% elif preview_reason == "video_archived" %}{% translate "Video archived" %}{% elif preview_reason == "video_not_authorized" %}{% translate "Video not authorized" %}{% elif preview_reason == "provider_unavailable" %}{% translate "Preview temporarily unavailable" %}{% else %}{% translate "Preview not available" %}{% endif %}</strong></p>

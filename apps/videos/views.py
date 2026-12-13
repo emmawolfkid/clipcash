@@ -91,6 +91,21 @@ class VideoDetailView(View):
     template_name = "videos/detail.html"
 
     def get(self, request, slug):
+        # Explicit public playback is separate from metadata discovery and member access.
+        from . import public_playback
+
+        from .models import Video
+        from django.urls import reverse
+
+        candidate = Video.objects.filter(slug=slug).select_related("category").first()
+        if candidate is not None and public_playback.can_play(candidate):
+            thumbnail = ""
+            if candidate.public_discovery and candidate.thumbnail_file:
+                thumbnail = reverse("videos:public_thumbnail", args=[candidate.pk])
+            return render(request, "videos/public_detail.html", {
+                "video": candidate, "thumbnail": thumbnail, "public_media_url": reverse(
+                    "videos:public_media", args=[candidate.pk]),
+            })
         # The library's rule, applied before the slug is looked up.
         access = services.catalogue_access(request.user)
         if not access:

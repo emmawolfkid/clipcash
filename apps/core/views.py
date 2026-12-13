@@ -27,6 +27,23 @@ class HomeView(TemplateView):
 
     template_name = "public/home.html"
 
+    def get(self, request, *args, **kwargs):
+        response = super().get(request, *args, **kwargs)
+        response["Cache-Control"] = "private, no-store"
+        return response
+
+    def get_context_data(self, **kwargs):
+        from django.core.paginator import Paginator
+        from apps.videos import discovery
+
+        context = super().get_context_data(**kwargs)
+        page = Paginator(discovery.queryset(), 12).get_page(self.request.GET.get("page"))
+        context.update(public_cards=discovery.cards(page, self.request.user), discovery_page=page)
+        if self.request.user.is_authenticated:
+            from apps.memberships.access import check_access
+            context["public_membership_active"] = bool(check_access(self.request.user))
+        return context
+
 
 class MemberDashboardView(VerifiedAccountRequiredMixin, TemplateView):
     """Member home: read-only summary cards built from the domain services."""

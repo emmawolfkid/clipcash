@@ -219,6 +219,8 @@ class RegisterView(AnonymousOnlyMixin, FormView):
         self.request._login_interface = "registration"
         login(self.request, user, backend="apps.accounts.backends.AccountStatusBackend")
         messages.success(self.request, _("Welcome to ClipCash. Your account is ready."))
+        if features.is_enabled("memberships"):
+            return redirect("memberships:plans")
         return redirect("dashboard")
 
 
@@ -370,6 +372,19 @@ class LoginView(auth_views.LoginView):
     template_name = "accounts/login.html"
     authentication_form = LoginForm
     redirect_authenticated_user = True
+
+    def get_success_url(self):
+        # Respect Django's validated local `next` target, then guide members without
+        # an active entitlement into the activation journey.
+        target = self.get_redirect_url()
+        if target:
+            return target
+        if features.is_enabled("memberships") and not self.request.user.is_staff:
+            from apps.memberships.access import check_access
+
+            if not check_access(self.request.user):
+                return reverse_lazy("memberships:plans")
+        return reverse_lazy("dashboard")
 
 
 class LogoutView(auth_views.LogoutView):

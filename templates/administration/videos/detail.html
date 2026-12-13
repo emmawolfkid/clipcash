@@ -3,35 +3,53 @@
 {% block title %}{{ video.title }}{% endblock %}
 {% block page_scripts %}{% if local_upload_allowed and can_manage %}<script src="{% static 'js/local-video-upload.js' %}" defer></script>{% endif %}{% endblock %}
 {% block console_content %}
-<div class="page-heading"><h1 class="page-title">{{ video.title }}</h1><a href="{% url 'administration:videos' %}">{% translate "All videos" %}</a></div>
+<div class="page-heading"><div><h1 class="page-title">{{ video.title }}</h1><p><span class="badge badge--{{ video.publication_status|lower }}">{{ video.get_publication_status_display }}</span> <span class="badge badge--{{ video.processing_status|lower }}">{{ video.get_processing_status_display }}</span></p></div><a href="{% url 'administration:videos' %}">{% translate "All videos" %}</a></div>
 {% if preview %}<section class="workspace-section video-preview" aria-labelledby="preview-title"><h2 class="workspace-section__title" id="preview-title">{% translate "Preview" %}</h2>
-  {% if preview.kind == "video" %}<video class="player__frame" src="{{ preview.url }}" controls preload="metadata" playsinline></video>
-  {% elif preview.kind == "iframe" %}<iframe class="player__frame" src="{{ preview.url }}" title="{{ video.title }}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>{% endif %}
+  {% if preview.kind == "video" %}<div class="video-preview__media"><video class="video-preview__video" src="{{ preview.url }}" controls preload="metadata" playsinline></video></div>
+  {% elif preview.kind == "iframe" %}<div class="video-preview__media"><iframe class="player__frame" src="{{ preview.url }}" title="{{ video.title }}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>{% endif %}
 </section>{% endif %}
 <div class="console-split">
+  {% if can_publish %}<section class="workspace-section">
+    <h2 class="workspace-section__title">{% translate "Public discovery" %}</h2>
+    <p>{% translate "Homepage visibility only shows video details and a thumbnail. Visitor playback is a separate approval." %}</p>
+    {% if video.public_discovery %}<form method="post" action="{% url 'administration:video_action' video.pk 'hide-discovery' %}">{% csrf_token %}<button class="button button--secondary" type="submit">{% translate "Hide from public discovery" %}</button></form>
+    {% elif video.provider == "LOCAL" and video.publication_status == "PUBLISHED" and not video.advertisement_only %}<form method="post" class="confirm-form" action="{% url 'administration:video_action' video.pk 'approve-discovery' %}">{% csrf_token %}<label><input type="checkbox" name="confirm" value="yes" required> {% translate "I approve this title, duration and thumbnail for public display." %}</label><button class="button" type="submit">{% translate "Approve public discovery" %}</button></form>{% endif %}
+  </section>{% endif %}
+  {% if can_publish %}<section class="workspace-section">
+    <h2 class="workspace-section__title">{% translate "Visitor playback" %}</h2>
+    <p>{% translate "This permission allows visitors to watch the full video without signing in. It does not grant rewards." %}</p>
+    {% if video.public_playback %}
+      <p class="notice" role="status">{% translate "Visitors can watch this video." %}</p>
+      <form method="post" action="{% url 'administration:video_action' video.pk 'revoke-playback' %}">{% csrf_token %}<button class="button button--secondary" type="submit">{% translate "Revoke visitor playback" %}</button></form>
+    {% elif video.provider == "LOCAL" and video.publication_status == "PUBLISHED" and video.processing_status == "READY" and not video.advertisement_only %}
+      <form method="post" class="confirm-form" action="{% url 'administration:video_action' video.pk 'approve-playback' %}">{% csrf_token %}<label><input type="checkbox" name="confirm" value="yes" required> {% translate "I approve visitors watching this full video." %}</label><button class="button" type="submit">{% translate "Allow visitors to watch" %}</button></form>
+    {% else %}<p class="lead">{% translate "Only a published, ready local library video can be approved for visitor playback." %}</p>{% endif %}
+  </section>{% endif %}
   <section>
     <h2 class="workspace-section__title">{% translate "Status" %}</h2>
     <dl class="details">
-      <dt>{% translate "Processing" %}</dt><dd><span class="badge badge--{{ video.processing_status|lower }}">{{ video.get_processing_status_display }}</span></dd>
-      <dt>{% translate "Publication" %}</dt><dd><span class="badge badge--{{ video.publication_status|lower }}">{{ video.get_publication_status_display }}</span></dd>
-      <dt>{% translate "Provider" %}</dt><dd>{{ video.get_provider_display }}</dd>
+      <dt>{% translate "Category" %}</dt><dd>{{ video.category|default:"—" }}</dd>
+      <dt>{% translate "Membership access" %}</dt><dd>{{ video.get_required_entitlement_display }}</dd>
       {% if video.duration_display %}<dt>{% translate "Duration" %}</dt><dd>{{ video.duration_display }}</dd>{% endif %}
       {% if video.published_at %}<dt>{% translate "Published" %}</dt><dd>{{ video.published_at|date:"DATETIME_FORMAT" }}</dd>{% endif %}
-      {% if video.last_synced_at %}<dt>{% translate "Last checked" %}</dt><dd>{{ video.last_synced_at|date:"DATETIME_FORMAT" }}</dd>{% endif %}
     </dl>
-    {% if video.processing_error %}<p class="errorlist nonfield">{{ video.processing_error }}</p>{% endif %}
-    {% if video.is_demo %}<p class="notice">{% translate "Demo sample: no real upload or processing took place." %}</p>{% endif %}
-    {% if video.provider != "LOCAL" and can_manage %}<p class="lead">{% translate "To keep this video on ClipCash's own storage, make a local copy and upload its file. This video, its campaigns and its viewing history stay unchanged." %}</p>{% endif %}
+    {% if video.processing_error or video.last_synced_at or video.is_demo or video.provider != "LOCAL" %}<details class="video-technical"><summary>{% translate "Technical details" %}</summary>
+      <dl class="details"><dt>{% translate "Provider" %}</dt><dd>{% if video.provider == "BUNNY" and not legacy_provider_testing %}{% translate "Legacy remote storage (disabled)" %}{% else %}{{ video.get_provider_display }}{% endif %}</dd>
+        {% if video.last_synced_at %}<dt>{% translate "Last checked" %}</dt><dd>{{ video.last_synced_at|date:"DATETIME_FORMAT" }}</dd>{% endif %}</dl>
+      {% if video.processing_error %}<p class="errorlist nonfield">{{ video.processing_error }}</p>{% endif %}
+      {% if video.is_demo %}<p class="notice">{% translate "Demo sample: no real upload or processing took place." %}</p>{% endif %}
+      {% if video.provider != "LOCAL" and can_manage %}<p class="lead">{% translate "To keep this video on ClipCash's own storage, make a local copy and upload its file. This video, its campaigns and its viewing history stay unchanged." %}</p>{% endif %}
+    </details>{% endif %}
     <div class="actions">
       {% if can_publish %}
         {% if video.publication_status == "DRAFT" %}<form method="post" action="{% url 'administration:video_action' video.pk 'publish' %}">{% csrf_token %}<button class="button" type="submit"{% if video.processing_status != "READY" %} disabled{% endif %}>{% translate "Publish" %}</button></form>{% endif %}
         {% if video.publication_status == "PUBLISHED" %}<form method="post" action="{% url 'administration:video_action' video.pk 'unpublish' %}">{% csrf_token %}<button class="button button--secondary" type="submit">{% translate "Unpublish" %}</button></form>{% endif %}
-        {% if video.publication_status != "ARCHIVED" %}<form method="post" class="confirm-form" action="{% url 'administration:video_action' video.pk 'archive' %}">{% csrf_token %}<label><input type="checkbox" name="confirm" value="yes" required> {% translate "Archiving is permanent" %}</label><button class="button button--secondary" type="submit">{% translate "Archive" %}</button></form>{% endif %}
+        {% if video.publication_status != "ARCHIVED" %}<form method="post" class="confirm-form" action="{% url 'administration:video_action' video.pk 'archive' %}">{% csrf_token %}<label><input type="checkbox" name="confirm" value="yes" required> {% translate "Remove this video from availability. Its record and viewing history will remain." %}</label><button class="button button--secondary" type="submit">{% translate "Archive" %}</button></form>{% endif %}
       {% endif %}
-      {% if can_manage and video.provider == "BUNNY" and video.provider_video_id %}<form method="post" action="{% url 'administration:video_action' video.pk 'sync' %}">{% csrf_token %}<button class="button button--secondary" type="submit">{% translate "Check status" %}</button></form>{% endif %}
+      {% if legacy_provider_testing and can_manage and video.provider == "BUNNY" and video.provider_video_id %}<form method="post" action="{% url 'administration:video_action' video.pk 'sync' %}">{% csrf_token %}<button class="button button--secondary" type="submit">{% translate "Check status" %}</button></form>{% endif %}
       {% if can_manage and video.provider != "LOCAL" %}<form method="post" action="{% url 'administration:video_action' video.pk 'local-copy' %}">{% csrf_token %}<button class="button button--secondary" type="submit">{% translate "Make a local copy" %}</button></form>{% endif %}
-      {% if can_delete_media and video.publication_status == "ARCHIVED" and video.provider == "LOCAL" and video.provider_video_id and video.processing_status == "READY" %}<form method="post" class="confirm-form" action="{% url 'administration:video_action' video.pk 'delete-media' %}">{% csrf_token %}<label><input type="checkbox" name="confirm" value="yes" required> {% translate "Deleting the file is permanent" %}</label><button class="button button--secondary" type="submit">{% translate "Delete the video file" %}</button></form>{% endif %}
-      {% if can_delete_media and video.publication_status == "ARCHIVED" and video.provider == "BUNNY" and video.provider_video_id %}<form method="post" class="confirm-form" action="{% url 'administration:video_action' video.pk 'delete-media' %}">{% csrf_token %}<label><input type="checkbox" name="confirm" value="yes" required> {% translate "Deleting the media is permanent" %}</label><button class="button button--secondary" type="submit">{% translate "Delete media from Bunny" %}</button></form>{% endif %}
+      {% if can_delete_media and video.publication_status == "ARCHIVED" and video.provider == "LOCAL" and video.provider_video_id and video.processing_status == "READY" %}<form method="post" class="confirm-form" action="{% url 'administration:video_action' video.pk 'delete-media' %}">{% csrf_token %}<label><input type="checkbox" name="confirm" value="yes" required> {% translate "Delete the stored media file. The video record and history will remain." %}</label><button class="button button--secondary" type="submit">{% translate "Delete stored file" %}</button></form>{% endif %}
+      {% if legacy_provider_testing and can_delete_media and video.publication_status == "ARCHIVED" and video.provider == "BUNNY" and video.provider_video_id %}<form method="post" class="confirm-form" action="{% url 'administration:video_action' video.pk 'delete-media' %}">{% csrf_token %}<label><input type="checkbox" name="confirm" value="yes" required> {% translate "Deleting the media is permanent" %}</label><button class="button button--secondary" type="submit">{% translate "Delete media from Bunny" %}</button></form>{% endif %}
     </div>
     {% if video.publication_status == "DRAFT" and video.processing_status != "READY" %}<p class="lead">{% translate "Publishing becomes available when processing is ready." %}</p>{% endif %}
   </section>
@@ -65,10 +83,10 @@
   {% endif %}
 </div>
 {% if can_manage and video.publication_status != "ARCHIVED" %}
-<section class="workspace-section">
-  <h2 class="workspace-section__title">{% translate "Details" %}</h2>
+<details class="workspace-section video-edit">
+  <summary class="workspace-section__title">{% translate "Edit video details" %}</summary>
   {% include "components/form.html" with button=_("Save changes") %}
-</section>
+</details>
 {% endif %}
 {% if upload_allowed and can_manage %}<script src="{% static 'js/video-upload.js' %}" defer></script>{% endif %}
 {% endblock %}

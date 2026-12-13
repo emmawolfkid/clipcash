@@ -8,9 +8,9 @@ from unittest import mock
 from urllib.parse import parse_qs, urlparse
 
 from django.test import SimpleTestCase, override_settings
+from apps.videos.providers.bunny import BunnyStreamProvider  # Historical adapter regression fixtures only.
 
 from apps.videos.providers import (
-    BunnyStreamProvider,
     DemoProvider,
     ProviderNotConfigured,
     ProviderPermanentError,

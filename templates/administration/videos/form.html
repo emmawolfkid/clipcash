@@ -4,11 +4,22 @@
 {% block console_content %}
 <div class="page-heading"><div><h1 class="page-title">{% translate "Upload video" %}</h1>
 {% if demo %}<p class="page-intro">{% translate "Demo mode: this creates a labelled demo record. No file is uploaded." %}</p>
-{% elif local %}<p class="page-intro">{% blocktranslate with mb=max_mb %}Enter the details and choose the MP4 file (up to {{ mb }} MB). The video stays a draft until you publish it.{% endblocktranslate %}</p>
+{% elif local %}<p class="page-intro">{% blocktranslate with mb=max_mb %}Add the video details and MP4 file (up to {{ mb }} MB).{% endblocktranslate %}</p>
 {% else %}<p class="page-intro">{% translate "Create the video first; you can then upload the file directly to Bunny Stream." %}</p>{% endif %}</div>
 <a href="{% url 'administration:videos' %}">{% translate "All videos" %}</a></div>
 <section class="workspace-section" data-local-upload-form>
-  {% include "components/form.html" with button=_("Save and upload") %}
+  {% if local %}
+  <form class="form video-upload-form" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="error-summary" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}{% if field.name == "title" or field.name == "media" or field.name == "thumbnail" or field.name == "category" or field.name == "required_entitlement" or field.name == "public_discovery" and can_publish or field.name == "public_playback" and can_publish %}<div class="form-field">{{ field.label_tag }}{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{{ field.errors }}</div>{% endif %}{% endfor %}
+    {% for field in form %}{% if field.name == "reported_duration" %}{{ field }}{% endif %}{% endfor %}
+    <details class="video-upload-advanced"><summary>{% translate "Advanced details" %}</summary>
+      {% for field in form %}{% if field.name == "slug" or field.name == "description" or field.name == "duration_seconds" %}<div class="form-field">{{ field.label_tag }}{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{{ field.errors }}</div>{% endif %}{% endfor %}
+    </details>
+    <div class="actions"><button class="button button--secondary" type="submit" name="submit_action" value="draft">{% translate "Save draft" %}</button>{% if can_publish %}<button class="button" type="submit" name="submit_action" value="publish">{% translate "Upload & Publish" %}</button>{% endif %}</div>
+  </form>
+  {% else %}{% include "components/form.html" with button=_("Save video") %}{% endif %}
   {% if local %}<progress class="upload-progress" data-local-progress max="100" value="0" hidden></progress>
   <p class="lead" data-local-status role="status" aria-live="polite" data-uploading="{% translate 'Uploading… {percent}' %}" data-processing="{% translate 'Saving the video…' %}" data-failed="{% translate 'The upload stopped. Check your connection and try again.' %}"></p>{% endif %}
 </section>

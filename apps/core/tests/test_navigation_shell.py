@@ -44,7 +44,7 @@ class NavigationShellTests(SimpleTestCase):
                 self.assertNotIn(label, member)
 
                 public = render_to_string('public/home.html', DesignSystemTests().context('/', authenticated=True))
-                self.assertIn('href="/advertisers/"', public)
+                self.assertNotIn('href="/advertisers/"', public)  # SIM-02 compact public navigation.
 
                 advertiser = render_to_string('advertising/layout.html', self.context('/advertisers/'))
                 self.assertIn('href="/advertisers/"', advertiser)
@@ -82,12 +82,18 @@ class NavigationShellTests(SimpleTestCase):
                     ids = [a['id'] for _, a in elements if 'id' in a]
                     self.assertEqual(len(ids), len(set(ids)))
                     bells = [a for tag, a in elements if tag == 'a' and a.get('class') == 'notification-bell']
-                    self.assertEqual(len(bells), 1)
-                    self.assertEqual(bells[0]['href'], '/notifications/')
-                    if count:
-                        self.assertIn(str(count), bells[0]['aria-label'])
-                    self.assertIn('class="profile-menu"', html)
-                    self.assertIn('action="/accounts/logout/"', html)
+                    if template == 'public/home.html':
+                        self.assertEqual(bells, [])
+                        self.assertIn('href="/dashboard/"', html)
+                        self.assertNotIn('class="profile-menu"', html)
+                        self.assertIn('action="/accounts/logout/"', html)
+                    else:
+                        self.assertEqual(len(bells), 1)
+                        self.assertEqual(bells[0]['href'], '/notifications/')
+                        if count:
+                            self.assertIn(str(count), bells[0]['aria-label'])
+                        self.assertIn('class="profile-menu"', html)
+                        self.assertIn('action="/accounts/logout/"', html)
                     self.assertIn('action="/i18n/setlang/"', html)
                     self.assertEqual(ids.count('language-select'), 1)
                     self.assertIn('data-nav-overlay hidden aria-hidden="true"', html)

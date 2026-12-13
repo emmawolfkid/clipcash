@@ -83,7 +83,7 @@ class InstantSignUpTests(ManualPaymentTestCase):
         for method, identifier in cases.items():
             with self.subTest(method):
                 client = self.client_class()
-                self.assertRedirects(sign_up(client, **identifier), DASHBOARD, fetch_redirect_response=False)
+                self.assertRedirects(sign_up(client, **identifier), reverse("memberships:plans"), fetch_redirect_response=False)
                 member = get_user(client)
                 self.assertTrue(member.is_authenticated)
                 self.assertEqual((member.status, member.email_verified, member.phone_verified),
@@ -186,7 +186,7 @@ class InstantSignUpTests(ManualPaymentTestCase):
 
 class PhoneSignUpTests(ManualPaymentTestCase):
     def test_phone_sign_up_is_active_and_signed_in_but_unverified(self):
-        self.assertRedirects(sign_up(self.client, phone="0712 345 678"), DASHBOARD, fetch_redirect_response=False)
+        self.assertRedirects(sign_up(self.client, phone="0712 345 678"), reverse("memberships:plans"), fetch_redirect_response=False)
         member = User.objects.get(phone_number="+255712345678")
         self.assertEqual((member.status, member.phone_verified, member.email, member.username),
                          (User.Status.ACTIVE, False, None, None))

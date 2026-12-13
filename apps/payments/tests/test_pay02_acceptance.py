@@ -75,7 +75,8 @@ class EndToEndAcceptanceTests(ManualPaymentTestCase):
         mail.outbox.clear()
         self.assertRedirects(self.client.post(reverse("accounts:register"), {
             "first_name": "Amina", "last_name": "Juma", "contact_method": "email", "email": "amina@example.com",
-            "password1": NEW_PASSWORD, "password2": NEW_PASSWORD}), reverse("dashboard"), fetch_redirect_response=False)
+            "password1": NEW_PASSWORD, "password2": NEW_PASSWORD}), reverse("memberships:plans"),
+            fetch_redirect_response=False)
         member = User.objects.get(email="amina@example.com")
         self.assertEqual((member.status, member.email_verified), (User.Status.ACTIVE, False))
         self.assertEqual(mail.outbox, [])

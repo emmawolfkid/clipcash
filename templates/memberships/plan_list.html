@@ -10,7 +10,24 @@
   {% if user.is_authenticated %}<a class="page-banner__aside" href="{% url 'memberships:mine' %}">{% translate "My membership" %}</a>{% endif %}
 </header>
 {% include "components/membership_payment_notice.html" %}
-{% if plans %}
+{% if plans and eligible_plan_count == 1 %}
+{% with plan=plans.0 %}
+<section class="plan-card plan-card--tone-1" aria-labelledby="activation-plan-name">
+  <div class="plan-card__head"><span class="plan-card__icon">{% include "components/nav_icon.html" with icon="membership" %}</span>
+    <h2 class="plan-card__name" id="activation-plan-name">{{ plan.name }}</h2></div>
+  <p class="plan-card__price"><span class="plan-card__amount">{{ plan.price_amount|tzs }}</span>
+    <span class="plan-card__duration">/ {% blocktranslate count days=plan.duration_days %}{{ days }} day{% plural %}{{ days }} days{% endblocktranslate %}</span></p>
+  {% if plan.description %}<p>{{ plan.description|linebreaksbr }}</p>{% endif %}
+  {% if plan.benefits %}<ul class="check-list plan-card__benefits">{% for benefit in plan.benefits %}<li>{{ benefit }}</li>{% endfor %}</ul>{% endif %}
+  <p>{% translate "A membership gives access to content. It is not an investment and does not promise any earnings." %}</p>
+  {% if purchase_open and user.is_authenticated and user.role == "MEMBER" and user.has_verified_contact %}
+  <form method="post" action="{% url 'memberships:choose' plan.code %}">{% csrf_token %}<button type="submit" class="button button--action">{% translate "Continue to payment" %}</button></form>
+  {% elif purchase_open and user.is_authenticated and user.role == "MEMBER" %}
+  <a class="button button--action" href="{% url 'memberships:plan_detail' plan.code %}">{% translate "Verify contact to continue" %}</a>
+  {% else %}<a class="button button--action" href="{% url 'memberships:plan_detail' plan.code %}">{% if purchase_open %}{% translate "Continue activation" %}{% else %}{% translate "View membership terms" %}{% endif %}</a>{% endif %}
+</section>
+{% endwith %}
+{% elif plans %}
 <ul class="plan-grid">
   {% for plan in plans %}
   <li class="plan-card plan-card--tone-{% cycle '1' '2' '3' '4' %}{% if plan.pk == current_plan_id %} plan-card--current{% endif %}">
@@ -27,6 +44,6 @@
   {% endfor %}
 </ul>
 {% else %}
-<p class="empty-state">{% translate "No membership plans are available at the moment." %}</p>
+<p class="empty-state">{% translate "No public membership plan is configured right now. Please check back later." %}</p>
 {% endif %}
 {% endblock %}

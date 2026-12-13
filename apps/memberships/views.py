@@ -84,7 +84,10 @@ class PlanListView(ListView):
         # UI-06: read-only marker for the member's current plan card; no eligibility rule changes.
         user = self.request.user
         current = current_subscription(user) if user.is_authenticated else None
-        return {**super().get_context_data(**kwargs), **payment_context(),
+        context = super().get_context_data(**kwargs)
+        plans = context.get("plans", ())
+        return {**context, **payment_context(),
+                "eligible_plan_count": len(plans),
                 "current_plan_id": current.plan_id if current else None}
 
 

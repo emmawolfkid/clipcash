@@ -1,7 +1,10 @@
 {% extends "base.html" %}{% load i18n static %}
-{% block layout_styles %}
-<link rel="stylesheet" href="{% static 'css/layouts/marketing.css' %}">
+{% block layout_styles %}<link rel="stylesheet" href="{% static 'css/layouts/marketing.css' %}">{% endblock %}
+{% block site_header %}
+<header class="discovery-header"><div class="discovery-header__inner">
+  <a class="brand" href="{% url 'home' %}">{% include "components/wordmark.html" %}</a>
+  <nav class="discovery-nav" aria-label="{% translate 'Main navigation' %}">{% include "public/_navigation.html" %}</nav>
+  <div class="discovery-language">{% include "components/language_form.html" with compact=True %}</div>
+</div></header>
 {% endblock %}
-{% block navigation_label %}{% translate "Main navigation" %}{% endblock %}
-{% block site_navigation %}{% include "public/_navigation.html" %}{% endblock %}
 {% block footer_content %}{% include "public/_footer.html" %}{% endblock %}

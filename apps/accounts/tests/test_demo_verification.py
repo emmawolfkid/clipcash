@@ -11,6 +11,7 @@ from django.core.management import call_command
 from django.http import HttpResponse
 from django.test import RequestFactory, override_settings
 from django.urls import reverse
+from django.utils.translation import gettext
 
 from apps.accounts.access import demo_verification_optional, email_verification_waived, role_required
 from apps.audit.models import AuditEvent
@@ -75,9 +76,11 @@ class ApprovedDemoAccountTests(DemoTestCase):
         self.assertRedirects(self.client.post(reverse("accounts:resend_verification")), PROFILE)
 
     def test_notice_shown(self):  # Task 4
-        self.assertContains(self.client.get(reverse("home")), BANNER)
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, gettext(BANNER))
         self.client.force_login(self.demo)
-        self.assertContains(self.client.get(DASHBOARD), BANNER)
+        response = self.client.get(DASHBOARD)
+        self.assertContains(response, gettext(BANNER))
 
 
 @DEMO

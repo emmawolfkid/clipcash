@@ -37,9 +37,11 @@
     form.addEventListener("submit", function (event) {
       if (!file.files || !file.files.length || (form.checkValidity && !form.checkValidity())) { return; }
       event.preventDefault();
+      if (form.dataset.submitting === "true") { return; }
+      form.dataset.submitting = "true";
       var request = new XMLHttpRequest();
-      var button = form.querySelector("[type=submit]");
-      if (button) { button.disabled = true; }
+      var buttons = form.querySelectorAll("[type=submit]");
+      Array.prototype.forEach.call(buttons, function (button) { button.disabled = true; });
       progress.hidden = false;
       request.upload.addEventListener("progress", function (e) {
         if (!e.lengthComputable) { return; }
@@ -57,11 +59,14 @@
       });
       request.addEventListener("error", function () {
         if (status) { status.textContent = status.getAttribute("data-failed") || ""; }
-        if (button) { button.disabled = false; }
+        form.dataset.submitting = "false";
+        Array.prototype.forEach.call(buttons, function (button) { button.disabled = false; });
       });
       request.open("POST", form.getAttribute("action") || window.location.href);
       request.setRequestHeader("X-Requested-With", "XMLHttpRequest");
-      request.send(new FormData(form));
+      var data = new FormData(form);
+      if (event.submitter && event.submitter.name) { data.append(event.submitter.name, event.submitter.value); }
+      request.send(data);
     });
   });
 }());

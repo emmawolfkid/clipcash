@@ -34,7 +34,7 @@ class RegistrationPageTests(ReferralTestCase):
         page = self.client.get(REGISTER)
         self.assertContains(page, f'value="{self.code.code}"')
         response = self.sign_up(referral_code=self.code.code)
-        self.assertRedirects(response, reverse("dashboard"))
+        self.assertRedirects(response, reverse("memberships:plans"))
         referral = User.objects.get(phone_number=PHONE).referral
         self.assertEqual((referral.referrer, referral.source), (self.member, "LINK"))
         self.assertNotIn(services.SESSION_KEY, self.client.session)
@@ -56,7 +56,7 @@ class RegistrationPageTests(ReferralTestCase):
         self.assertFalse(User.objects.filter(phone_number=PHONE).exists())
 
     def test_without_a_code_and_when_paused(self):
-        self.assertRedirects(self.sign_up(), reverse("dashboard"))
+        self.assertRedirects(self.sign_up(), reverse("memberships:plans"))
         self.assertFalse(Referral.objects.exists())
         self.rules(tracking_open=False)
         self.assertNotContains(self.client_class().get(REGISTER), 'name="referral_code"')

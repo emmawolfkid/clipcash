@@ -55,7 +55,7 @@ class MemberJourneyTests(ManualPaymentTestCase):
         self.assertContains(page, BUSINESS_NUMBER)
         self.assertContains(page, RECIPIENT)
         self.assertContains(page, "Dial *150*60#.")
-        self.assertContains(page, "does not activate your membership by itself")
+        self.assertContains(page, "Your membership starts after staff verify the payment in the provider records.")
         self.assertContains(page, "css/pages/payments/manual.css")
         self.assertNotContains(page, "style=")
 

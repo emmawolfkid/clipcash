@@ -5,8 +5,9 @@ from django.core.checks import Error, Warning, register
 @register()
 def check_video_provider(app_configs, **kwargs):
     errors = []
-    if settings.VIDEO_PROVIDER not in ("bunny", "demo", "local"):
-        errors.append(Error("VIDEO_PROVIDER must be 'local', 'bunny' or 'demo'.", id="videos.E001"))
+    allowed = ("local", "demo", "bunny") if getattr(settings, "VIDEO_LEGACY_PROVIDER_TESTING", False) else ("local", "demo")
+    if settings.VIDEO_PROVIDER not in allowed:
+        errors.append(Error("Use local video storage. Remote hosting is disabled.", id="videos.E001"))
     return errors
 
 
@@ -17,14 +18,14 @@ def check_demo_provider(app_configs, **kwargs):
     if settings.VIDEO_PROVIDER == "demo" and not (settings.DEBUG or settings.VIDEO_DEMO_ALLOWED):
         return [Error(
             "The demo video provider is disabled in production.",
-            hint="Use VIDEO_PROVIDER=bunny, or set VIDEO_DEMO_ALLOWED=True only for an isolated demo deployment.",
+            hint="Use local storage. Demo providers are only for isolated tests.",
             id="videos.E002")]
     return []
 
 
 @register(deploy=True)
 def check_bunny_configuration(app_configs, **kwargs):
-    if settings.VIDEO_PROVIDER != "bunny":
+    if settings.VIDEO_PROVIDER != "bunny" or not getattr(settings, "VIDEO_LEGACY_PROVIDER_TESTING", False):
         return []
     missing = [name for name in ("BUNNY_STREAM_LIBRARY_ID", "BUNNY_STREAM_API_KEY", "BUNNY_STREAM_CDN_HOSTNAME",
                                  "BUNNY_STREAM_TOKEN_SECURITY_KEY") if not getattr(settings, name)]

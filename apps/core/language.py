@@ -14,7 +14,8 @@ Now one resolver decides, in this order:
 3. No choice yet, staff (or the console and its sign-in page): ``CONSOLE_DEFAULT_LANGUAGE``,
    on every page (console, member, advertiser and Django administration), so it never changes
    during navigation.
-4. No choice yet, everyone else: the browser's language (LocaleMiddleware), or the site
+4. No choice yet on the public homepage: Swahili (SIM-02).
+5. Other pages: the browser's language (LocaleMiddleware), or the site
    configuration default when the browser expresses none.
 
 The EN/SW switch (``set_language``) sets the cookie and, when signed in, saves the choice on the
@@ -58,6 +59,10 @@ def resolve(request):
     console = _supported(getattr(settings, "CONSOLE_DEFAULT_LANGUAGE", ""))
     if console and ((signed_in and user.is_staff) or _console_request(request)):
         return console, "console"
+    # SIM-02: the public homepage is Swahili-first. Authentication pages honor
+    # the browser's explicit language preference, then the configured site default.
+    if request.path == "/":
+        return "sw", "public"
     if "HTTP_ACCEPT_LANGUAGE" not in request.META:
         site = _supported(getattr(get_site_configuration(), "default_language", ""))
         if site:
@@ -89,6 +94,8 @@ class LanguagePreferenceMiddleware:
         response = self.get_response(request)
         if (source == "account" and request.COOKIES.get(settings.LANGUAGE_COOKIE_NAME) != language
                 and settings.LANGUAGE_COOKIE_NAME not in response.cookies):
+            set_language_cookie(response, language)
+        elif source == "public" and settings.LANGUAGE_COOKIE_NAME not in response.cookies:
             set_language_cookie(response, language)
         return response
 

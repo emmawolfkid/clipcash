@@ -205,8 +205,15 @@ def update_video(actor, video, changes):
         video.full_clean()
         changed = sorted(k for k in changes if getattr(video, k) != before[k])
         if changed:
+            # Any metadata edit needs fresh approval for public presentation and playback.
+            video.public_discovery = False
+            playback_was_approved = video.public_playback
+            video.public_playback = False
             video.save()
             record_business_event("video.updated", actor=actor, target=video, metadata={"fields": changed})
+            if playback_was_approved:
+                record_business_event("video.public_playback.changed", actor=actor, target=video,
+                                      metadata={"approved": False, "reason": "video_edited"})
     return video
 
 
@@ -328,6 +335,8 @@ def enqueue_sync(video, delay_seconds=0):
 
 def sync_video(video_id):
     """Pull processing status from the provider. Called by a non-transactional job."""
+    if not getattr(settings, "VIDEO_LEGACY_PROVIDER_TESTING", False):
+        return "skipped"
     video = Video.objects.filter(pk=video_id).first()
     if video is None or video.provider != Video.Provider.BUNNY or not video.provider_video_id:
         return "skipped"
@@ -378,6 +387,8 @@ def sync_video(video_id):
 
 def sweep_unfinished(limit=100):
     """Recover videos stuck in UPLOADING/PROCESSING: re-sync, or fail stale uploads."""
+    if not getattr(settings, "VIDEO_LEGACY_PROVIDER_TESTING", False):
+        return 0
     now = timezone.now()
     stale_before = now - timedelta(hours=settings.VIDEO_UPLOAD_STALE_HOURS)
     queued = 0
@@ -414,8 +425,16 @@ def _publication_change(actor, video, action, check, new_status):
             video.published_at = now
         if new_status == PUB.ARCHIVED:
             video.archived_at = now
-        video.save(update_fields=["publication_status", "published_at", "archived_at", "updated_at"])
+        update_fields = ["publication_status", "published_at", "archived_at", "updated_at"]
+        playback_was_approved = video.public_playback and new_status != PUB.PUBLISHED
+        if playback_was_approved:
+            video.public_playback = False
+            update_fields.append("public_playback")
+        video.save(update_fields=update_fields)
         record_business_event(f"video.{action}", actor=actor, target=video, metadata={"from_status": old})
+        if playback_was_approved:
+            record_business_event("video.public_playback.changed", actor=actor, target=video,
+                                  metadata={"approved": False, "reason": action})
     return video
 
 
@@ -497,6 +516,8 @@ def library_queryset():
           .filter(Q(category__isnull=True) | Q(category__is_active=True)))
     if not demo_allowed():
         qs = qs.exclude(provider=Video.Provider.DEMO)
+    if not getattr(settings, "VIDEO_LEGACY_PROVIDER_TESTING", False):
+        qs = qs.exclude(provider=Video.Provider.BUNNY)
     return qs
 
 

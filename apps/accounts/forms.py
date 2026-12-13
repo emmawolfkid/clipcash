@@ -59,7 +59,7 @@ class RegistrationForm(forms.Form):
     )
     contact_method = forms.ChoiceField(
         label=_("Sign up with"), choices=CONTACT_METHODS, initial="phone",
-        widget=forms.RadioSelect,
+        widget=forms.HiddenInput,
     )
     email = forms.CharField(
         label=_("Email address"), max_length=254, required=False,
