@@ -104,7 +104,7 @@ class DeployCheckUnitTests(SimpleTestCase):
         with mock.patch.object(features, "is_enabled", lambda key, config=None: key == locked):
             self.assertEqual(ids(checks.check_financial_locks(None)), ["core.E008"])
 
-    @override_settings(VIDEO_PROVIDER="bunny", BUNNY_STREAM_LIBRARY_ID="lib-12", BUNNY_STREAM_API_KEY="k",
+    @override_settings(VIDEO_PROVIDER="bunny", VIDEO_LEGACY_PROVIDER_TESTING=True, BUNNY_STREAM_LIBRARY_ID="lib-12", BUNNY_STREAM_API_KEY="k",
                        BUNNY_STREAM_CDN_HOSTNAME="https://vz-test.b-cdn.net/videos", BUNNY_STREAM_TOKEN_SECURITY_KEY="t")
     def test_malformed_bunny_values_are_errors(self):
         self.assertEqual(ids(check_bunny_configuration(None)), ["videos.E003", "videos.E004"])

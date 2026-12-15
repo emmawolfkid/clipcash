@@ -78,6 +78,11 @@
   border: 0;
 }
 
+.player__frame--video {
+  object-fit: contain;
+  background: #000;
+}
+
 .player__message p {
   margin: 0;
   position: relative;

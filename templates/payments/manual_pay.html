@@ -6,7 +6,7 @@
 <header class="page-banner">
   <span class="page-banner__icon">{% include "components/nav_icon.html" with icon="wallet" %}</span>
   <div class="page-banner__text"><h1 class="page-title">{% translate "Pay for your membership" %}</h1>
-    <p class="page-banner__subtitle">{% translate "Pay with the details below from any phone, then tap “I've Paid — Request Verification”. Your membership starts after our team confirms the payment in the provider records, usually within one working day." %}</p></div>
+    <p class="page-banner__subtitle">{% translate "Pay the exact amount to the recipient shown below. Your membership starts after staff verify the payment in the provider records." %}</p></div>
 </header>
 <div class="manual-payment">
 <section class="panel manual-payment__summary" aria-labelledby="pay-plan">
@@ -20,7 +20,7 @@
   </dl>
 </section>
 
-{% if payments_enabled and methods %}
+{% if payments_enabled and methods|length > 1 %}
 <section class="panel manual-payment__step manual-payment__choose" aria-labelledby="pay-choose"><h2 class="panel__title" id="pay-choose">{% translate "Choose a payment method" %}</h2>
 <form method="post" class="toolbar manual-payment__method">{% csrf_token %}<input type="hidden" name="action" value="choose_method">
 <label for="payment-method">{% translate "Payment provider" %}</label>
@@ -44,7 +44,7 @@
 
 <section class="panel manual-payment__step manual-payment__request" aria-labelledby="pay-tell">
   <h2 class="panel__title" id="pay-tell">{% translate "2. Request verification" %}</h2>
-  <p>{% translate "Submitting these details does not activate your membership by itself. We check every payment against the official provider records first." %}</p>
+  <p>{% translate "Staff verify each payment against the provider records before membership activation." %}</p>
   <form class="form" method="post" novalidate enctype="multipart/form-data">{% csrf_token %}
     {% if form.errors %}
     <div class="error-summary" tabindex="-1" role="alert" aria-labelledby="form-errors-title">
@@ -63,7 +63,6 @@
     </fieldset>
     {% for field in form.hidden_fields %}{{ field }}{% endfor %}
     <button type="submit" class="button button--action button--block manual-payment__submit">{% translate "I've Paid — Request Verification" %}</button>
-    <p class="form-help">{% translate "Tapping this does not activate your membership by itself, and tapping it again does not create a second request." %}</p>
   </form>
 </section>
 {% elif not payments_enabled or not methods %}{# PAY-LIVE-01C: one explanation whether payments are off or no method is published. #}

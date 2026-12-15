@@ -186,6 +186,8 @@ EVENT_TYPES = {
         _event("video.category.status_changed", Category.CONTENT, BUSINESS, ["slug", "active"]),
         _event("video.created", Category.CONTENT, BUSINESS, ["provider", "slug"]),
         _event("video.updated", Category.CONTENT, BUSINESS, ["fields"]),
+        _event("video.public_discovery.changed", Category.CONTENT, BUSINESS, ["approved"]),
+        _event("video.public_playback.changed", Category.CONTENT, BUSINESS, ["approved", "reason"]),
         _event("video.upload.initiated", Category.CONTENT, BUSINESS, ["content_type", "size_mb"]),
         _event("video.upload.completed", Category.CONTENT, BUSINESS),
         _event("video.upload.failed", Category.CONTENT, BUSINESS, ["reason"]),

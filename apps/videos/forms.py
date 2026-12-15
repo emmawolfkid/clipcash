@@ -27,7 +27,7 @@ class VideoForm(forms.ModelForm):
             del self.fields["duration_seconds"]  # Bunny reports the real duration.
         if upload:  # OPS-01: one step for local storage: details and the file together.
             self.fields["media"] = forms.FileField(
-                label=_("Video file (MP4)"), required=True,
+                label=_("Video file (MP4)"), required=False,
                 help_text=_("A compressed MP4 (H.264 video, AAC sound) plays in every browser."),
                 widget=forms.ClearableFileInput(attrs={"accept": "video/mp4,.mp4", "data-local-video": ""}))
             self.fields["thumbnail"] = forms.FileField(
@@ -36,6 +36,13 @@ class VideoForm(forms.ModelForm):
                 widget=forms.ClearableFileInput(attrs={"accept": "image/jpeg,image/png"}))
             self.fields["reported_duration"] = forms.CharField(required=False, widget=forms.HiddenInput(
                 attrs={"data-local-duration": ""}))
+            self.fields["media"].required = False  # Draft metadata can be saved before choosing a file.
+            self.fields["public_discovery"] = forms.BooleanField(
+                label=_("Show on the public homepage after publishing"), required=False,
+                help_text=_("Requires an authorized publisher and is recorded as a separate approval."))
+            self.fields["public_playback"] = forms.BooleanField(
+                label=_("Allow visitors to watch after publishing"), required=False,
+                help_text=_("This is separate from homepage visibility and requires explicit approval."))
 
     def _plan_names(self):
         """OPS-01: show which membership plans can watch each access level."""
@@ -56,7 +63,7 @@ class VideoForm(forms.ModelForm):
 
     def video_values(self):
         return {name: self.cleaned_data.get(name) for name in self.fields
-                if name not in ("media", "thumbnail", "reported_duration")}
+                if name not in ("media", "thumbnail", "reported_duration", "public_discovery", "public_playback")}
 
 
 class CategoryForm(forms.ModelForm):

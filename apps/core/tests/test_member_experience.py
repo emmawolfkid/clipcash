@@ -39,16 +39,23 @@ class AccessTests(MemberExperienceTestCase):
         self.assertFalse(Wallet.objects.exists())  # Wallets still need a confirmed address (member_eligibility).
         self.client.force_login(self.manager)  # Staff: page works, no member wallet is implied.
         page = self.client.get(DASHBOARD)
-        self.assertContains(page, "Wallets are for verified member accounts")
+        self.assertContains(page, "Not available")
         self.assertFalse(Wallet.objects.exists())
 
     def test_navigation_structure(self):
         self.client.force_login(self.member)
         page = self.client.get(DASHBOARD)
-        self.assertContains(page, 'aria-current="page" href="' + DASHBOARD + '"')
-        # UI-DASH-01: Main / Membership and finance / Account and support (visually hidden group labels).
-        for group in ("Main", "Membership and finance", "Account and support"):
-            self.assertContains(page, f">{group}</p>")
+        content = page.content.decode()
+        sidebar = content.split('<nav id="member-menu"', 1)[1].split("</nav>", 1)[0]
+        bottom_nav = content.split('<nav class="member-bottom-nav"', 1)[1].split("</nav>", 1)[0]
+        for nav in (sidebar, bottom_nav):
+            for url in (DASHBOARD, reverse("videos:library"), reverse("transactions"),
+                        reverse("accounts:profile")):
+                self.assertIn(f'href="{url}"', nav)
+            for hidden in (reverse("support:tickets"), reverse("referrals:overview"),
+                           reverse("wallets:wallet"), reverse("memberships:plans")):
+                self.assertNotIn(f'href="{hidden}"', nav)
+        self.assertIn('aria-current="page" href="' + DASHBOARD + '"', sidebar)
         self.assertContains(page, 'aria-controls="member-menu"')
         self.assertContains(page, "js/member-nav.js")
         self.assertContains(page, 'action="' + reverse("accounts:logout") + '"')
@@ -61,10 +68,15 @@ class SummaryTests(MemberExperienceTestCase):
         newcomer = make_user("new@x.example")
         self.client.force_login(newcomer)
         page = self.client.get(DASHBOARD)
-        for text in ("You do not have an active membership", "0 available", "No demo rewards yet",
-                     "Not available", "Withdrawals are not available yet", "No test payments"):
+        for text in ("You do not have an active membership.", "Not available", "View withdrawal options"):
             self.assertContains(page, text)
         self.assertNotContains(page, "TZS 0")  # No wallet yet: no figure at all.
+        self.assertNotContains(page, "No demo rewards yet")
+        self.assertNotContains(page, "No test payments")
+        transactions = self.client.get(reverse("transactions"))
+        for text in ("No wallet movements have been posted.", "No manual membership payment claims.",
+                     "No withdrawal requests.", "No viewing history."):
+            self.assertContains(transactions, text)
         self.assertFalse(Wallet.objects.filter(member=newcomer).exists())
 
     def test_full_member_summary(self):
@@ -75,11 +87,12 @@ class SummaryTests(MemberExperienceTestCase):
         self.client.force_login(self.member)
         page = self.client.get(DASHBOARD)
         self.assertContains(page, self.plan.name)
-        self.assertContains(page, "Valid until")
-        self.assertContains(page, "1 verified view")
-        self.assertContains(page, "SIMULATED REWARDS — NOT WITHDRAWABLE.")
-        self.assertContains(page, "TZS 100")
-        self.assertContains(page, "TZS 0 <span class=\"summary-card__unit\">available (real ledger)</span>", html=False)
+        self.assertContains(page, "is active until")
+        self.assertContains(page, "TZS 0")
+        self.assertContains(page, "Real rewards are not available yet.")
+        history = self.client.get(reverse("rewards:history"))
+        self.assertContains(history, "100")
+        self.assertContains(history, "Credits are non-cash")
         for misleading in ("Available earnings", "Withdraw now", "Guaranteed", "Cash balance"):
             self.assertNotContains(page, misleading)
 
@@ -89,12 +102,12 @@ class SummaryTests(MemberExperienceTestCase):
         rewards.reverse_reward(self.root, reward, reason="Duplicate account")
         other = self.new_member("other@x.example")
         self.client.force_login(self.member)
-        self.assertContains(self.client.get(DASHBOARD), "1 reversed")
+        self.assertContains(self.client.get(reverse("rewards:history")), "Reversed after review.")
         self.client.force_login(other)
         page = self.client.get(DASHBOARD)
-        self.assertContains(page, "No demo rewards yet")
-        self.assertContains(page, "0 verified views")
-        self.assertContains(page, "1 available")  # The campaign is still open to this member.
+        self.assertNotContains(page, "Duplicate account")
+        self.assertContains(self.client.get(reverse("rewards:history")), "No credits yet.")
+        self.assertEqual(DemoReward.objects.filter(member=other).count(), 0)
 
     def test_sandbox_payments_are_labelled(self):
         from apps.memberships import services as memberships
@@ -105,9 +118,10 @@ class SummaryTests(MemberExperienceTestCase):
         simulator.simulate(self.root, intent, "pay")
         simulator.simulate(self.root, intent, "settle")
         self.client.force_login(newcomer)
-        page = self.client.get(DASHBOARD)
-        self.assertContains(page, "1 test payment")
-        self.assertContains(page, "No real money moves")
+        page = self.client.get(reverse("payments:history"))
+        self.assertContains(page, intent.reference)
+        self.assertContains(page, "test payment intents only")
+        self.assertContains(page, "never confirm a real charge or membership activation")
         subscription.refresh_from_db()
         self.assertEqual(subscription.status, "PENDING")  # Never activated by sandbox money.
         membership_page = self.client.get(reverse("memberships:mine"))
@@ -119,7 +133,7 @@ class SummaryTests(MemberExperienceTestCase):
         before = self.counts()
         audit_before = AuditEvent.objects.count()
         self.client.force_login(self.member)
-        for url in (DASHBOARD, ACTIVITY, reverse("accounts:profile"), reverse("wallets:wallet"),
+        for url in (DASHBOARD, ACTIVITY, reverse("transactions"), reverse("accounts:profile"), reverse("wallets:wallet"),
                     reverse("withdrawals:overview"), reverse("rewards:history"), reverse("viewing:list")):
             self.assertEqual(self.client.get(url).status_code, 200, url)
         self.assertEqual(self.counts(), before)

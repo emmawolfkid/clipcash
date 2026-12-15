@@ -55,18 +55,20 @@ class MemberJourneyTests(ManualPaymentTestCase):
         self.assertContains(page, BUSINESS_NUMBER)
         self.assertContains(page, RECIPIENT)
         self.assertContains(page, "Dial *150*60#.")
-        self.assertContains(page, "does not activate your membership by itself")
+        self.assertContains(page, "Your membership starts after staff verify the payment in the provider records.")
         self.assertContains(page, "css/pages/payments/manual.css")
         self.assertNotContains(page, "style=")
 
         response = self.client.post(pay_url(pending), {"amount": "5,000", "payer_phone": "0781234567",
-                                                       "transaction_reference": "MP241110.0930.B77",
+                                                       "payer_name": "Asha Mussa",
                                                        "paid_on": ""})
         claim = ManualMembershipPayment.objects.get()
+        self.assertEqual(claim.payer_name, "Asha Mussa")
         self.assertRedirects(response, claim_url(claim))
         status = self.client.get(claim_url(claim))
         self.assertContains(status, "Verification requested")  # PAY-UX-01 member wording.
-        self.assertContains(status, "MP241110.0930.B77")
+        self.assertContains(status, "Asha Mussa")
+        self.assertNotContains(status, "MP241110.0930.B77")
         # The pay page now forwards to the open submission; no second form.
         self.assertRedirects(self.client.get(pay_url(pending)), claim_url(claim))
 

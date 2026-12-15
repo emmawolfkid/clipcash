@@ -396,12 +396,12 @@ MEMBERSHIPS_EXPIRING_SOON_DAYS = 7
 # PAY-01B: upper limit for an administrator-set plan price (whole TZS). Prices themselves
 # are set by Super Administrators in the console; nothing here fixes a price or duration.
 MEMBERSHIPS_MAX_PLAN_PRICE = env.int("DJANGO_MEMBERSHIPS_MAX_PLAN_PRICE", default=100_000_000)
-# Videos (apps.videos). "demo" works without Bunny (local/demo only); "bunny"
-# needs the four BUNNY_STREAM_* values. See docs/architecture/videos.md.
-# OPS-01: "local" (default) keeps videos on the hosting account itself (VIDEO_LOCAL_ROOT, outside the
-# public folder and the release folder; ClipCash streams them after checking access). "bunny" uses Bunny
-# Stream; "demo" is for isolated demonstrations only. Existing videos keep the provider they were made with.
-VIDEO_PROVIDER = env("VIDEO_PROVIDER", default="local")
+# Videos are stored on the hosting account, outside public and release folders.
+# Existing remote identifiers remain historical records; no remote provider is active.
+VIDEO_PROVIDER = "local"
+# Remote adapters are retained only for historical records and isolated regression
+# fixtures. This is deliberately not an environment setting or an administrator switch.
+VIDEO_LEGACY_PROVIDER_TESTING = False
 VIDEO_LOCAL_ROOT = env("DJANGO_VIDEO_LOCAL_ROOT", default=str(BASE_DIR / "private" / "videos"))
 VIDEO_LOCAL_MAX_FILE_MB = env.int("DJANGO_VIDEO_LOCAL_MAX_FILE_MB", default=500)
 # Space ClipCash may use for videos (not the whole hosting quota: the database, code, logs and backups
@@ -417,10 +417,10 @@ VIDEO_LOCAL_SENDFILE_HEADER = env("DJANGO_VIDEO_SENDFILE_HEADER", default="")
 VIDEO_LOCAL_SENDFILE_PREFIX = env("DJANGO_VIDEO_SENDFILE_PREFIX", default="")
 VIDEO_DEMO_ALLOWED = env.bool("VIDEO_DEMO_ALLOWED", default=False)  # Isolated demo deployments only.
 VIDEO_DEMO_SAMPLE_URL = env("VIDEO_DEMO_SAMPLE_URL", default="")  # A file you own or may use, e.g. /static/videos/sample.mp4
-BUNNY_STREAM_LIBRARY_ID = env("BUNNY_STREAM_LIBRARY_ID", default="")
-BUNNY_STREAM_API_KEY = env("BUNNY_STREAM_API_KEY", default="")
-BUNNY_STREAM_CDN_HOSTNAME = env("BUNNY_STREAM_CDN_HOSTNAME", default="")
-BUNNY_STREAM_TOKEN_SECURITY_KEY = env("BUNNY_STREAM_TOKEN_SECURITY_KEY", default="")
+BUNNY_STREAM_LIBRARY_ID = ""
+BUNNY_STREAM_API_KEY = ""
+BUNNY_STREAM_CDN_HOSTNAME = ""
+BUNNY_STREAM_TOKEN_SECURITY_KEY = ""
 BUNNY_STREAM_API_BASE = "https://video.bunnycdn.com"
 BUNNY_STREAM_EMBED_BASE = "https://player.mediadelivery.net/embed"
 BUNNY_STREAM_TIMEOUT_SECONDS = 10

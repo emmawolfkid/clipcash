@@ -228,3 +228,31 @@ class FileManagementTests(LocalStorageTestCase):
                                 {"media": SimpleUploadedFile("later.mp4", mp4_bytes(), content_type="video/mp4")},
                                 HTTP_X_REQUESTED_WITH="XMLHttpRequest")
         self.assertIn("redirect", ajax.json())
+
+    def test_create_form_save_draft_and_upload_publish_actions(self):
+        from django.test import override_settings
+
+        self.client.force_login(self.manager)
+        create = reverse("administration:video_create")
+        draft = self.client.post(create, {"title": "Metadata only draft", "required_entitlement": "videos.standard",
+                                          "category": self.category.pk, "submit_action": "draft"})
+        draft_video = Video.objects.get(title="Metadata only draft")
+        self.assertRedirects(draft, reverse("administration:video_detail", args=[draft_video.pk]))
+        self.assertEqual((draft_video.processing_status, draft_video.publication_status), ("PENDING", "DRAFT"))
+
+        result = self.client.post(create, {"title": "Published upload", "required_entitlement": "videos.standard",
+                                           "category": self.category.pk, "submit_action": "publish",
+                                           "public_discovery": "on",
+                                           "public_playback": "on",
+                                           "media": SimpleUploadedFile("published.mp4", mp4_bytes(), content_type="video/mp4")})
+        video = Video.objects.get(title="Published upload")
+        video.refresh_from_db()
+        self.assertRedirects(result, reverse("administration:video_detail", args=[video.pk]))
+        self.assertEqual((video.processing_status, video.publication_status, video.public_discovery,
+                          video.public_playback), ("READY", "PUBLISHED", True, True))
+        self.assertTrue(AuditEvent.objects.filter(action="video.public_discovery.changed", target_id=video.pk).exists())
+        self.assertTrue(AuditEvent.objects.filter(action="video.public_playback.changed", target_id=video.pk).exists())
+        self.client.post(create, {"title": "Published upload", "required_entitlement": "videos.standard",
+                                  "category": self.category.pk, "submit_action": "publish",
+                                  "media": SimpleUploadedFile("duplicate.mp4", mp4_bytes(), content_type="video/mp4")})
+        self.assertEqual(Video.objects.filter(title="Published upload").count(), 1)

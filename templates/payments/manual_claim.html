@@ -49,8 +49,9 @@
   <dt>{% translate "Plan" %}</dt><dd>{{ claim.plan_name }}</dd>
   <dt>{% translate "Amount" %}</dt><dd class="financial-amount">{{ claim.amount|tzs }}</dd>
   <dt>{% translate "Paid to" %}</dt><dd>{{ claim.instruction.provider_label }} {{ claim.instruction.business_number }} ({{ claim.instruction.recipient_name }})</dd>
+  <dt>{% translate "Sender or agent name" %}</dt><dd>{{ claim.payer_name|default:_("Not given") }}</dd>
   <dt>{% if claim.instruction.is_bank %}{% translate "Contact phone" %}{% else %}{% translate "Paid from" %}{% endif %}</dt><dd>{{ claim.payer_phone|default:_("Not given") }}</dd>
-  <dt>{% translate "Transaction reference" %}</dt><dd>{{ claim.transaction_reference|default:_("Not given") }}</dd>
+  {% if claim.transaction_reference %}<dt>{% translate "Provider transaction ID" %}</dt><dd>{{ claim.transaction_reference }}</dd>{% endif %}
   <dt>{% translate "Payment date" %}</dt><dd>{{ claim.paid_on|date:"DATE_FORMAT"|default:"—" }}</dd>
   <dt>{% translate "Receipt" %}</dt><dd>{% if claim.evidence %}<a href="{% url 'payments:manual_evidence' claim.pk %}">{% translate "Download the receipt you attached" %}</a>{% else %}{% translate "None attached" %}{% endif %}</dd>
   <dt>{% translate "Submitted" %}</dt><dd>{{ claim.created_at|date:"DATETIME_FORMAT" }}</dd>

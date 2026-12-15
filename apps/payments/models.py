@@ -550,8 +550,9 @@ class ManualMembershipPayment(BaseModel):
     plan_name = models.CharField(_("plan"), max_length=100)
     amount = AmountField(_("amount (TZS)"), non_negative=True)
     currency = models.CharField(_("currency"), max_length=3, default=DEFAULT_CURRENCY)
-    # PAY-UX-01: the paying phone and the reference are optional for the member ("" = not given).
+    # Member-provided payment details are optional and are only clues for staff verification.
     payer_phone = models.CharField(_("paying phone number"), max_length=16, blank=True)
+    payer_name = models.CharField(_("payer or agent name"), max_length=100, blank=True)
     transaction_reference = models.CharField(_("transaction reference"), max_length=40, blank=True)
     # Canonical form (upper case, letters and digits only): the single-use key. Empty while the
     # member gave none; approval then records the reference the reviewer found in the provider

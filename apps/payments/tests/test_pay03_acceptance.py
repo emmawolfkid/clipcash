@@ -64,14 +64,16 @@ class Pay03AcceptanceTests(ManualPaymentTestCase):
         self.client.force_login(self.member)
         self.client.post(reverse("memberships:choose", args=["monthly"]))
         pending = Subscription.objects.get(member=self.member, status=Subscription.Status.PENDING)
+        self.provider_reference = reference
         response = self.client.post(pay_url(pending), {"amount": amount, "payer_phone": "0781234567",
-                                                       "transaction_reference": reference})
+                                                       "payer_name": "Asha Mussa"})
         return pending, response
 
     def staff_approve(self, claim, client=None, **overrides):
         client = client or self.client
         data = {"action": "approve", "amount_confirmed": "on",
-                "verified_reference": claim.transaction_reference, "receipt_confirmed": "on",
+                "verified_reference": claim.transaction_reference or getattr(
+                    self, "provider_reference", "MP55667788"), "receipt_confirmed": "on",
                 "recipient_confirmed": "on", **overrides}
         return client.post(review_url(claim), {k: v for k, v in data.items() if v is not None})
 
@@ -84,7 +86,8 @@ class Pay03AcceptanceTests(ManualPaymentTestCase):
         page = self.client.get(pay_url(pending))
         for text in ("Monthly", "TZS 5,000", "30 days", BUSINESS_NUMBER, RECIPIENT, "Dial *150*60#."):
             self.assertContains(page, text)
-        self.assertContains(page, 'name="transaction_reference"')
+        self.assertContains(page, 'name="payer_name"')
+        self.assertNotContains(page, 'name="transaction_reference"')
 
     def test_submission_awaits_verification_and_keeps_plan_and_quoted_price(self):
         pending, response = self.member_submits()
@@ -127,11 +130,11 @@ class Pay03AcceptanceTests(ManualPaymentTestCase):
 
     # 2. Staff verification -------------------------------------------------------------
 
-    def test_queue_shows_member_plan_expected_amount_and_reference(self):
+    def test_queue_shows_member_plan_amount_and_sender_name(self):
         self.member_submits("MP99887766")
         self.client.force_login(self.verifier)
         queue = self.client.get(QUEUE)
-        for text in ("member@example.com", "Monthly", "TZS 5,000", "MP99887766"):
+        for text in ("member@example.com", "Monthly", "TZS 5,000", "Asha Mussa"):
             self.assertContains(queue, text)
 
     def test_reference_alone_never_activates(self):
@@ -142,13 +145,14 @@ class Pay03AcceptanceTests(ManualPaymentTestCase):
             "recipient not confirmed": {"recipient_confirmed": None},
             "receipt not confirmed": {"receipt_confirmed": None},
             "amount not confirmed": {"amount_confirmed": None},
-            "reference mismatch": {"verified_reference": "MP00000001"},
+            "provider reference missing": {"verified_reference": ""},
         }
         for name, overrides in cases.items():
             with self.subTest(name):
                 self.assertEqual(self.staff_approve(claim, **overrides).status_code, 400)
         with self.assertRaisesMessage(ValidationError, "received into the receiving account"):
-            manual.approve(self.verifier, claim, verified_amount=5_000, verified_reference=claim.transaction_reference,
+            manual.approve(self.verifier, claim, verified_amount=5_000,
+                           verified_reference=getattr(self, "provider_reference", "MP55667788"),
                            receipt_confirmed=True)  # Recipient confirmation missing.
         claim.refresh_from_db()
         self.assertEqual(claim.status, C.PENDING_VERIFICATION)
@@ -206,10 +210,12 @@ class Pay03AcceptanceTests(ManualPaymentTestCase):
         self.client.force_login(other)
         self.client.post(reverse("memberships:choose", args=["monthly"]))
         pending = Subscription.objects.get(member=other, status=Subscription.Status.PENDING)
-        response = self.client.post(pay_url(pending), {"amount": "5000", "payer_phone": "0789999999",
-                                                       "transaction_reference": "mp-7777 7777"})
-        self.assertContains(response, "already been submitted", status_code=400)
-        self.assertEqual(ManualMembershipPayment.objects.filter(member=other).count(), 0)
+        self.client.post(pay_url(pending), {"payer_phone": "0789999999", "payer_name": "Juma Agent"})
+        second = ManualMembershipPayment.objects.get(member=other)
+        self.client.force_login(self.verifier)
+        response = self.staff_approve(second, verified_reference="MP77777777")
+        self.assertContains(response, "already used by another membership payment", status_code=400)
+        self.assertEqual(second.status, C.PENDING_VERIFICATION)
         self.assertEqual(check_access(other, "videos.standard").reason, "no_membership")
 
     def test_members_cannot_approve_or_view_other_submissions(self):

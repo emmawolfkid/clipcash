@@ -58,6 +58,8 @@ class Video(BaseModel):
         ARCHIVED = "ARCHIVED", _("Archived")
 
     title = models.CharField(_("title"), max_length=150)
+    public_discovery = models.BooleanField(default=False, db_default=False, editable=False)
+    public_playback = models.BooleanField(default=False, db_default=False, editable=False)
     advertisement_only = models.BooleanField(default=False, editable=False)
     slug = models.SlugField(_("slug"), max_length=160, unique=True)
     description = models.TextField(_("description"), max_length=3000, blank=True)
@@ -128,7 +130,8 @@ class Video(BaseModel):
 
     @property
     def is_playable(self):
-        return (self.publication_status == self.Publication.PUBLISHED
+        return ((self.provider != self.Provider.BUNNY or getattr(settings, "VIDEO_LEGACY_PROVIDER_TESTING", False))
+                and self.publication_status == self.Publication.PUBLISHED
                 and self.processing_status == self.Processing.READY)
 
     @property

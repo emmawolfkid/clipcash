@@ -79,6 +79,27 @@ def media(request, video_id):
     return stream_video(request, video)
 
 
+@require_GET
+def public_media(request, pk):
+    """Serve a publicly approved local video only after a fresh per-request authorization check."""
+    from django.shortcuts import get_object_or_404
+
+    from . import public_playback
+
+    video = get_object_or_404(Video, pk=pk)
+    if not public_playback.can_play(video):
+        local_storage.deny(request.user, video, "public_playback_not_approved")
+        return _refuse(404)
+    from .providers import ProviderError
+    try:
+        path = local_storage.provider().media_path(video.provider_video_id)
+    except ProviderError:
+        raise Http404 from None
+    if not path.is_file():
+        raise Http404
+    return stream_video(request, video)
+
+
 def stream_video(request, video):
     """Stream only AFTER the caller has authorized this exact video and viewer."""
     video_id = video.provider_video_id
@@ -132,3 +153,27 @@ def thumbnail(request, video_id):
     response = StreamingHttpResponse(_file_chunks(path, 0, path.stat().st_size))
     response["Content-Length"] = str(path.stat().st_size)
     return _private(response, content_type)
+
+
+@require_GET
+def public_thumbnail(request, pk):
+    """Approved local image only; no token, provider identifier or video bytes exposed."""
+    from django.shortcuts import get_object_or_404
+    from .discovery import queryset
+
+    video = get_object_or_404(queryset(), pk=pk)
+    if not video.thumbnail_file:
+        raise Http404
+    from .providers import ProviderError
+    try:
+        path = local_storage.provider().thumbnail_path(video.provider_video_id, video.thumbnail_file)
+    except ProviderError:
+        raise Http404 from None
+    content_type = mimetypes.guess_type(path.name)[0]
+    if content_type not in ("image/jpeg", "image/png") or not path.is_file():
+        raise Http404
+    response = StreamingHttpResponse(_file_chunks(path, 0, path.stat().st_size), content_type=content_type)
+    response["Cache-Control"] = "no-store"
+    response["X-Content-Type-Options"] = "nosniff"
+    response["Content-Length"] = str(path.stat().st_size)
+    return response

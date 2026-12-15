@@ -1,7 +1,7 @@
 """
-Content-Security-Policy for ClipCash pages (not the Django admin, which uses
-inline scripts). Only the site itself, the Bunny player (frames), Bunny's TUS
-upload endpoint (connections) and the Bunny CDN (thumbnails) are allowed.
+Content-Security-Policy for ClipCash pages (not Django administration).
+Runtime video delivery is local. Legacy remote origins are permitted only
+inside explicitly isolated regression fixtures.
 """
 
 from urllib.parse import urlsplit
@@ -10,7 +10,8 @@ from django.conf import settings
 
 
 def _policy():
-    cdn = settings.BUNNY_STREAM_CDN_HOSTNAME.strip().removeprefix("https://").rstrip("/")
+    legacy = getattr(settings, "VIDEO_LEGACY_PROVIDER_TESTING", False)
+    cdn = settings.BUNNY_STREAM_CDN_HOSTNAME.strip().removeprefix("https://").rstrip("/") if legacy else ""
     images = "'self' data:" + (f" https://{cdn}" if cdn else "")
     media = "'self'"
     sample = urlsplit(settings.VIDEO_DEMO_SAMPLE_URL or "")
@@ -22,8 +23,8 @@ def _policy():
         "style-src 'self'",
         f"img-src {images}",
         f"media-src {media}",
-        "frame-src https://player.mediadelivery.net https://iframe.mediadelivery.net",
-        "connect-src 'self' https://video.bunnycdn.com",
+        "frame-src https://player.mediadelivery.net https://iframe.mediadelivery.net" if legacy else "frame-src 'none'",
+        "connect-src 'self' https://video.bunnycdn.com" if legacy else "connect-src 'self'",
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",

@@ -2618,6 +2618,21 @@ msgstr "Malipo, zawadi za fedha halisi na utoaji wa pesa vimezimwa. Zawadi, masa
 msgid "Payout destinations"
 msgstr "Njia za kupokea malipo"
 
+msgid "Available balance"
+msgstr "Salio linalopatikana"
+
+msgid "Earnings today"
+msgstr "Mapato ya leo"
+
+msgid "Verified videos today"
+msgstr "Video zilizothibitishwa leo"
+
+msgid "Choose a membership to watch library videos."
+msgstr "Chagua uanachama ili kutazama video za maktaba."
+
+msgid "It stays pending until it is activated."
+msgstr "Inasubiri hadi iidhinishwe."
+
 #: apps/accounts/models.py apps/advertising/models.py apps/core/models.py apps/notifications/models.py apps/payments/models.py apps/wallets/models.py apps/withdrawals/models.py
 msgid "Pending"
 msgstr "Unasubiri"
@@ -5438,6 +5453,12 @@ msgid "Ask ClipCash support for help and follow every reply here."
 msgstr "Omba msaada kutoka kwa usaidizi wa ClipCash na ufuatilie kila jibu hapa."
 
 # Integration of 8c49a8d (PAY-UX-01) with UI-06: member-facing payment verification wording
+msgid "Name of the person who sent the money or the payment agent (optional)"
+msgstr "Jina la mtu aliyetuma pesa au wakala aliyesaidia kulipa (si lazima)"
+
+msgid "Enter the name shown on the sending mobile-money account, or the agent's name. Our team still checks every payment in the provider records."
+msgstr "Weka jina linaloonekana kwenye akaunti ya simu iliyotuma pesa, au jina la wakala. Timu yetu bado itakagua kila malipo kwenye rekodi za mtoa huduma."
+
 msgid "Phone number you paid from (optional)"
 msgstr "Namba ya simu uliyolipia (si lazima)"
 
@@ -11424,8 +11445,28 @@ msgid "We received your request to verify your payment for {plan} ({amount}, ref
 msgstr "Tumepokea ombi lako la kuhakiki malipo yako ya {plan} ({amount}, kumbukumbu {ref}). Uanachama wako unaanza baada ya timu yetu kuthibitisha malipo katika rekodi za biashara za mtoa huduma."
 
 #: apps/payments/manual.py
-msgid "We received your request to verify your payment for {plan} ({amount}, no transaction reference given). Your membership starts after our team confirms the payment in the provider business records."
-msgstr "Tumepokea ombi lako la kuhakiki malipo yako ya {plan} ({amount}, hakuna kumbukumbu ya muamala iliyotolewa). Uanachama wako unaanza baada ya timu yetu kuthibitisha malipo katika rekodi za biashara za mtoa huduma."
+msgid "We received your request to verify your payment for {plan} ({amount}). Our team will use the details and any receipt you provided to find it, then confirm it in the provider business records."
+msgstr "Tumepokea ombi lako la kuhakiki malipo ya {plan} ({amount}). Timu yetu itatumia taarifa na risiti yoyote uliyotuma kuitafuta, kisha kuthibitisha kwenye rekodi za biashara za mtoa huduma."
+
+#: apps/payments/manual.py
+msgid "Enter a name of no more than 100 characters."
+msgstr "Weka jina lisilozidi herufi 100."
+
+#: apps/payments/forms.py templates/administration/membership_payments/detail.html templates/payments/manual_claim.html
+msgid "Sender or agent name"
+msgstr "Jina la mtumaji au wakala"
+
+#: templates/administration/membership_payments/detail.html
+msgid "Transaction ID provided by member"
+msgstr "Kitambulisho cha muamala kilichotolewa na mwanachama"
+
+#: templates/administration/membership_payments/detail.html
+msgid "Open the %(provider)s business statement or portal yourself. The member did not provide a transaction ID. Use the sender or agent name, phone, date, and any attached receipt as clues to find %(amount)s, then confirm it in the official records."
+msgstr "Fungua mwenyewe taarifa au mfumo wa biashara wa %(provider)s. Mwanachama hakutoa kitambulisho cha muamala. Tumia jina la mtumaji au wakala, simu, tarehe na risiti yoyote iliyoambatishwa kama vidokezo vya kutafuta %(amount)s, kisha thibitisha kwenye rekodi rasmi."
+
+#: apps/payments/forms.py
+msgid "The member did not give one. Use the amount, date, paying number, sender/agent name and any attached receipt as clues, then type the transaction ID you found in provider records. It is recorded on this payment and can never back another membership."
+msgstr "Mwanachama hakutoa kitambulisho hicho. Tumia kiasi, tarehe, namba iliyolipa, jina la mtumaji/wakala na risiti yoyote iliyoambatishwa kama vidokezo, kisha andika kitambulisho cha muamala ulichopata kwenye rekodi za mtoa huduma. Kitawekwa kwenye ombi hili na hakiwezi kutumika tena kwa uanachama mwingine."
 
 #: apps/payments/manual.py
 msgid "Your payment of {amount} (reference {ref}) was confirmed. Your {plan} membership is active until {expires}."
@@ -15242,3 +15283,372 @@ msgstr "Akaunti imesimamishwa"
 
 msgid "Account not active"
 msgstr "Akaunti haijawezeshwa"
+
+msgid "Watch videos. Earn rewards."
+msgstr "Tazama video, pata zawadi."
+
+msgid "Discover videos on ClipCash."
+msgstr "Gundua video kwenye ClipCash."
+
+msgid "Eligible members can earn funded rewards for verified views. Rewards depend on the video, your membership and available funding."
+msgstr "Wanachama wanaokidhi masharti wanaweza kupata zawadi kwa utazamaji uliothibitishwa. Zawadi hutegemea video, uanachama wako na fedha zilizopo."
+
+msgid "Browse videos, then sign in to watch with an eligible membership. Cash rewards are not available at the moment."
+msgstr "Gundua video, kisha ingia kutazama ukiwa na uanachama unaofaa. Zawadi za pesa hazipatikani kwa sasa."
+
+msgid "Membership is required to watch full videos."
+msgstr "Uanachama unahitajika kutazama video kamili."
+
+msgid "No videos are available at the moment."
+msgstr "Hakuna video zinazopatikana kwa sasa."
+
+msgid "Please check back soon."
+msgstr "Tafadhali rudi tena hivi karibuni."
+
+msgid "Withdrawals are subject to your available balance, eligibility and review."
+msgstr "Utoaji wa pesa hutegemea salio linalopatikana, masharti na uhakiki."
+
+msgid "Withdrawals are not available at the moment."
+msgstr "Huduma ya kutoa pesa haipatikani kwa sasa."
+
+msgid "Restricted demonstration. No money is paid out on this site."
+msgstr "Majaribio yenye ufikiaji mdogo. Hakuna malipo ya pesa kwenye tovuti hii."
+
+msgid "Register"
+msgstr "Jisajili"
+
+msgid "Activate membership"
+msgstr "Wezesha uanachama"
+
+msgid "Review membership"
+msgstr "Angalia uanachama"
+
+msgid "Register to watch"
+msgstr "Jisajili kutazama"
+
+msgid "Membership access"
+msgstr "Inahitaji uanachama"
+
+msgid "Thumbnail unavailable"
+msgstr "Picha ya video haipatikani"
+
+msgid "Video pages"
+msgstr "Kurasa za video"
+
+msgid "Public discovery"
+msgstr "Video za kuonekana hadharani"
+
+msgid "Public discovery approved."
+msgstr "Video imeidhinishwa kuonekana hadharani."
+
+msgid "Hidden from public discovery."
+msgstr "Video imefichwa kwenye orodha ya umma."
+
+msgid "Only published local library videos can be approved for public discovery."
+msgstr "Ni video za maktaba zilizochapishwa na kuhifadhiwa hapa pekee zinazoweza kuidhinishwa kuonekana hadharani."
+
+msgid "Approval makes this video's title, duration and thumbnail public. Playback stays membership-protected. Editing details requires fresh approval. Only local library videos are supported."
+msgstr "Idhini huonyesha jina, muda na picha ya video hadharani. Kutazama bado kunahitaji uanachama. Ukibadili maelezo, idhini mpya inahitajika. Ni video za maktaba zilizohifadhiwa hapa pekee zinazokubalika."
+
+msgid "Hide from public discovery"
+msgstr "Ficha kwenye orodha ya umma"
+
+msgid "I approve this title, duration and thumbnail for public display."
+msgstr "Ninaidhinisha jina, muda na picha hii kuonyeshwa hadharani."
+
+msgid "Approve public discovery"
+msgstr "Idhinisha kuonekana hadharani"
+
+msgid "New accounts are not open to the public at the moment."
+msgstr "Usajili wa akaunti mpya haujafunguliwa kwa sasa."
+
+msgid "Legacy remote storage (disabled)"
+msgstr "Hifadhi ya zamani ya nje (imezimwa)"
+
+msgid "This approval shows the title, duration and thumbnail publicly. Playback remains membership-protected."
+msgstr "Idhini hii huonyesha jina, muda na picha hadharani. Kutazama bado kunalindwa na uanachama."
+
+msgid "Remove this video from availability. Its record and viewing history will remain."
+msgstr "Ondoa video hii isitumike. Rekodi yake na historia ya kutazama zitabaki."
+
+msgid "Delete the stored media file. The video record and history will remain."
+msgstr "Futa faili ya video iliyohifadhiwa. Rekodi ya video na historia vitabaki."
+
+msgid "Delete stored file"
+msgstr "Futa faili iliyohifadhiwa"
+
+msgid "Edit video details"
+msgstr "Hariri maelezo ya video"
+
+msgid "Add the video details and MP4 file (up to %(mb)s MB)."
+msgstr "Weka maelezo ya video na faili ya MP4 (hadi MB %(mb)s)."
+
+msgid "Browse videos, then sign in to watch with an eligible membership."
+msgstr "Vinjari video, kisha ingia ili kutazama ukiwa na uanachama unaofaa."
+
+msgid "Show on the public homepage after publishing"
+msgstr "Onyesha kwenye ukurasa wa mwanzo baada ya kuchapisha"
+
+msgid "Requires an authorized publisher and is recorded as a separate approval."
+msgstr "Inahitaji mchapishaji aliyeidhinishwa na hurekodiwa kama idhini tofauti."
+
+msgid "Advanced details"
+msgstr "Maelezo ya ziada"
+
+msgid "Upload & Publish"
+msgstr "Pakia na uchapishe"
+
+msgid "Choose a video file before publishing."
+msgstr "Chagua faili ya video kabla ya kuchapisha."
+
+msgid "The draft was saved, but the file was not accepted: %(reason)s"
+msgstr "Rasimu imehifadhiwa, lakini faili haikukubaliwa: %(reason)s"
+
+msgid "The upload is saved as a draft. Publishing could not complete: %(reason)s"
+msgstr "Upakiaji umehifadhiwa kama rasimu. Uchapishaji haukukamilika: %(reason)s"
+
+msgid "Video uploaded and published."
+msgstr "Video imepakiwa na kuchapishwa."
+
+msgid "Video uploaded and published. Public display was not approved: %(reason)s"
+msgstr "Video imepakiwa na kuchapishwa. Haikuidhinishwa kuonyeshwa hadharani: %(reason)s"
+
+msgid "Video uploaded, published and approved for public display."
+msgstr "Video imepakiwa, kuchapishwa na kuidhinishwa kuonyeshwa hadharani."
+
+msgid "Video uploaded and saved as a draft."
+msgstr "Video imepakiwa na kuhifadhiwa kama rasimu."
+
+msgid "Draft saved."
+msgstr "Rasimu imehifadhiwa."
+
+#: templates/memberships/plan_list.html
+msgid "Continue to payment"
+msgstr "Endelea kulipa"
+
+msgid "Verify contact to continue"
+msgstr "Thibitisha mawasiliano ili kuendelea"
+
+msgid "Continue activation"
+msgstr "Endelea kuwezesha uanachama"
+
+msgid "View membership terms"
+msgstr "Tazama masharti ya uanachama"
+
+msgid "No public membership plan is configured right now. Please check back later."
+msgstr "Hakuna mpango wa uanachama uliowekwa kwa sasa. Tafadhali angalia tena baadaye."
+
+#: apps/videos/forms.py templates/administration/videos/form.html
+msgid "Allow visitors to watch after publishing"
+msgstr "Ruhusu wageni kutazama baada ya kuchapisha"
+
+msgid "This is separate from homepage visibility and requires explicit approval."
+msgstr "Ruhusa hii ni tofauti na kuonyesha video kwenye ukurasa wa mwanzo na inahitaji idhini tofauti."
+
+#: templates/administration/videos/detail.html
+msgid "Homepage visibility only shows video details and a thumbnail. Visitor playback is a separate approval."
+msgstr "Kuonyesha ukurasa wa mwanzo huonyesha maelezo ya video na picha tu. Ruhusa ya kutazama video nzima ni tofauti."
+
+msgid "Visitor playback"
+msgstr "Kutazama kwa wageni"
+
+msgid "This permission allows visitors to watch the full video without signing in. It does not grant rewards."
+msgstr "Ruhusa hii inawaruhusu wageni kutazama video nzima bila kuingia. Haitoi zawadi."
+
+msgid "Visitors can watch this video."
+msgstr "Wageni wanaweza kutazama video hii."
+
+msgid "Revoke visitor playback"
+msgstr "Ondoa ruhusa ya wageni kutazama"
+
+msgid "I approve visitors watching this full video."
+msgstr "Ninaruhusu wageni kutazama video hii nzima."
+
+msgid "Allow visitors to watch"
+msgstr "Ruhusu wageni kutazama"
+
+msgid "Only a published, ready local library video can be approved for visitor playback."
+msgstr "Video ya maktaba iliyochapishwa, tayari na iliyohifadhiwa hapa pekee ndiyo inaweza kuidhinishwa kutazamwa na wageni."
+
+#: apps/videos/public_playback.py
+msgid "Only published, ready local library videos without advertiser content can be made public."
+msgstr "Video za maktaba zilizochapishwa na tayari, zilizohifadhiwa hapa na zisizo na maudhui ya mtangazaji pekee ndizo zinaweza kuruhusiwa kwa umma."
+
+#: templates/public/_video_card.html templates/videos/public_detail.html
+msgid "Public video"
+msgstr "Video ya umma"
+
+msgid "Public playback"
+msgstr "Kutazama kwa umma"
+
+msgid "This public view does not earn a reward. Eligible activated members may receive funded rewards for eligible verified views."
+msgstr "Kutazama video hii kama mgeni hakupati zawadi. Wanachama walioamilishwa wanaostahili wanaweza kupata zawadi zilizofadhiliwa kwa utazamaji unaostahili na kuhakikiwa."
+
+msgid "This public view does not earn a reward. Membership plans explain which features are available to members."
+msgstr "Kutazama video hii kama mgeni hakupati zawadi. Mipango ya uanachama inaeleza huduma zinazopatikana kwa wanachama."
+
+#: templates/public/home.html
+msgid "Watch approved public videos without an account. Eligible activated members may receive funded rewards for verified views of eligible videos."
+msgstr "Tazama video za umma zilizoidhinishwa bila akaunti. Wanachama walioamilishwa wanaostahili wanaweza kupata zawadi zilizofadhiliwa kwa utazamaji unaostahili na kuhakikiwa."
+
+msgid "Watch videos approved for public playback without an account. Membership features depend on the published plans."
+msgstr "Tazama video zilizoidhinishwa kutazamwa na umma bila akaunti. Huduma za uanachama hutegemea mipango iliyochapishwa."
+
+msgid "Some videos are available to everyone; others require an eligible membership."
+msgstr "Baadhi ya video zinapatikana kwa kila mtu; nyingine zinahitaji uanachama unaostahili."
+
+#: apps/administration/views.py
+msgid "Public homepage visibility approved."
+msgstr "Ruhusa ya kuonyesha kwenye ukurasa wa mwanzo imeidhinishwa."
+
+msgid "Visitor playback approved."
+msgstr "Ruhusa ya wageni kutazama imeidhinishwa."
+
+msgid "Visitor playback revoked."
+msgstr "Ruhusa ya wageni kutazama imeondolewa."
+
+msgid "Visitor playback was not approved: %(reason)s"
+msgstr "Ruhusa ya wageni kutazama haikuidhinishwa: %(reason)s"
+
+#: templates/payments/manual_pay.html
+msgid "Pay the exact amount to the recipient shown below. Your membership starts after staff verify the payment in the provider records."
+msgstr "Lipa kiasi kamili kwa mpokeaji aliyeonyeshwa hapa chini. Uanachama wako utaanza baada ya wafanyakazi kuthibitisha malipo kwenye kumbukumbu za mtoa huduma."
+
+msgid "Staff verify each payment against the provider records before membership activation."
+msgstr "Wafanyakazi huthibitisha kila malipo kwenye kumbukumbu za mtoa huduma kabla ya uanachama kuamilishwa."
+
+#: templates/members/dashboard.html templates/members/transactions.html
+msgid "Membership activity"
+msgstr "Shughuli za uanachama"
+
+#: templates/members/dashboard.html
+msgid "Choose a plan to activate your account for eligible videos."
+msgstr "Chagua mpango ili kuwezesha akaunti yako kutazama video zinazostahili."
+
+#: templates/members/dashboard.html
+msgid "Real rewards are not available yet."
+msgstr "Zawadi halisi hazipatikani bado."
+
+#: templates/members/dashboard.html
+msgid "No library videos are available right now."
+msgstr "Hakuna video za maktaba zinazopatikana kwa sasa."
+
+#: templates/members/dashboard.html
+msgid "Legitimate funded earnings"
+msgstr "Mapato halali yaliyofadhiliwa"
+
+#: templates/accounts/profile.html
+msgid "SMS verification is not configured. Add and confirm a recovery email to continue; phone-only activation is not available yet."
+msgstr "Uthibitishaji wa SMS haujasanidiwa. Ongeza na uthibitishe barua pepe ya kurejesha akaunti ili kuendelea; kuwezesha akaunti kwa simu pekee hakupatikani bado."
+
+#: templates/videos/library.html
+msgid "Choose a video to watch."
+msgstr "Chagua video ya kutazama."
+
+#: templates/members/transactions.html
+msgid "Claim"
+msgstr "Dai"
+
+#: templates/accounts/profile.html
+msgid "verify this mobile number by SMS, or add and confirm a recovery email."
+msgstr "thibitisha nambari hii ya simu kwa SMS, au ongeza na uthibitishe barua pepe ya kurejesha akaunti."
+
+#: templates/members/dashboard.html templates/videos/library.html
+msgid "Sponsored content"
+msgstr "Maudhui yaliyodhaminiwa"
+
+#: templates/members/transactions.html
+msgid "No viewing history."
+msgstr "Hakuna historia ya utazamaji."
+
+#: templates/accounts/profile.html
+msgid "Add recovery email"
+msgstr "Ongeza barua pepe ya kurejesha akaunti"
+
+#: templates/members/dashboard.html
+msgid "Available videos"
+msgstr "Video zinazopatikana"
+
+#: templates/accounts/profile.html
+msgid "To activate a paid membership"
+msgstr "Ili kuwezesha uanachama unaolipiwa"
+
+#: templates/members/transactions.html
+msgid "No withdrawal requests."
+msgstr "Hakuna maombi ya kutoa fedha."
+
+#: templates/components/member_sidebar.html
+msgid "Member navigation"
+msgstr "Menyu ya mwanachama"
+
+#: templates/members/dashboard.html
+msgid "Verification unsuccessful. Your payment was not confirmed. Review the details and submit a corrected claim."
+msgstr "Uthibitishaji haukufaulu. Malipo yako hayakuthibitishwa. Kagua maelezo na uwasilishe dai lililosahihishwa."
+
+#: templates/members/transactions.html
+msgid "No wallet movements have been posted."
+msgstr "Hakuna miamala ya fedha iliyorekodiwa."
+
+#: templates/videos/library.html
+msgid "Available to watch"
+msgstr "Inapatikana kutazamwa"
+
+#: templates/members/transactions.html
+msgid "Wallet movements"
+msgstr "Miamala ya fedha"
+
+#: templates/members/dashboard.html
+msgid "View withdrawal options"
+msgstr "Tazama chaguo za kutoa fedha"
+
+#: templates/members/dashboard.html templates/videos/library.html
+msgid "Completed today"
+msgstr "Imekamilika leo"
+
+#: templates/members/transactions.html
+msgid "Full viewing history"
+msgstr "Historia kamili ya utazamaji"
+
+#: templates/members/dashboard.html
+msgid "Welcome"
+msgstr "Karibu"
+
+#: templates/members/dashboard.html
+msgid "Real ledger balance"
+msgstr "Salio halisi la fedha"
+
+#: templates/components/member_sidebar.html
+msgid "Account services"
+msgstr "Huduma za akaunti"
+
+#: templates/members/transactions.html
+msgid "No manual membership payment claims."
+msgstr "Hakuna madai ya malipo ya uanachama yaliyowasilishwa."
+
+#: templates/accounts/profile.html
+msgid "Membership and renewal"
+msgstr "Uanachama na kusasisha"
+
+#: templates/members/dashboard.html
+msgid "View plans"
+msgstr "Tazama mipango"
+
+#: templates/members/dashboard.html
+msgid "View membership status"
+msgstr "Tazama hali ya uanachama"
+
+#: templates/members/transactions.html
+msgid "Withdrawal details"
+msgstr "Maelezo ya kutoa fedha"
+
+#: templates/members/dashboard.html
+msgid "is active until"
+msgstr "unatumika hadi"
+
+#: apps/videos/discovery.py
+msgid "Sign in to watch"
+msgstr "Ingia ili kutazama"
+
+#: templates/members/dashboard.html
+msgid "Membership activation is not available yet"
+msgstr "Uwezeshaji wa uanachama haupatikani kwa sasa"

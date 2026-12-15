@@ -237,6 +237,13 @@ def _normalize_phone(raw):
         raise ValidationError({"payer_phone": error.messages}) from None
 
 
+def _normalize_payer_name(raw):
+    name = " ".join(str(raw or "").split())
+    if len(name) > 100:
+        raise ValidationError({"payer_name": _("Enter a name of no more than 100 characters.")})
+    return name
+
+
 def _optional_reference(raw):
     """PAY-UX-01: ("", "") when the member gave no reference; otherwise normalize_reference."""
     if not str(raw or "").strip():
@@ -274,14 +281,14 @@ def open_claim(subscription):
     return subscription.manual_payments.filter(status=C.PENDING_VERIFICATION).first()
 
 
-def submit_claim(member, subscription, *, amount=None, payer_phone="", transaction_reference="", paid_on=None,
-                 quote=None, evidence=None):
+def submit_claim(member, subscription, *, amount=None, payer_phone="", payer_name="", transaction_reference="",
+                 paid_on=None, quote=None, evidence=None):
     """Record the member's request to verify their payment. Returns (claim, created).
 
-    PAY-UX-01: every detail is optional. ``amount`` defaults to the issued quote (the plan price;
-    a different amount is still refused), ``payer_phone`` may be any number or none, and without
-    a ``transaction_reference`` the reviewer records the one found in the provider records when
-    approving. The claim is a request, never proof: nothing is activated here.
+    PAY-UX-01: every member detail is optional. ``amount`` defaults to the issued quote (the plan
+    price; a different amount is still refused), ``payer_phone`` may be any number or none, and
+    ``payer_name`` is only a search clue. The reviewer records the provider transaction ID found
+    in the official records when approving. The claim is a request, never proof: nothing is activated here.
 
     PRD-04: ``evidence`` is an optional uploaded receipt (JPEG, PNG or PDF, checked by content and
     size by apps.payments.evidence). It is stored privately and attached to the NEW claim only;
@@ -302,6 +309,7 @@ def submit_claim(member, subscription, *, amount=None, payer_phone="", transacti
             raise RateLimited("Too many payment submissions. Please wait an hour and try again.")
         amount = None if amount is None or not str(amount).strip() else normalize_amount(amount)
         payer_phone = _normalize_phone(payer_phone)
+        payer_name = _normalize_payer_name(payer_name)
         reference_text, reference_key = _optional_reference(transaction_reference)
         evidence_info = payment_evidence.inspect(evidence) if evidence else None  # Before any lock is taken.
         now = timezone.now()
@@ -352,8 +360,8 @@ def submit_claim(member, subscription, *, amount=None, payer_phone="", transacti
                     claim = Claim.objects.create(
                         member=member, subscription=subscription, instruction=instruction, method=instruction.method, quote=quote,
                         plan_name=subscription.plan_name, amount=amount, currency=subscription.currency,
-                        payer_phone=payer_phone, transaction_reference=reference_text, reference_key=reference_key,
-                        paid_on=paid_on)
+                        payer_phone=payer_phone, payer_name=payer_name, transaction_reference=reference_text,
+                        reference_key=reference_key, paid_on=paid_on)
             except IntegrityError:
                 # A concurrent claim took the same reference (or this membership) first.
                 raise ValidationError({"transaction_reference": ValidationError(_(
@@ -362,15 +370,16 @@ def submit_claim(member, subscription, *, amount=None, payer_phone="", transacti
                                   metadata={"reference": claim.reference, "amount": amount,
                                             "plan_code": subscription.plan.code, "resubmission": resubmission,
                                             "details": sorted(name for name, given in (
-                                                ("payer_phone", payer_phone), ("transaction_reference", reference_key),
-                                                ("paid_on", paid_on), ("evidence", evidence_info)) if given)})
+                                                ("payer_name", payer_name), ("payer_phone", payer_phone),
+                                                ("transaction_reference", reference_key), ("paid_on", paid_on),
+                                                ("evidence", evidence_info)) if given)})
             _notify(claim, "submitted", N_("Payment verification requested"),
                     N_("We received your request to verify your payment for {plan} ({amount}, reference {ref}). "
                        "Your membership starts after our team confirms the payment in the provider business "
                        "records.") if claim.transaction_reference else
-                    N_("We received your request to verify your payment for {plan} ({amount}, no transaction "
-                       "reference given). Your membership starts after our team confirms the payment in the "
-                       "provider business records."),
+                    N_("We received your request to verify your payment for {plan} ({amount}). Our team will use "
+                       "the details and any receipt you provided to find it, then confirm it in the provider "
+                       "business records."),
                     {"plan": claim.plan_name, "amount": format_tzs(amount), "ref": claim.transaction_reference},
                     email=True)
             if evidence_info is not None:

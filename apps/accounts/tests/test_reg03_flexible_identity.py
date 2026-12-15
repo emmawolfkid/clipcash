@@ -62,7 +62,7 @@ class FlexibleRegistrationTests(ManualPaymentTestCase):
     # --- The form ----------------------------------------------------------------------------
 
     def test_mobile_member_is_signed_in_and_ready_at_once(self):
-        self.assertRedirects(self.register("phone", "0712 345 678"), DASHBOARD)
+        self.assertRedirects(self.register("phone", "0712 345 678"), reverse("memberships:plans"))
         user = User.objects.get(phone_number="+255712345678")
         self.assertEqual((user.first_name, user.last_name, user.email, user.username),
                          ("Amina", "Juma", None, None))
@@ -73,7 +73,7 @@ class FlexibleRegistrationTests(ManualPaymentTestCase):
         self.assertEqual(AuditEvent.objects.get(action="account.registered").metadata, {"method": "phone"})
 
     def test_only_the_chosen_contact_is_required_and_used(self):
-        self.assertRedirects(self.register("phone", "0712345678", email="not-an-email"), DASHBOARD)
+        self.assertRedirects(self.register("phone", "0712345678", email="not-an-email"), reverse("memberships:plans"))
         user = User.objects.get(phone_number="+255712345678")
         self.assertEqual((user.email, user.phone_number), (None, "+255712345678"))  # The email box was ignored.
         form = RegistrationForm(registration("email", ""))
@@ -93,9 +93,9 @@ class FlexibleRegistrationTests(ManualPaymentTestCase):
     def test_public_sign_up_accepts_a_username_again(self):
         # PRD-03A: username sign-up is back; only the chosen identifier is used.
         self.assertIn("username", RegistrationForm().fields)
-        self.assertRedirects(self.register("phone", "0712345678", username="ignored"), DASHBOARD)
+        self.assertRedirects(self.register("phone", "0712345678", username="ignored"), reverse("memberships:plans"))
         self.assertIsNone(User.objects.get(phone_number="+255712345678").username)
-        self.assertRedirects(self.register("username", "Zawadi.K", client=self.client_class()), DASHBOARD)
+        self.assertRedirects(self.register("username", "Zawadi.K", client=self.client_class()), reverse("memberships:plans"))
         self.assertIsNone(User.objects.get(username="zawadi.k").email)
 
     # --- Normalized duplicates and confusable usernames -----------------------------------
@@ -232,7 +232,7 @@ class FlexibleRegistrationTests(ManualPaymentTestCase):
     def test_member_policy_on_registration_change_and_reset(self):
         form = RegistrationForm(registration("phone", "0712345678", password="plum7ox"))
         self.assertIn("password1", form.errors)  # 7 characters.
-        self.assertRedirects(self.register("phone", "0712345678", password="plum7 ox"), DASHBOARD)
+        self.assertRedirects(self.register("phone", "0712345678", password="plum7 ox"), reverse("memberships:plans"))
         change = reverse("accounts:password_change")
         response = self.client.post(change, {"old_password": "plum7 ox", "new_password1": "orangekites",
                                              "new_password2": "orangekites"})

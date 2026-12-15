@@ -1,13 +1,9 @@
 {% load i18n %}
 <div class="public-footer">
-  <div>{% include "components/wordmark.html" with light=True %}<p lang="sw">Tazama Video · Kusanya Zawadi</p>
-    <p>{{ site_config.company_name|default:site_config.platform_name|default:"ClipCash" }}{% if site_config.support_email %} · <a href="mailto:{{ site_config.support_email }}">{{ site_config.support_email }}</a>{% endif %}{% if site_config.support_phone %} · <a href="tel:{{ site_config.support_phone }}">{{ site_config.support_phone }}</a>{% endif %}</p>
-  </div>
-  <nav aria-label="{% translate 'Useful links' %}">
-    <a href="{% url 'home' %}#how-it-works">{% translate "How it works" %}</a>
-    <a href="{% url 'home' %}#questions">{% translate "Questions and answers" %}</a>
-    {% if user.is_authenticated %}<a href="{% url 'accounts:profile' %}">{% translate "My account" %}</a>{% else %}<a href="{% url 'accounts:password_reset' %}">{% translate "Account recovery" %}</a>{% endif %}
+  <p>{{ site_config.company_name|default:site_config.platform_name|default:"ClipCash" }} <span lang="sw">Tazama Video &middot; Kusanya Zawadi</span></p>
+  <nav aria-label="{% translate 'Support' %}">
+    {% if site_config.support_email %}<a href="mailto:{{ site_config.support_email }}">{{ site_config.support_email }}</a>{% endif %}
+    {% if site_config.support_phone %}<a href="tel:{{ site_config.support_phone }}">{{ site_config.support_phone }}</a>{% endif %}
+    <a href="{% url 'accounts:password_reset' %}">{% translate "Account recovery" %}</a>
   </nav>
-  {% if restricted_demo %}<p class="public-footer__notice">{% translate "Restricted demonstration. Demonstration rewards are not wallet money. Live payments and withdrawals are not available." %}</p>
-  {% elif financial_locked %}<p class="public-footer__notice">{% if features.manual_membership_payments %}{% translate "Membership fees are paid with an available payment method and checked by the ClipCash team." %} {% endif %}{% translate "Cash rewards and withdrawals are not available." %}</p>{% endif %}
 </div>

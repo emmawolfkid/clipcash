@@ -10,6 +10,7 @@ from django.utils.decorators import method_decorator
 from django.utils.translation import gettext_lazy as _
 from django.views import View
 
+from apps.core import features
 from apps.core.features import feature_required
 
 from . import services
@@ -80,9 +81,15 @@ class LibraryView(View):
         page = Paginator(videos.order_by("-published_at", "title"), settings.VIDEO_LIBRARY_PAGE_SIZE).get_page(
             request.GET.get("page"))
         _with_thumbnails(page.object_list)
+        sponsored_offers = []
+        if features.is_enabled("advertisers"):
+            from apps.viewing import services as viewing
+
+            sponsored_offers = viewing.with_thumbnails(
+                [offer for offer in viewing.campaign_offers(request.user) if not offer["locked"]])
         return render(request, self.template_name, {
             "categories": categories, "category": category, "query": query, "page": page,
-            "videos": page.object_list, "nav": "videos",
+            "videos": page.object_list, "sponsored_offers": sponsored_offers, "nav": "videos",
         })
 
 
@@ -91,6 +98,21 @@ class VideoDetailView(View):
     template_name = "videos/detail.html"
 
     def get(self, request, slug):
+        # Explicit public playback is separate from metadata discovery and member access.
+        from . import public_playback
+
+        from .models import Video
+        from django.urls import reverse
+
+        candidate = Video.objects.filter(slug=slug).select_related("category").first()
+        if candidate is not None and public_playback.can_play(candidate):
+            thumbnail = ""
+            if candidate.public_discovery and candidate.thumbnail_file:
+                thumbnail = reverse("videos:public_thumbnail", args=[candidate.pk])
+            return render(request, "videos/public_detail.html", {
+                "video": candidate, "thumbnail": thumbnail, "public_media_url": reverse(
+                    "videos:public_media", args=[candidate.pk]),
+            })
         # The library's rule, applied before the slug is looked up.
         access = services.catalogue_access(request.user)
         if not access:

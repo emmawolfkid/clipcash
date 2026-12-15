@@ -132,3 +132,4 @@ class PostgreSQLTestRunner(DiscoverRunner):
         importlib.import_module("apps.wallets.migrations.0003_platform_accounts").create_platform_accounts(
             apps, None
         )
+        importlib.import_module("apps.wallets.migrations.0008_referral_accounts").create_accounts(apps, None)

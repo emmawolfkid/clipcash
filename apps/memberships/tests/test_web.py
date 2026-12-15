@@ -30,6 +30,21 @@ class MemberPagesTests(MembershipTestCase):
             self.assertNotContains(detail, misleading)
         self.assertEqual(self.client.get(reverse("memberships:plan_detail", args=["staff-only"])).status_code, 404)
 
+    @mock.patch("apps.memberships.views.purchase_open", return_value=True)
+    def test_single_public_plan_has_direct_activation_action(self, _open):
+        self.client.force_login(self.member)
+        response = self.client.get(PLANS)
+        self.assertContains(response, "Continue to payment")
+        self.assertContains(response, f'action="{reverse("memberships:choose", args=["monthly"])}"')
+        self.assertContains(response, "not an investment")
+        self.assertNotContains(response, "View details")
+
+    def test_multiple_public_plans_keep_compact_selection(self):
+        self.make_plan("weekly", price=2_000, days=7)
+        response = self.client.get(PLANS)
+        self.assertContains(response, "View details", count=2)
+        self.assertNotContains(response, "Continue to payment")
+
     def test_pages_hidden_when_feature_off(self):
         enable_memberships(False)
         self.client.force_login(self.member)
@@ -169,6 +184,21 @@ class MembershipAdminTests(MembershipTestCase):
 
 
 class SignInFlowTests(MembershipTestCase):
+    def setUp(self):
+        super().setUp()
+        self.client.cookies["django_language"] = "en"
+
+    def test_inactive_member_is_sent_to_activation_and_active_member_to_home(self):
+        inactive = self.client.post(reverse("accounts:login"),
+                                    {"username": "member@example.com", "password": PASSWORD})
+        self.assertRedirects(inactive, PLANS)
+
+        self.client.post(reverse("accounts:logout"))
+        self.active_membership()
+        active = self.client.post(reverse("accounts:login"),
+                                  {"username": "member@example.com", "password": PASSWORD})
+        self.assertRedirects(active, reverse("dashboard"))
+
     @mock.patch("apps.memberships.views.purchase_open", return_value=True)
     def test_signed_in_member_reaches_plans_and_membership_pages(self, _open):
         self.client.post(reverse("accounts:login"), {"username": "member@example.com", "password": PASSWORD})

@@ -58,7 +58,7 @@ class PhoneFirstJourneyTests(ManualPaymentTestCase):
     def sign_up(self, phone="0712 345 678"):
         response = self.client.post(REGISTER, {"first_name": "Amina", "last_name": "Juma", "contact_method": "phone", "phone_number": phone, "password1": NEW_PASSWORD,
                                                "password2": NEW_PASSWORD})
-        self.assertRedirects(response, DASHBOARD)
+        self.assertRedirects(response, reverse("memberships:plans"))
         return User.objects.get(phone_number=PHONE)
 
     def confirm_email(self, member, address="asha@example.com"):
@@ -170,7 +170,8 @@ class PhoneFirstJourneyTests(ManualPaymentTestCase):
         # Both identifiers sign in.
         for identifier in ("asha@example.com", "0712345678"):
             client = self.client_class()
-            self.assertRedirects(client.post(LOGIN, {"username": identifier, "password": NEW_PASSWORD}), DASHBOARD)
+            self.assertRedirects(client.post(LOGIN, {"username": identifier, "password": NEW_PASSWORD}),
+                                 DASHBOARD)
 
 
 class RecoveryTests(ManualPaymentTestCase):
@@ -216,8 +217,10 @@ class ExistingAccountsTests(ManualPaymentTestCase):
         for email in ("member@example.com", "verifier@example.com", "root@example.com"):
             with self.subTest(email=email):
                 client = self.client_class()
+                destination = (reverse("memberships:plans") if email == "member@example.com"
+                               else reverse("administration:overview"))
                 self.assertRedirects(client.post(LOGIN, {"username": email.upper(), "password": PASSWORD}),
-                                     DASHBOARD)
+                                     destination)
         self.member.refresh_from_db()
         self.assertTrue(identity_ready(self.member))
         staff = self.client_class()

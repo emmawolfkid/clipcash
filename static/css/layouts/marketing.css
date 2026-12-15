@@ -1,14 +1,24 @@
-/* Public website and authentication chrome; portal chrome remains unchanged. */
-.site-nav [aria-current="page"] { text-decoration-color: var(--brand-yellow); text-decoration-thickness: 2px; }
-.site-nav .public-register { border: 1px solid var(--brand-yellow); border-radius: var(--radius-sm); padding-inline: var(--space-4); color: var(--brand-navy); background: var(--brand-yellow); font-weight: 650; text-decoration: none; justify-content: center; }
-.site-nav .public-register:hover { color: var(--brand-navy); background: var(--nav-text); }
-.public-footer { max-width: var(--layout-max); margin-inline: auto; text-align: left; display: grid; gap: var(--space-5); }
-.public-footer strong { color: var(--text); font-size: 1.5rem; }
-.public-footer p { margin-block: var(--space-2); }
-.public-footer nav { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); }
-.public-footer nav a { min-height: var(--touch-target); display: inline-flex; align-items: center; }
-.public-footer__notice { border-top: 1px solid var(--border); padding-top: var(--space-4); }
-@media (min-width: 64rem) {
-  .public-footer { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
-  .public-footer__notice { grid-column: 1 / -1; }
+/* Compact public chrome; member and console shells retain their own layouts. */
+.discovery-header { background: var(--brand-navy); color: white; }
+.discovery-header__inner { max-width: var(--layout-max); margin-inline: auto; padding: .65rem var(--gutter); display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; }
+.discovery-header .brand { margin-right: auto; }
+.discovery-nav { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .75rem; }
+.discovery-nav form { margin: 0; }
+.discovery-nav button { min-height: var(--touch-target); color: var(--nav-text); }
+.discovery-nav a { min-height: var(--touch-target); display: inline-flex; align-items: center; color: white; font-weight: 650; text-decoration: none; }
+.discovery-nav .discovery-register { padding-inline: .85rem; border-radius: var(--radius-sm); color: var(--brand-navy); background: var(--brand-yellow); }
+.discovery-language { margin-left: auto; }
+.discovery-language select { width: 4.5rem; min-height: var(--touch-target); color: var(--brand-navy); background: white; border-radius: var(--radius-sm); }
+.discovery-language button { min-height: var(--touch-target); color: white; padding-inline: .35rem; }
+.discovery-header :focus-visible { outline-color: var(--brand-yellow); }
+.public-footer { max-width: var(--layout-max); margin-inline: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; text-align: left; overflow-wrap: anywhere; }
+.public-footer p { margin: 0; }
+.public-footer nav { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+.public-footer a { display: inline-flex; align-items: center; min-height: var(--touch-target); }
+@media (max-width: 30rem) {
+  .discovery-header__inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .discovery-header .brand { grid-column: 1; grid-row: 1; }
+  .discovery-language { grid-column: 2; grid-row: 1; }
+  .discovery-nav { grid-column: 1 / -1; grid-row: 2; justify-content: flex-end; }
+  .discovery-header .wordmark { font-size: 1.35rem; }
 }

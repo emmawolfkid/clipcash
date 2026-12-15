@@ -27,6 +27,7 @@ EARNINGS_CLAIMS = ("earn money", "get paid", "cash out", "guaranteed", "withdraw
 class HomeTestCase(AccountsTestCase):
     def setUp(self):
         super().setUp()
+        self.client.cookies["django_language"] = "en"
         self.root = make_user("root@example.com", role=User.Role.SUPER_ADMIN)
 
     def configure(self, **changes):
@@ -47,11 +48,11 @@ class HomepageTests(HomeTestCase):
     def test_branding_and_explanation(self):
         response = self.client.get(HOME)
         self.assertContains(response, 'id="home-title"')
-        self.assertContains(response, "Watch clips.")
-        self.assertContains(response, "Know what counts.")
+        self.assertContains(response, "Discover videos on ClipCash.")
         self.assertContains(response, "ClipCash")
-        self.assertContains(response, "How it works")
-        self.assertContains(response, "Verified viewing")
+        self.assertContains(response, "Explore videos")
+        self.assertNotContains(response, "How it works")
+        self.assertContains(response, "No videos are available at the moment.")
 
     def test_configured_name_and_description_are_used_and_escaped(self):
         self.configure(platform_name="Clip Demo", platform_description="Watch <b>reviewed</b> clips.")
@@ -60,10 +61,11 @@ class HomepageTests(HomeTestCase):
         self.assertContains(response, "Watch &lt;b&gt;reviewed&lt;/b&gt; clips.")
         self.assertNotContains(response, "<b>reviewed</b>")
 
-    def test_no_earnings_promises_and_financial_notice_shown(self):
+    def test_no_earnings_promises_or_stale_financial_availability_claims(self):
         response = self.client.get(HOME)
         self.assertTrue(response.context["financial_locked"])
-        self.assertContains(response, "ClipCash does not pay out money.")  # REG-01: public-mode wording.
+        self.assertNotContains(response, "Cash rewards are not available at the moment.")
+        self.assertNotContains(response, "Withdrawals are not available at the moment.")
         text = response.content.decode().lower()
         for phrase in EARNINGS_CLAIMS:
             self.assertNotIn(phrase, text, phrase)
@@ -89,7 +91,7 @@ class HomepageTests(HomeTestCase):
         response = self.client.get(HOME)
         self.assertEqual(response.status_code, 200)  # Shown, not redirected.
         self.assertContains(response, f'href="{DASHBOARD}"')
-        self.assertContains(response, member.email)
+        self.assertNotContains(response, member.email)  # Compact header avoids personal identifiers.
         self.assertNotContains(response, f'href="{CONSOLE}"')
         self.assertNotContains(response, REGISTER)
         self.assertNotContains(response, f'href="{LOGIN}"')

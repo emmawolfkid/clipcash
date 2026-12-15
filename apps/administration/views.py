@@ -61,6 +61,8 @@ from apps.memberships.models import Subscription
 from apps.memberships.services import is_super_admin
 from apps.notifications.models import OutboundEmail
 from apps.videos import services as videos
+from apps.videos import discovery as video_discovery
+from apps.videos import public_playback as video_public_playback
 from apps.videos.forms import CategoryForm, VideoForm
 from apps.videos.models import Video, VideoCategory
 from apps.viewing import services as viewing
@@ -391,7 +393,8 @@ class VideoCreateView(View):
 
     def _render(self, request, form):
         return render(request, self.template_name, {"form": form, "demo": self._demo(), "local": self._local(),
-                                                    "max_mb": settings.VIDEO_LOCAL_MAX_FILE_MB, "nav": "video_new"})
+                                                    "max_mb": settings.VIDEO_LOCAL_MAX_FILE_MB, "nav": "video_new",
+                                                    "can_publish": videos.can_publish_videos(request.user)})
 
     def get(self, request):
         if not videos.can_manage_videos(request.user):
@@ -403,6 +406,14 @@ class VideoCreateView(View):
             raise PermissionDenied
         form = self._form(request.POST, request.FILES)
         if form.is_valid():
+            action = request.POST.get("submit_action", "draft")
+            if action not in ("draft", "publish"):
+                raise PermissionDenied
+            if action == "publish" and not videos.can_publish_videos(request.user):
+                raise PermissionDenied
+            if action == "publish" and self._local() and not form.cleaned_data.get("media"):
+                form.add_error("media", _("Choose a video file before publishing."))
+                return self._render(request, form)
             try:
                 organization = None
                 if request.GET.get("advertiser"):
@@ -419,15 +430,44 @@ class VideoCreateView(View):
                 return self._render(request, form)
             if self._local():
                 from apps.videos import local_storage
-
-                try:
-                    local_storage.store_upload(request.user, video, form.cleaned_data["media"],
-                                               thumbnail=form.cleaned_data.get("thumbnail"),
-                                               reported_duration=form.cleaned_data.get("reported_duration"))
-                    messages.success(request, _("Video uploaded. Check the details, then publish it."))
-                except local_storage.LocalStorageError as error:
-                    messages.error(request, _("The video was saved as a draft, but the file was not accepted: "
-                                              "%(reason)s") % {"reason": error})
+                media = form.cleaned_data.get("media")
+                if media:
+                    try:
+                        video = local_storage.store_upload(request.user, video, media,
+                                                           thumbnail=form.cleaned_data.get("thumbnail"),
+                                                           reported_duration=form.cleaned_data.get("reported_duration"))
+                    except (local_storage.LocalStorageError, OSError) as error:
+                        messages.error(request, _("The draft was saved, but the file was not accepted: %(reason)s")
+                                       % {"reason": error})
+                        return _upload_redirect(request, "administration:video_detail", pk=video.pk)
+                if action == "publish":
+                    try:
+                        video = videos.publish(request.user, video)
+                    except (videos.VideoError, ValidationError) as error:
+                        messages.error(request, _("The upload is saved as a draft. Publishing could not complete: %(reason)s")
+                                       % {"reason": error})
+                    else:
+                        messages.success(request, _("Video uploaded and published."))
+                        if form.cleaned_data.get("public_discovery"):
+                            try:
+                                video_discovery.approve(request.user, video)
+                            except (videos.VideoError, ValidationError) as error:
+                                messages.error(request, _("Video uploaded and published. Public display was not approved: %(reason)s")
+                                               % {"reason": error})
+                            else:
+                                messages.success(request, _("Public homepage visibility approved."))
+                        if form.cleaned_data.get("public_playback"):
+                            try:
+                                video_public_playback.approve(request.user, video)
+                            except (videos.VideoError, ValidationError) as error:
+                                messages.error(request, _("Visitor playback was not approved: %(reason)s")
+                                               % {"reason": error})
+                            else:
+                                messages.success(request, _("Visitor playback approved."))
+                elif media:
+                    messages.success(request, _("Video uploaded and saved as a draft."))
+                else:
+                    messages.success(request, _("Draft saved."))
             else:
                 messages.success(request, _("Video created."))
             return _upload_redirect(request, "administration:video_detail", pk=video.pk)
@@ -446,7 +486,8 @@ class VideoDetailView(View):
             "can_manage": videos.can_manage_videos(request.user),
             "can_publish": videos.can_publish_videos(request.user),
             "can_delete_media": is_super_admin(request.user),
-            "upload_allowed": (video.provider == Video.Provider.BUNNY
+            "legacy_provider_testing": getattr(settings, "VIDEO_LEGACY_PROVIDER_TESTING", False),
+            "upload_allowed": (getattr(settings, "VIDEO_LEGACY_PROVIDER_TESTING", False) and video.provider == Video.Provider.BUNNY
                                and video.publication_status != Video.Publication.ARCHIVED
                                and video.processing_status in (Video.Processing.PENDING, Video.Processing.UPLOADING,
                                                                Video.Processing.FAILED)),
@@ -484,13 +525,17 @@ class VideoDetailView(View):
 
 
 ACTIONS = {
+    "approve-discovery": (video_discovery.approve, _("Public discovery approved.")),
+    "hide-discovery": (video_discovery.hide, _("Hidden from public discovery.")),
+    "approve-playback": (video_public_playback.approve, _("Visitor playback approved.")),
+    "revoke-playback": (video_public_playback.revoke, _("Visitor playback revoked.")),
     "publish": (videos.publish, _("Video published.")),
     "unpublish": (videos.unpublish, _("Video unpublished (back to draft).")),
     "archive": (videos.archive, _("Video archived.")),
     "delete-media": (videos.request_media_deletion, _("Media deletion requested.")),
 }
 # Permanent actions need an explicit confirmation field in the POST.
-CONFIRM_ACTIONS = {"archive", "delete-media"}
+CONFIRM_ACTIONS = {"archive", "delete-media", "approve-discovery", "approve-playback"}
 
 
 @console

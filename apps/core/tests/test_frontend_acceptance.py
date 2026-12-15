@@ -83,7 +83,13 @@ class SharedFrontendTests(SimpleTestCase):
 
     def test_library_cards_sit_under_a_heading_level_that_follows_the_title(self):
         library = (TEMPLATES / "videos/library.html").read_text(encoding="utf-8")
-        self.assertLess(library.index('<h2 class="visually-hidden">'), library.index('class="video-grid"'))
+        sponsored_heading = library.index('<h2 id="sponsored-videos-title">')
+        sponsored_grid = library.index('class="video-grid"', sponsored_heading)
+        self.assertLess(sponsored_heading, sponsored_grid)
+        library_heading = library.index('<h2 class="visually-hidden">')
+        library_grid = library.index('class="video-grid"', library_heading)
+        self.assertLess(library_heading, library_grid)
+        self.assertEqual(library.count('id="sponsored-videos-title"'), 1)
 
 
 class MemberPageTests(WithdrawalsTestCase):

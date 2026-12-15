@@ -36,7 +36,7 @@ class PublicAuthUITests(SimpleTestCase):
         ids = [attrs["id"] for _, attrs in elements if "id" in attrs]
         self.assertEqual(len(ids), len(set(ids)))
         self.assertEqual(sum(tag == "h1" for tag, _ in elements), 1)
-        self.assertEqual(sum(tag == "details" for tag, _ in elements), 5)
+        self.assertEqual(sum(tag == "details" for tag, _ in elements), 0)
         for tag, attrs in elements:
             if tag == "a":
                 target = urlsplit(attrs.get("href", ""))
@@ -44,9 +44,11 @@ class PublicAuthUITests(SimpleTestCase):
                     resolve(target.path)
                 if target.fragment and target.path in ("", "/"):
                     self.assertIn(target.fragment, ids)
+        self.assertIn("videos-title", ids)
         for section in ("how-it-works", "benefits-title", "advertiser-title", "questions"):
-            self.assertIn(section, ids)
-        self.assertIn("sandbox payments do not activate access", html)
+            self.assertNotIn(section, ids)
+        self.assertIn("Watch videos approved for public playback without an account.", html)
+        self.assertIn("Some videos are available to everyone; others require an eligible membership.", html)
         self.assertNotIn("/privacy/", html)
         self.assertNotIn("/terms/", html)
 
@@ -60,6 +62,8 @@ class PublicAuthUITests(SimpleTestCase):
         self.assertIn("No money is paid out on this site", html)
 
     def test_every_auth_state_uses_one_main_and_existing_forms(self):
+        from apps.accounts.forms import RegistrationForm
+
         class SampleForm(forms.Form):
             email = forms.EmailField()
             password = forms.CharField(widget=forms.PasswordInput)
@@ -70,7 +74,8 @@ class PublicAuthUITests(SimpleTestCase):
                 continue
             with self.subTest(template=template.name):
                 context = self.context("/accounts/login/")
-                context.update(form=SampleForm(), validlink=True)
+                context.update(form=RegistrationForm() if template.stem == "register" else SampleForm(),
+                               validlink=True)
                 html = render_to_string("accounts/" + template.name, context)
                 self.assertEqual(html.count('id="content"'), 1)
                 self.assertEqual(sum(tag == "h1" for tag, _ in Elements(html).items), 1)
@@ -79,16 +84,24 @@ class PublicAuthUITests(SimpleTestCase):
                 self.assertNotIn(" style=", html)
                 self.assertNotIn("<style", html)
                 if 'class="form"' in html:
-                    self.assertIn('name="email"', html)
-                    self.assertIn('name="password"', html)
-                    self.assertIn('value="preserve-operation"', html)
                     self.assertIn('name="csrfmiddlewaretoken"', html)
-                    self.assertTrue(any(tag == "input" and attrs.get("name") == "next"
-                                        and attrs.get("type") == "hidden" and attrs.get("value") == "/videos/"
-                                        for tag, attrs in Elements(html).items))
-                    self.assertIn('data-password-target="id_password"', html)
-                    self.assertIn('aria-label="Show password: Password" aria-pressed="false" '
-                                  'aria-controls="id_password"', html)
+                    if template.stem == "register":
+                        self.assertIn('name="contact_method"', html)
+                        self.assertIn('name="phone_number"', html)
+                        self.assertIn('name="password1"', html)
+                        self.assertIn('name="password2"', html)
+                        self.assertIn('data-password-target="id_password1"', html)
+                        self.assertIn('data-password-target="id_password2"', html)
+                    else:
+                        self.assertIn('name="email"', html)
+                        self.assertIn('name="password"', html)
+                        self.assertIn('value="preserve-operation"', html)
+                        self.assertTrue(any(tag == "input" and attrs.get("name") == "next"
+                                            and attrs.get("type") == "hidden" and attrs.get("value") == "/videos/"
+                                            for tag, attrs in Elements(html).items))
+                        self.assertIn('data-password-target="id_password"', html)
+                        self.assertIn('aria-label="Show password: Password" aria-pressed="false" '
+                                      'aria-controls="id_password"', html)
 
     def test_invalid_password_link_does_not_render_a_password_form(self):
         for template in ("activate_account", "password_reset_confirm"):
@@ -108,7 +121,7 @@ class PublicAuthUITests(SimpleTestCase):
                 self.assertIn(f'<html lang="{language}">', html)
                 self.assertIn(f'value="{language}" selected', html)
                 self.assertIn('action="/i18n/setlang/"', html)
-                self.assertIn('lang="sw">Tazama Video · Kusanya Zawadi', html)
+                self.assertIn('lang="sw">Tazama Video &middot; Kusanya Zawadi', html)
 
     @override_settings(ALLOWED_HOSTS=["testserver"])
     def test_language_switch_sets_cookie_and_preserves_safe_destination(self):

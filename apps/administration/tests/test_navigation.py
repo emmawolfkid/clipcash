@@ -214,6 +214,9 @@ class AdministrationNavigationTests(AdvertisingTestCase):
     def test_console_defaults_to_swahili_until_a_language_is_chosen(self):
         self.addCleanup(translation.activate, translation.get_language())
         self.client.force_login(self.root)
+        self.root.preferred_language = ""
+        self.root.save(update_fields=["preferred_language"])
+        self.client.cookies.pop(settings.LANGUAGE_COOKIE_NAME, None)
         html = self.client.get(reverse("administration:overview"), HTTP_ACCEPT_LANGUAGE="en").content.decode()
         self.assertIn('<html lang="sw">', html)
         self.assertIn(">Muhtasari</p>", html)

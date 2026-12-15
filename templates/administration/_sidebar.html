@@ -1,14 +1,14 @@
 {% load i18n %}{# OPS-01: console menu. Groups -> sections -> pages, only what this staff member may open (apps.administration.navigation). A section opens to its pages (native details/summary, no script needed); the current section is open. The collapsed rail shows section icons with their labels as tooltips. #}
   <aside class="app-sidebar console-sidebar" tabindex="-1" data-collapsible data-drawer-query="(max-width: 63.99rem)">
     <button type="button" class="drawer-close" data-nav-close hidden>{% translate "Close navigation" %} <span aria-hidden="true">×</span></button>
-    <a class="app-sidebar__brand" href="{% url 'administration:overview' %}">{% include "components/wordmark.html" %}<span class="app-sidebar__tagline">{% translate "Operations console" %}</span></a>
+    <a class="app-sidebar__brand" href="{% url 'administration:overview' %}">{% include "components/wordmark.html" %}<span class="app-sidebar__tagline">{% translate "Administration" %}</span></a>
     <div class="console-search" role="search">
       <label class="visually-hidden" for="console-search">{% translate "Find a page" %}</label>
       <span class="console-search__icon">{% include "components/nav_icon.html" with icon="search" %}</span>
       <input id="console-search" class="console-search__input" type="search" autocomplete="off" placeholder="{% translate 'Find a page…' %}" data-console-search aria-controls="console-menu">
       <p class="console-search__empty" data-console-search-empty hidden>{% translate "No page matches." %}</p>
     </div>
-    <nav id="console-menu" class="app-nav console-nav" aria-label="{% translate 'Operations console menu' %}">
+    <nav id="console-menu" class="app-nav console-nav" aria-label="{% translate 'Administration menu' %}">
       {% for group in groups %}
       <p class="app-nav__group console-nav__group" id="console-group-{{ group.key }}">{{ group.label }}</p>
       <ul class="app-nav__list" aria-labelledby="console-group-{{ group.key }}">

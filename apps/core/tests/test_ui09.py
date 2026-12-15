@@ -193,10 +193,10 @@ class SwahiliManualPaymentTests(ManualPaymentTestCase):
         self.assertEqual(self.instruction.method, MANUAL_METHOD_AIRTEL_LIPA)
         label = self.instruction.provider_label
         self.assertContains(response, f'<h2 class="panel__title" id="pay-how">{label}</h2>', html=True)
-        self.assertContains(response, f'<option value="{self.instruction.pk}">{label}</option>', html=True)
+        self.assertNotContains(response, 'id="payment-method"')  # One configured method needs no extra selection.
         self.assertContains(response, self.instruction.business_number)
         self.assertContains(response, self.instruction.recipient_name)
-        self.assertContains(response, 'Kuwasilisha taarifa hizi pekee hakuwezeshi uanachama wako.')
+        self.assertContains(response, 'Wafanyakazi huthibitisha kila malipo kwenye kumbukumbu za mtoa huduma kabla ya uanachama kuamilishwa.')
         self.assertContains(response, 'Hakikisha mtoa huduma anaonyesha jina la mpokeaji lililo hapo juu kabla ya kuthibitisha.')
         self.assertContains(response, 'Lipa kiasi kamili kwa muamala mmoja')
         self.assertContains(response, 'Usimpe mtu yeyote PIN yako ya malipo, hata wafanyakazi wa ClipCash.')

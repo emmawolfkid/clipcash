@@ -117,10 +117,13 @@ class HeaderAndMemberPagesTests(AdvertisingTestCase):
         self.client.force_login(self.member)
         html = self.client.get(reverse("dashboard")).content.decode()
         for hidden in ("Demo rewards", "Payments (sandbox)", f'href="{reverse("rewards:history")}"',
-                       f'href="{reverse("payments:history")}"', "demo withdrawal", "Sandbox"):
+                       f'href="{reverse("payments:history")}"', "demo withdrawal", "Sandbox",
+                       reverse("payments:manual_history"), 'id="card-rewards"'):
             self.assertNotIn(hidden, html)
-        self.assertIn(reverse("payments:manual_history"), html)  # Real membership payments instead.
-        self.assertIn('id="card-rewards"', html)  # A real rewards card replaces the demo one.
+        transactions = self.client.get(reverse("transactions")).content.decode()
+        self.assertIn("Membership payments", transactions)
+        self.assertNotIn("Payments (sandbox)", transactions)
+        self.assertNotIn("demo withdrawal", transactions)
         wallet = self.client.get(reverse("wallets:wallet")).content.decode()
         self.assertNotIn(f'href="{reverse("rewards:history")}"', wallet)
         # The pages themselves (and their records) are kept for isolated environments.

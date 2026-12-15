@@ -58,7 +58,8 @@ class DeliveryTests(AdvertisingTestCase):
     def test_guarded_database_and_configuration_default(self):
         with connection.cursor() as cursor:
             cursor.execute("SELECT DATABASE()")
-            self.assertEqual(cursor.fetchone()[0], "test_clipcash")
+            database_name = cursor.fetchone()[0]
+        self.assertTrue(database_name.startswith("test_"), database_name)
         self.assertFalse(SiteConfiguration._meta.get_field("advertisement_delivery_enabled").default)
 
     def test_picture_selection_and_private_media(self):

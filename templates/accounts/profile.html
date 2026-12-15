@@ -11,6 +11,11 @@
 {% if email_change_available %}<a href="{% url 'accounts:email_change' %}">{% include "components/nav_icon.html" with icon="profile" %}<span>{% if user.email %}{% translate "Change email address" %}{% else %}{% translate "Add a recovery email address" %}{% endif %}</span><span aria-hidden="true">›</span></a>{% endif %}
 <a href="{% url 'notifications:inbox' %}">{% include "components/nav_icon.html" with icon="notifications" %}<span>{% translate "Notifications" %}</span><span aria-hidden="true">›</span></a>
 </nav>
+<nav class="account-settings-menu" aria-label="{% translate 'Account services' %}">
+<a href="{% url 'memberships:mine' %}">{% include "components/nav_icon.html" with icon="membership" %}<span>{% translate "Membership and renewal" %}</span><span aria-hidden="true">›</span></a>
+<a href="{% url 'withdrawals:destinations' %}">{% include "components/nav_icon.html" with icon="withdrawals" %}<span>{% translate "Payout destinations" %}</span><span aria-hidden="true">›</span></a>
+<a href="{% url 'support:tickets' %}">{% include "components/nav_icon.html" with icon="support" %}<span>{% translate "Support" %}</span><span aria-hidden="true">›</span></a>
+</nav>
 {% if pending_email_change %}
 <div class="notice notice--warning account-pending" role="status">
   {% blocktranslate with email=pending_email_change.new_email %}A change to <strong>{{ email }}</strong> is waiting for confirmation. Your email address stays the same until the link sent there is used.{% endblocktranslate %}
@@ -38,6 +43,7 @@
       <p><strong>{% translate "Resetting a forgotten password" %}</strong></p>
       <p>{% if user.email_recovers_account %}{% blocktranslate with email=user.email %}A reset link can be sent to {{ email }}.{% endblocktranslate %}{% else %}{% translate "A password-reset link can only go to an email address you added and confirmed. Add an email address and open the confirmation link we send, so you can reset your password if you forget it, and so you can buy a membership." %}{% endif %}</p>
       <p>{% if sms_verification_available %}{% translate "A username or a mobile number is never enough to reset a password, even a verified one: passwords are reset by email only." %}{% else %}{% translate "A username or a mobile number is never enough to reset a password. Mobile numbers are not verified: SMS verification is not available." %}{% endif %}</p>
+      {% if not user.has_verified_contact %}<p><strong>{% translate "To activate a paid membership" %}</strong> — {% if sms_verification_available %}{% translate "verify this mobile number by SMS, or add and confirm a recovery email." %}{% else %}{% translate "SMS verification is not configured. Add and confirm a recovery email to continue; phone-only activation is not available yet." %}{% endif %}{% if email_change_available %} <a href="{% url 'accounts:email_change' %}">{% translate "Add recovery email" %}</a>{% endif %}</p>{% endif %}
       {% if not email_change_available and not user.has_verified_email %}<p>{% translate "Adding an email address is not available right now. Please try again later or contact ClipCash support." %}</p>{% endif %}
     </div>
     <p class="account-note">{% translate "Your payout details are managed separately and do not change here." %}</p>

@@ -103,14 +103,15 @@ class AdvertisingWorkflowTests(ViewingTestCase):
         self.assertIn("Summer juice", page)
         self.assertIn("Juice Co", page)
         dashboard = self.client.get(reverse("dashboard")).content.decode()
-        self.assertIn('class="ad-card"', dashboard)
+        self.assertIn('class="video-card"', dashboard)
+        self.assertIn("Sponsored", dashboard)
         self.assertIn("Summer juice", dashboard)
         self.assertIn(reverse("viewing:campaign", args=[campaign.pk]), dashboard)
 
         # Ineligible: no membership -> not offered for watching; the start is refused server-side.
         outsider = make_user("no.plan@example.com")
         self.as_user(outsider)
-        self.assertNotContains(self.client.get(reverse("dashboard")), 'class="ad-card"')
+        self.assertNotContains(self.client.get(reverse("dashboard")), "Summer juice")
         self.client.post(reverse("viewing:campaign", args=[campaign.pk]))
         self.assertFalse(WatchSession.objects.filter(member=outsider).exists())
         # The advertiser's own team cannot watch their campaign for credit.

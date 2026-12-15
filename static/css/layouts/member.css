@@ -55,6 +55,7 @@
 .app-shell {
   flex: 1;
   width: 100%;
+  min-width: 0;
   margin: 1.5rem auto;
   padding: 0 1rem;
   display: grid;
@@ -105,6 +106,7 @@
   padding: 0.45rem 0.6rem;
   text-decoration: none;
   font: inherit;
+  font-size: var(--text-sm);
   text-align: left;
   display: flex;
   align-items: center;
@@ -183,12 +185,10 @@ a.app-nav__link:hover,
 }
 
 /* The same bounded sidebar serves member, advertiser and staff shells. */
-.nav-icon { flex: 0 0 1.25rem; }
-.app-nav__link { font-size: var(--text-sm); }
 .app-nav__link .badge { margin-inline-start: auto; }
 .app-nav__link.is-current:hover { background: var(--primary-hover); color: var(--nav-active-text); }
 @media (min-width: 52.01rem) {
-  .app-sidebar { max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); overflow-y: auto; overscroll-behavior: contain; }
+  .app-sidebar { max-height: calc(100dvh - 2rem); overflow-y: auto; overscroll-behavior: contain; }
 }
 @media (max-width: 52rem) {
   .nav-enhanced .app-nav__list { grid-template-columns: minmax(0, 1fr); }

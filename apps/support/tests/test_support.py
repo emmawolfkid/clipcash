@@ -496,15 +496,17 @@ class DatabaseIntegrityTests(SupportTestCase):
 
 
 class NavigationTests(SupportTestCase):
-    def test_member_and_advertiser_sidebar_links_to_support(self):
+    def test_member_account_links_to_support(self):
         owner = make_user("owner@brand.example")
         self.org_with(owner)
+        support_url = reverse("support:tickets")
         for user in (self.member, owner):
             self.client.force_login(user)
             with self.subTest(user=user.email):
-                self.assertContains(self.client.get(reverse("dashboard")), f'href="{reverse("support:tickets")}"')
-        page = self.client.get(reverse("support:tickets"))
-        self.assertContains(page, 'aria-current="page" href="%s"' % reverse("support:tickets"))
+                self.assertContains(self.client.get(reverse("accounts:profile")),
+                                    f'href="{support_url}"')
+                self.assertNotContains(self.client.get(reverse("dashboard")),
+                                      f'href="{support_url}"')
 
     def test_console_sidebar_shows_support_queue_only_with_permission(self):
         queue = f'href="{reverse("administration:support")}"'

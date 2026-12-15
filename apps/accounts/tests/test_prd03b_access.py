@@ -47,7 +47,7 @@ class ExistingEmailAccountTests(ManualPaymentTestCase):
     def test_signs_in_through_the_form_and_lands_on_the_dashboard(self):
         response, visited = follow(self.client, LOGIN, "post", {"username": "legacy@example.com", "password": PASSWORD})
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.request["PATH_INFO"], DASHBOARD)
+        self.assertEqual(response.request["PATH_INFO"], reverse("memberships:plans"))
         self.assertNotIn(VERIFY, visited)
 
     def test_a_stale_next_to_the_verification_page_still_ends_on_a_usable_page(self):
@@ -86,20 +86,20 @@ class NewSignUpTests(ManualPaymentTestCase):
                 {"email": "email", "phone": "phone_number", "username": "username"}[method]: value}
         return client.post(REGISTER, data)
 
-    def test_every_method_gets_the_same_dashboard_now_and_after_signing_in_again(self):
+    def test_every_method_gets_membership_activation_now_and_after_signing_in_again(self):
         cases = (("email", "amina@example.com", "AMINA@example.com"), ("phone", "0712345678", "0712 345 678"),
                  ("username", "amina.j", "Amina.J"))
         pages = {}
         for method, value, typed in cases:
             with self.subTest(method):
                 client = self.client_class()
-                self.assertRedirects(self.sign_up(client, method, value), DASHBOARD, fetch_redirect_response=False)
+                self.assertRedirects(self.sign_up(client, method, value), reverse("memberships:plans"), fetch_redirect_response=False)
                 self.assertEqual(client.get(DASHBOARD).status_code, 200)
                 client.post(LOGOUT)
                 self.assertFalse(get_user(client).is_authenticated)
                 again = self.client_class()
                 response, visited = follow(again, LOGIN, "post", {"username": typed, "password": NEW_PASSWORD})
-                self.assertEqual(response.request["PATH_INFO"], DASHBOARD)
+                self.assertEqual(response.request["PATH_INFO"], reverse("memberships:plans"))
                 self.assertNotIn(VERIFY, visited)
                 pages[method] = response.status_code
         self.assertEqual(set(pages.values()), {200})
@@ -144,13 +144,13 @@ class SignOutTests(ManualPaymentTestCase):
         enforcing.post(LOGOUT, {"csrfmiddlewaretoken": token})
         self.assertFalse(get_user(enforcing).is_authenticated)
 
-    def test_the_mobile_menu_holds_the_same_sign_out_form(self):
-        """Mobile uses the same collapsible #site-menu (toggle button), so the form must be inside it."""
+    def test_the_compact_public_navigation_holds_the_same_sign_out_form(self):
+        """The compact public navigation keeps the POST/CSRF sign-out form on mobile too."""
         self.client.force_login(make_user("legacy@example.com", verified=False))
         html = self.client.get(reverse("home")).content.decode()
-        menu = html.split('id="site-menu"', 1)[1].split("</nav>", 1)[0]
+        menu = html.split('class="discovery-nav"', 1)[1].split("</nav>", 1)[0]
         self.assertRegex(menu, self.SIGN_OUT_FORM)
-        self.assertIn('class="site-menu-toggle"', html)
+        self.assertNotIn('class="site-menu-toggle"', html)
 
 
 class StaffRuleTests(ManualPaymentTestCase):

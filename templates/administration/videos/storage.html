@@ -17,7 +17,7 @@
 {% else %}<p class="empty-state">{% translate "No video files yet." %}</p>{% endif %}
 </section>
 {% if other_providers %}<section class="workspace-section" aria-labelledby="other-title"><h2 class="workspace-section__title" id="other-title">{% translate "Videos kept elsewhere" %}</h2>
-<p>{% for row in other_providers %}{% if row.provider == "BUNNY" %}{% translate "Bunny Stream" %}{% elif row.provider == "DEMO" %}{% translate "Demo samples" %}{% else %}{{ row.provider }}{% endif %}: {{ row.n }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+<p>{% for row in other_providers %}{% if row.provider == "BUNNY" %}{% translate "Legacy remote storage (disabled)" %}{% elif row.provider == "DEMO" %}{% translate "Demo samples" %}{% else %}{{ row.provider }}{% endif %}: {{ row.n }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
 <p class="lead">{% translate "These stay where they are. To store one locally, open it and choose “Make a local copy”." %}</p></section>{% endif %}
 {% if show_location %}<details class="workspace-section"><summary>{% translate "Technical details" %}</summary>
 <dl class="details"><dt>{% translate "Video provider for new uploads" %}</dt><dd>{{ provider }}</dd><dt>{% translate "Storage folder" %}</dt><dd><code>{{ location }}</code></dd></dl></details>{% endif %}

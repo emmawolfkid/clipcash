@@ -1,277 +1,72 @@
-{% extends "members/layout.html" %}{% load i18n static money purchase_state payment_status %}
+{% extends "members/layout.html" %}{% load i18n static money %}
 {% block page_styles %}<link rel="stylesheet" href="{% static 'css/pages/members/dashboard.css' %}">{% endblock %}
-{% block page_scripts %}<script src="{% static 'js/member-dashboard.js' %}" defer></script>{% endblock %}
-{% block title %}{% translate "Dashboard" %}{% endblock %}
+{% block title %}{% translate "Home" %}{% endblock %}
 {% block member_content %}
-{# UI-DASH-01: reference composition. Every figure comes from the read-only summary; financial cards state what is not enabled. #}
 <div class="member-dashboard">
-<header class="dashboard-welcome">
-  <div class="dashboard-welcome__copy">
-    <h1 class="page-title">{% if user.first_name %}{% blocktranslate with name=user.first_name %}Welcome back, {{ name }}{% endblocktranslate %}{% else %}{% translate "Welcome back" %}{% endif %} <span aria-hidden="true">👋</span></h1>
-    <p>{% translate "Watch videos, follow your verified activity and manage your membership." %}</p>
+  <header class="dashboard-welcome"><div class="dashboard-welcome__copy"><h1 class="page-title">{% if user.first_name %}{% blocktranslate with name=user.first_name %}Welcome, {{ name }}{% endblocktranslate %}{% else %}{% translate "Welcome" %}{% endif %}</h1></div></header>
+  <div class="dashboard-summary">
+    <section class="summary-card dashboard-stat dashboard-stat--wallet"><h2 class="summary-card__title">{% translate "Available balance" %}</h2>
+      {% if summary.wallet.balances %}<p class="summary-card__value">{{ summary.wallet.balances.available|tzs }}</p>{% else %}<p class="summary-card__value">{% translate "Not available" %}</p>{% endif %}
+      <p class="summary-card__status">{% if features.real_money_rewards %}{% translate "Real ledger balance" %}{% else %}{% translate "Real rewards are not available yet." %}{% endif %}</p>
+    </section>
+    <section class="summary-card dashboard-stat dashboard-stat--wallet"><h2 class="summary-card__title">{% translate "Earnings today" %}</h2>
+      {% if summary.wallet.balances and features.real_money_rewards %}<p class="summary-card__value">{{ summary.wallet.earnings_today|default:0|tzs }}</p>{% else %}<p class="summary-card__value">{% translate "Not available" %}</p>{% endif %}
+      <p class="summary-card__status">{% if features.real_money_rewards %}{% translate "Legitimate funded earnings" %}{% else %}{% translate "Real rewards are not available yet." %}{% endif %}</p>
+    </section>
+    <section class="summary-card dashboard-stat"><h2 class="summary-card__title">{% translate "Verified videos today" %}</h2><p class="summary-card__value">{{ summary.sponsored.today|default:0 }}</p></section>
+    <section class="summary-card dashboard-stat dashboard-stat--wallet"><h2 class="summary-card__title">{% translate "Withdrawals" %}</h2>
+      {% if summary.withdrawals.available %}<a class="button button--action" href="{% url 'withdrawals:request_new' %}">{% translate "Withdraw" %}</a>{% else %}<a class="button button--action" href="{% url 'withdrawals:overview' %}">{% translate "View withdrawal options" %}</a>{% endif %}
+    </section>
   </div>
-  <img class="dashboard-welcome__art" src="{% static 'images/dashboard/welcome-phone.svg' %}" alt="" width="300" height="132">
-</header>
-
-<div class="dashboard-summary">
-{% with w=summary.wallet %}
-  <section class="summary-card dashboard-stat dashboard-stat--wallet" aria-labelledby="card-wallet">
-    <div class="dashboard-stat__head"><span class="dashboard-stat__icon">{% include "components/nav_icon.html" with icon="wallet" %}</span><h2 class="summary-card__title" id="card-wallet">{% translate "Your balance" %}</h2></div>
-    {% if w.wallet %}
-      <p class="summary-card__value dashboard-stat__balance"><span data-balance-value>{{ w.balances.available|tzs }} <span class="summary-card__unit">{% translate "available (real ledger)" %}</span></span><span class="dashboard-stat__mask" data-balance-mask hidden aria-hidden="true">TZS ••••••</span>
-        <button type="button" class="dashboard-stat__eye" data-balance-toggle aria-pressed="false" hidden
-                data-label-hide="{% translate 'Hide balance' %}" data-label-show="{% translate 'Show balance' %}" aria-label="{% translate 'Hide balance' %}">{% include "components/nav_icon.html" with icon="eye" %}</button></p>
-      <p class="summary-card__status">{% if w.balances.restricted %}<span class="badge badge--restricted">{% translate "Under review" %}</span> {% endif %}{% if features.real_money_rewards %}{% translate "Your real ledger balance." %}{% else %}{% translate "Cash rewards are not active yet." %}{% endif %}</p>
-    {% elif w.eligible %}
-      <p class="summary-card__value dashboard-stat__value--muted">{% translate "Not active yet" %}</p>
-      <p class="summary-card__status">{% if features.real_money_rewards %}{% translate "Your real ledger balance." %}{% else %}{% translate "Cash rewards are not active yet." %}{% endif %}</p>
-    {% else %}
-      <p class="summary-card__value dashboard-stat__value--muted">{% translate "Not available" %}</p>
-      <p class="summary-card__status">{% translate "Wallets are for verified member accounts." %}</p>
-    {% endif %}
-    <a class="button button--action dashboard-stat__cta" href="{% url 'withdrawals:overview' %}">{% if summary.withdrawals.available %}{% translate "Withdraw" %}{% else %}{% translate "Withdrawal information" %}{% endif %}</a>
+  {% with m=summary.membership %}
+  {% if m.enabled and m.subscription %}
+  <section class="notice membership-status" role="status">
+    <h2>{% translate "Membership status" %}</h2>
+    <p>{{ m.subscription.plan_name }} {% translate "is active until" %} {{ m.subscription.expires_at|date:"DATE_FORMAT" }}</p>
   </section>
-{% endwith %}
-{% with s=summary.sponsored %}
-  <section class="summary-card dashboard-stat" aria-labelledby="card-sponsored">
-    <div class="dashboard-stat__head"><span class="dashboard-stat__icon">{% include "components/nav_icon.html" with icon="play" %}</span><h2 class="summary-card__title" id="card-sponsored">{% translate "Videos watched" %}</h2></div>
-    {% if s.enabled %}
-      <p class="summary-card__value">{{ s.today|default:0 }}</p>
-      <p class="dashboard-stat__period">{% translate "Verified today" %}</p>
-      <p class="summary-card__status">{% blocktranslate count n=s.verified %}{{ n }} verified view{% plural %}{{ n }} verified views{% endblocktranslate %}{% if s.review %} · {% blocktranslate count n=s.review %}{{ n }} under review{% plural %}{{ n }} under review{% endblocktranslate %}{% endif %} · {% blocktranslate count n=s.available %}{{ n }} available{% plural %}{{ n }} available{% endblocktranslate %}</p>
-      <a class="summary-card__action" href="{% url 'viewing:history' %}">{% translate "Viewing history" %}</a>
+  {% endif %}
+  {% if m.enabled and m.payment_decision %}
+  <section class="notice membership-status" role="status">
+    {% if m.payment_decision.status == "APPROVED" %}
+    <p>{% translate "Payment update: confirmed" %}</p>
+    {% if m.payment_decision.subscription.expires_at %}<p>{{ m.payment_decision.plan_name }} {% translate "is active until" %} {{ m.payment_decision.subscription.expires_at|date:"DATE_FORMAT" }}</p>{% endif %}
     {% else %}
-      <p class="summary-card__value dashboard-stat__value--muted">{% translate "Not available" %}</p>
-      <p class="summary-card__status">{% translate "Sponsored videos are not available at the moment." %}</p>
+    <p>{% translate "Payment update: not confirmed" %}</p>
+    <p>{{ m.payment_decision.get_rejection_reason_display }}</p>
     {% endif %}
   </section>
-{% endwith %}
-{% if simulation_tools %}{% with r=summary.rewards %}
-  <section class="summary-card summary-card--demo dashboard-stat dashboard-stat--rewards" aria-labelledby="card-rewards">
-    <div class="dashboard-stat__head"><span class="dashboard-stat__icon">{% include "components/nav_icon.html" with icon="coins" %}</span><h2 class="summary-card__title" id="card-rewards">{% translate "Rewards" %} <span class="badge badge--sandbox">{% translate "Simulated" %}</span></h2></div>
-    {% if not r.enabled %}
-      <p class="summary-card__value dashboard-stat__value--muted">{% translate "Not available" %}</p>
-      <p class="summary-card__status">{% translate "Demo rewards appear when sponsored videos are available. They are simulations, never money." %}</p>
-    {% elif r.qualified or r.reversed or r.rejected %}
-      <p class="summary-card__value">{{ r.simulated_total|tzs }}</p>
-      <p class="summary-card__status">{% translate "SIMULATED REWARDS — NOT WITHDRAWABLE." %} {% blocktranslate count n=r.qualified %}{{ n }} recorded{% plural %}{{ n }} recorded{% endblocktranslate %}{% if r.reversed %}, {% blocktranslate count n=r.reversed %}{{ n }} reversed{% plural %}{{ n }} reversed{% endblocktranslate %}{% endif %}</p>
-      <a class="summary-card__action" href="{% url 'rewards:history' %}">{% translate "See demo rewards" %}</a>
-    {% else %}
-      <p class="summary-card__value dashboard-stat__value--muted">{% translate "None yet" %}</p>
-      <p class="summary-card__status">{% translate "No demo rewards yet. They appear after a sponsored view is verified." %}</p>
-      <a class="summary-card__action" href="{% url 'rewards:history' %}">{% translate "See demo rewards" %}</a>
-    {% endif %}
-  </section>
-{% endwith %}{% else %}{% with w=summary.wallet %}
-  <section class="summary-card dashboard-stat dashboard-stat--rewards" aria-labelledby="card-rewards">
-    <div class="dashboard-stat__head"><span class="dashboard-stat__icon">{% include "components/nav_icon.html" with icon="coins" %}</span><h2 class="summary-card__title" id="card-rewards">{% translate "Rewards" %}</h2></div>
-    {% if w.wallet and w.balances.pending %}
-      <p class="summary-card__value">{{ w.balances.pending|tzs }}</p>
-      <p class="summary-card__status">{% translate "Pending: available after the waiting period." %}</p>
-    {% else %}
-      <p class="summary-card__value dashboard-stat__value--muted">{% translate "None pending" %}</p>
-      <p class="summary-card__status">{% if features.real_money_rewards %}{% translate "Watch sponsored videos that show a TZS reward to earn." %}{% else %}{% translate "Cash rewards are not active yet." %}{% endif %}</p>
-    {% endif %}
-    <a class="summary-card__action" href="{% url 'wallets:wallet' %}">{% translate "Open wallet" %}</a>
-  </section>
-{% endwith %}{% endif %}
-{% with m=summary.membership %}
-  <section class="summary-card dashboard-stat dashboard-stat--membership" aria-labelledby="card-membership">
-    <div class="dashboard-stat__head"><span class="dashboard-stat__icon">{% include "components/nav_icon.html" with icon="calendar" %}</span><h2 class="summary-card__title" id="card-membership">{% translate "Membership" %}</h2></div>
-    {% if not m.enabled %}
-      <p class="summary-card__value dashboard-stat__value--muted">{% translate "Not available" %}</p>
-      <p class="summary-card__status">{% translate "Memberships are not available at the moment." %}</p>
-    {% elif m.subscription %}
-      <p class="summary-card__value dashboard-stat__plan">{{ m.subscription.plan_name }}</p>
-      <p class="summary-card__status"><span class="badge badge--{{ m.subscription.status|lower }}">{{ m.subscription.get_status_display }}</span>
-        {% blocktranslate with date=m.subscription.expires_at|date:"DATE_FORMAT" %}Valid until {{ date }}{% endblocktranslate %}{% if m.subscription.activation_source == "COMPLIMENTARY" %} · {% translate "Complimentary (no payment)" %}{% endif %}</p>
-    {% elif m.pending %}
-      <p class="summary-card__value dashboard-stat__plan">{{ m.pending.plan_name }}</p>
+  {% endif %}
+  {% if m.enabled and not m.subscription %}
+  <section class="notice dashboard-next-step" aria-labelledby="next-step-title">
+    <p>{% translate "You do not have an active membership." %}</p>
+    {% if m.pending %}
+      <h2 id="next-step-title">{% translate "Next step: complete your membership" %}</h2>
       {% if m.pending_payment.status == "PENDING_VERIFICATION" %}
-      <p class="summary-card__status"><span class="badge badge--pending_verification">{{ m.pending_payment|claim_status }}</span> {% translate "Your payment is being verified." %}</p>
+      <p>{% translate "Your payment is being verified." %}</p>
       {% elif m.pending_payment.status == "REJECTED" %}
-      <p class="summary-card__status"><span class="badge badge--rejected">{{ m.pending_payment|claim_status }}</span> {% translate "Check the details and request verification again." %}</p>
-      {% elif m.manual_payments_ready %}
-      <p class="summary-card__status"><span class="badge badge--pending">{% awaiting_payment_label %}</span> {% translate "Pay with an available payment method to start this membership." %}</p>
-      {% elif m.purchase_state == "sandbox" %}
-      <p class="summary-card__status"><span class="badge badge--pending">{{ m.pending.get_status_display }}</span> {% translate "Waiting for payment. Online payment is not available yet." %}</p>
+      <p>{% translate "Verification unsuccessful. Your payment was not confirmed. Review the details and submit a corrected claim." %}</p>
       {% else %}
-      <p class="summary-card__status"><span class="badge badge--pending">{{ m.pending.get_status_display }}</span> {% purchase_closed_message %}</p>
+      <p>{% translate "It stays pending until it is activated." %}</p>
       {% endif %}
+      <a class="button" href="{% url 'memberships:subscription_detail' m.pending.pk %}">{% translate "View membership status" %}</a>
+    {% elif m.purchase_open %}
+      <h2 id="next-step-title">{% translate "Next step: choose a membership" %}</h2>
+      <p>{% translate "Choose a plan to activate your account for eligible videos." %}</p>
+      <a class="button" href="{% url 'memberships:plans' %}">{% translate "View plans" %}</a>
     {% else %}
-      <p class="summary-card__value dashboard-stat__value--muted">{% translate "No plan" %}</p>
-      <p class="summary-card__status">{% translate "You do not have an active membership." %}</p>
+      <h2 id="next-step-title">{% translate "Membership activation is not available yet" %}</h2>
+      {% include "components/membership_payment_notice.html" with purchase_state=m.purchase_state payment_methods=m.payment_methods %}
     {% endif %}
-    {% if m.enabled %}<a class="summary-card__action" href="{% url 'memberships:mine' %}">{% if m.subscription %}{% translate "Manage membership" %}{% else %}{% translate "Choose a plan" %}{% endif %}</a>{% endif %}
   </section>
-{% endwith %}
-</div>
-
-<nav class="dashboard-quick" aria-label="{% translate 'Quick actions' %}">
-  {% if features.videos %}<a class="dashboard-quick__item" href="{% url 'videos:library' %}"><span class="dashboard-action-icon dashboard-action-icon--purple">{% include "components/nav_icon.html" with icon="play" %}</span><strong>{% translate "Watch videos" %}</strong><span>{% translate "Explore videos" %}</span></a>
-  {% else %}<span class="dashboard-quick__item dashboard-quick__unavailable"><span class="dashboard-action-icon dashboard-action-icon--purple">{% include "components/nav_icon.html" with icon="play" %}</span><strong>{% translate "Watch videos" %}</strong><span>{% translate "Not available" %}</span></span>{% endif %}
-  {% if features.memberships %}<a class="dashboard-quick__item" href="{% url 'memberships:mine' %}"><span class="dashboard-action-icon dashboard-action-icon--orange">{% include "components/nav_icon.html" with icon="membership" %}</span><strong>{% translate "Membership" %}</strong><span>{% translate "Manage membership" %}</span></a>
-  {% else %}<span class="dashboard-quick__item dashboard-quick__unavailable"><span class="dashboard-action-icon dashboard-action-icon--orange">{% include "components/nav_icon.html" with icon="membership" %}</span><strong>{% translate "Membership" %}</strong><span>{% translate "Not available" %}</span></span>{% endif %}
-  {% if summary.referrals.eligible and features.advertisers %}<a class="dashboard-quick__item" href="{% url 'referrals:overview' %}"><span class="dashboard-action-icon dashboard-action-icon--blue">{% include "components/nav_icon.html" with icon="users" %}</span><strong>{% translate "Referral" %}</strong><span>{% translate "Share my link" %}</span></a>
-  {% else %}<span class="dashboard-quick__item dashboard-quick__unavailable"><span class="dashboard-action-icon dashboard-action-icon--blue">{% include "components/nav_icon.html" with icon="users" %}</span><strong>{% translate "Referral" %}</strong><span>{% translate "Not available" %}</span></span>{% endif %}
-  <a class="dashboard-quick__item" href="{% url 'withdrawals:overview' %}"><span class="dashboard-action-icon dashboard-action-icon--sky">{% include "components/nav_icon.html" with icon="wallet" %}</span><strong>{% translate "Withdrawals" %}</strong><span>{% if summary.withdrawals.available %}{% translate "Withdraw" %}{% else %}{% translate "Check availability" %}{% endif %}</span></a>
-</nav>
-
-<div class="dashboard-notices">
-  {% if restricted_demo or simulation_tools %}<p class="dashboard-notice-strip">{% include "components/nav_icon.html" with icon="info" %}<span>{% if restricted_demo %}{% translate "Real rewards are not available yet. Demo rewards and sandbox payments are simulations; your real wallet holds only ledger-backed money." %}{% else %}{% translate "Real rewards are not available yet. Cash rewards and withdrawals are not available; any reward record shown here has no cash value." %}{% endif %}</span></p>
-  {% elif not features.real_money_rewards %}<p class="dashboard-notice-strip">{% include "components/nav_icon.html" with icon="info" %}<span>{% translate "Cash rewards and withdrawals are not active yet." %}</span></p>{% endif %}
-{% with d=summary.membership.payment_decision %}{% if d %}
-<section class="notice dashboard-payment-update{% if d.status == "APPROVED" %} notice--success{% else %} notice--warning{% endif %}" role="status" aria-labelledby="payment-update-title">
-  {% if d.status == "APPROVED" %}<h2 id="payment-update-title">{% translate "Payment update: confirmed" %}</h2>
-  <p>{% blocktranslate with plan=d.plan_name amount=d.amount|tzs ref=d.transaction_reference date=d.reviewed_at|date:"DATE_FORMAT" end=d.subscription.expires_at|date:"DATE_FORMAT" %}Your payment of {{ amount }} (reference {{ ref }}) was confirmed on {{ date }}. {{ plan }} is active until {{ end }}.{% endblocktranslate %}</p>
-  {% else %}<h2 id="payment-update-title">{% translate "Payment update: not confirmed" %}</h2>
-  <p>{% if d.transaction_reference %}{% blocktranslate with ref=d.transaction_reference date=d.reviewed_at|date:"DATE_FORMAT" %}We could not confirm your payment (reference {{ ref }}) on {{ date }}:{% endblocktranslate %}{% else %}{% blocktranslate with date=d.reviewed_at|date:"DATE_FORMAT" %}We could not confirm your payment on {{ date }}:{% endblocktranslate %}{% endif %} {{ d.get_rejection_reason_display }}.{% if d.review_note %} {{ d.review_note }}{% endif %}</p>
   {% endif %}
-  <a href="{% url 'payments:manual_claim' d.pk %}">{% translate "View payment" %}</a>
-</section>
-{% endif %}{% endwith %}
-{% with m=summary.membership %}{% if m.enabled and not m.subscription %}
-<section class="notice dashboard-next-step" aria-labelledby="next-step-title">
-  {% if m.pending %}<h2 id="next-step-title">{% translate "Next step: complete your membership" %}</h2>
-  <p>{% blocktranslate with plan=m.pending.plan_name %}You chose {{ plan }}. It stays pending until it is activated.{% endblocktranslate %}{% if m.manual_payments_ready and not m.pending_payment %} {% translate "Pay with an available payment method and submit your transaction reference; the ClipCash team activates the membership after checking the payment." %}{% endif %}</p>
-  <a class="button" href="{% url 'memberships:subscription_detail' m.pending.pk %}">{% translate "View your pending plan" %}</a>
-  {% else %}<h2 id="next-step-title">{% translate "Next step: choose a membership" %}</h2>
-  <p>{% translate "Your plan controls which videos you can play. A plan you choose stays pending until it is activated." %}{% if m.manual_payments_ready %} {% translate "You pay with an available payment method and the ClipCash team checks the payment." %}{% elif m.purchase_state != "sandbox" and not restricted_demo %} {% purchase_closed_message %}{% endif %}</p>
-  <a class="button" href="{% url 'memberships:plans' %}">{% translate "See membership plans" %}</a>
-  {% endif %}
-</section>
-{% endif %}{% endwith %}
-{% if demo_unconfirmed_account %}{% include "components/demo_unconfirmed_notice.html" %}{% endif %}
-{% with p=summary.payments %}{% if p.sandbox %}
-  <section class="summary-card summary-card--demo dashboard-sandbox" aria-labelledby="card-payments">
-    <h2 class="summary-card__title" id="card-payments">{% translate "Payments" %} <span class="badge badge--sandbox">{% translate "Sandbox" %}</span></h2>
-    <p class="summary-card__status">{% if p.total %}{% blocktranslate count n=p.total %}{{ n }} test payment{% plural %}{{ n }} test payments{% endblocktranslate %}{% else %}{% translate "No test payments." %}{% endif %} {% translate "No real money moves." %}</p>
-    <a class="summary-card__action" href="{% url 'payments:history' %}">{% translate "Payment history" %}</a>
+  {% endwith %}
+  <section class="panel section" aria-labelledby="home-videos"><div class="dashboard-panel__head"><h2 id="home-videos">{% translate "Available videos" %}</h2><a href="{% url 'videos:library' %}">{% translate "See all" %}</a></div>
+    {% if videos_locked %}<p>{% translate "Choose a membership to watch library videos." %} <a href="{% url 'memberships:plans' %}">{% translate "View plans" %}</a></p>{% elif recent_videos %}<ul class="video-grid">{% for video in recent_videos %}{% include "components/video_card.html" with show_watch_action=True %}{% endfor %}</ul>{% else %}<p>{% translate "No library videos are available right now." %}</p>{% endif %}
+    {% if sponsored_offers %}<ul class="video-grid">{% for o in sponsored_offers %}{% with campaign=o.campaign %}<li class="video-card"><a class="video-card__link" href="{% if o.open_session %}{% url 'viewing:session' o.open_session.pk %}{% else %}{% url 'viewing:campaign' campaign.pk %}{% endif %}"><div class="video-card__thumb">{% if o.thumbnail %}<img src="{{ o.thumbnail }}" alt="" loading="lazy" width="320" height="180">{% else %}<span class="video-card__placeholder" aria-hidden="true">{{ campaign.name|slice:":1" }}</span>{% endif %}{% if campaign.video.duration_display %}<span class="video-card__duration">{{ campaign.video.duration_display }}</span>{% endif %}</div><div class="video-card__body"><span class="sponsored-label">{% translate "Sponsored" %}</span><h3 class="video-card__title">{{ campaign.name }}</h3>{% if o.tzs.is_tzs %}<p class="credit-offer">{% include "components/reward_offer.html" with tzs=o.tzs %}</p>{% endif %}<p class="video-card__meta">{% if o.today_done %}{% translate "Completed today" %}{% elif o.open_session %}{% translate "In progress" %}{% else %}{% translate "Available to watch" %}{% endif %}</p><span class="video-card__action">{% if o.today_done %}{% translate "Completed" %}{% elif o.open_session %}{% translate "Continue watching" %}{% else %}{% translate "Watch" %}{% endif %}</span></div></a></li>{% endwith %}{% endfor %}</ul>{% endif %}
   </section>
-{% endif %}{% endwith %}
-</div>
-
-<div class="dashboard-columns">
-<div class="dashboard-column">
-{% if features.videos %}
-<section class="panel dashboard-videos" aria-labelledby="dashboard-videos-title">
-  <div class="dashboard-panel__head"><h2 id="dashboard-videos-title"><span class="dashboard-panel__icon dashboard-panel__icon--solid">{% include "components/nav_icon.html" with icon="play" %}</span>{% translate "Watch Video Now" %}</h2>{% if not videos_locked and recent_videos %}<a href="{% url 'videos:library' %}">{% translate "See all" %}</a>{% endif %}</div>
-  <p class="dashboard-panel__intro">{% translate "Short videos included in your membership." %}</p>
-  {% if videos_locked %}
-    <p class="empty-state">{% translate "Videos are available to members with an active membership." %}{% if features.memberships %} <a href="{% url 'memberships:plans' %}">{% translate "See membership plans" %}</a>{% endif %}</p>
-  {% elif recent_videos %}
-  <div class="video-carousel" data-carousel>
-    <ul class="video-carousel__track" id="video-carousel-track" data-carousel-track aria-label="{% translate 'Featured videos' %}">
-      {% for video in recent_videos %}
-      <li class="video-slide" id="video-slide-{{ forloop.counter }}" data-carousel-slide>
-        <a class="video-slide__thumb" href="{% url 'videos:detail' video.slug %}" tabindex="-1" aria-hidden="true">
-          {% if video.thumbnail %}<img src="{{ video.thumbnail }}" alt="" loading="lazy" width="320" height="180">{% else %}<span class="video-slide__placeholder"></span>{% endif %}
-          <span class="video-slide__play">{% include "components/nav_icon.html" with icon="play-solid" %}</span>
-          {% if video.duration_display %}<span class="video-slide__duration">{{ video.duration_display }}</span>{% endif %}
-        </a>
-        <div class="video-slide__body">
-          <h3 class="video-slide__title">{{ video.title }}</h3>
-          <p class="video-slide__meta">{% if video.category %}<span class="video-slide__pill">{{ video.category.name }}</span>{% endif %}{% if video.is_demo %}<span class="badge badge--pending">{% translate "Demo sample" %}</span>{% endif %}</p>
-          <a class="button button--action video-slide__watch" href="{% url 'videos:detail' video.slug %}">{% translate "Watch now" %}<span class="visually-hidden">: {{ video.title }}</span> {% include "components/nav_icon.html" with icon="play-solid" %}</a>
-        </div>
-      </li>
-      {% endfor %}
-    </ul>
-    {% if recent_videos|length > 1 %}
-    <div class="video-carousel__dots" data-carousel-dots role="group" aria-label="{% translate 'Choose a featured video' %}" hidden>
-      {% for video in recent_videos %}<button type="button" class="video-carousel__dot" data-carousel-dot="{{ forloop.counter0 }}" aria-controls="video-slide-{{ forloop.counter }}" aria-label="{% blocktranslate with n=forloop.counter total=recent_videos|length %}Video {{ n }} of {{ total }}{% endblocktranslate %}"{% if forloop.first %} aria-current="true"{% endif %}></button>{% endfor %}
-    </div>
-    {% endif %}
-  </div>
-  {% else %}
-    <p class="empty-state">{% translate "No videos have been published yet." %}</p>
-  {% endif %}
-</section>
-{% endif %}
-
-<section class="panel dashboard-activity" aria-labelledby="dashboard-activity-title">
-  <div class="dashboard-panel__head"><h2 id="dashboard-activity-title"><span class="dashboard-panel__icon">{% include "components/nav_icon.html" with icon="clock" %}</span>{% translate "Recent activity" %}</h2><a href="{% url 'activity' %}">{% translate "View all" %}</a></div>
-  <p class="dashboard-panel__intro">{% translate "Your latest verified records and account events." %}</p>
-  {% include "members/_dashboard_activity.html" with activity=summary.activity|slice:":4" %}
-</section>
-{% if sponsored_offers %}
-<section class="panel dashboard-sponsored" aria-labelledby="dashboard-sponsored-title">
-  <div class="dashboard-panel__head"><h2 id="dashboard-sponsored-title"><span class="dashboard-panel__icon dashboard-panel__icon--gold">{% include "components/nav_icon.html" with icon="advertiser" %}</span>{% translate "Sponsored videos for you" %}</h2><a href="{% url 'viewing:list' %}">{% translate "See all" %}</a></div>
-  <p class="dashboard-panel__intro">{% translate "Watch in full; ClipCash verifies each view on the server." %}</p>
-  <ul class="ad-cards">{% for o in sponsored_offers %}{% with campaign=o.campaign %}
-    <li class="ad-card">
-      <span class="ad-card__thumb" aria-hidden="true">{% if o.thumbnail %}<img src="{{ o.thumbnail }}" alt="" loading="lazy" width="160" height="90">{% endif %}<span class="ad-card__play">{% include "components/nav_icon.html" with icon="play-solid" %}</span>{% if campaign.video.duration_display %}<span class="ad-card__duration">{{ campaign.video.duration_display }}</span>{% endif %}</span>
-      <span class="ad-card__body">
-        <span class="ad-card__label">{% translate "Sponsored" %}</span>
-        <strong class="ad-card__title">{{ campaign.name }}</strong>
-        <span class="ad-card__meta">{{ campaign.organization.display_name }}{% if campaign.video.duration_display %} · {{ campaign.video.duration_display }}{% endif %}</span>
-        <span class="ad-card__offer">{% include "components/reward_offer.html" with tzs=o.tzs credits=o.credits note=True %}{% if o.open_session %} {% translate "In progress" %}{% elif o.today_done %} {% translate "Verified today: come back tomorrow" %}{% else %}{% if o.credits or o.tzs.is_tzs %} · {% endif %}{% blocktranslate count n=o.left %}{{ n }} view left{% plural %}{{ n }} views left{% endblocktranslate %}{% endif %}</span>
-      </span>
-      <a class="button button--action button--compact ad-card__action" href="{% if o.open_session %}{% url 'viewing:session' o.open_session.pk %}{% else %}{% url 'viewing:campaign' campaign.pk %}{% endif %}">{% if o.open_session %}{% translate "Continue" %}{% else %}{% translate "Watch" %}{% endif %}<span class="visually-hidden">: {{ campaign.name }}</span></a>
-    </li>{% endwith %}{% endfor %}
-  </ul>
-</section>
-{% endif %}
-</div>
-
-<section class="panel dashboard-plans" aria-labelledby="dashboard-plans-title">
-  <div class="dashboard-panel__head"><h2 id="dashboard-plans-title"><span class="dashboard-panel__icon dashboard-panel__icon--gold">{% include "components/nav_icon.html" with icon="membership" %}</span>{% translate "Membership plans" %}</h2>{% if features.memberships %}<a href="{% url 'memberships:plans' %}">{% translate "See all" %}</a>{% endif %}</div>
-  {% if features.memberships %}
-  <p class="dashboard-panel__intro">{% translate "Membership does not promise earnings or create wallet money." %}</p>
-  {% if dashboard_plans %}
-  <ul class="plan-tiers">{% for plan in dashboard_plans %}
-    {% with sub=summary.membership.subscription pend=summary.membership.pending %}
-    <li class="plan-tier plan-tier--{% cycle '1' '2' '3' '4' %}{% if plan.pk and sub.plan_id == plan.pk %} is-current{% endif %}">
-      <span class="plan-tier__icon">{% include "components/nav_icon.html" with icon="membership" %}</span>
-      <div class="plan-tier__body">
-        <h3 class="plan-tier__name">{{ plan.name }}</h3>
-        <p class="plan-tier__price"><strong>{{ plan.price_amount|tzs }}</strong> <span>/ {% blocktranslate count days=plan.duration_days %}{{ days }} day{% plural %}{{ days }} days{% endblocktranslate %}</span></p>
-        {% if plan.benefits %}<ul class="plan-tier__benefits">{% for benefit in plan.benefits|slice:":3" %}<li>{{ benefit }}</li>{% endfor %}</ul>{% endif %}
-      </div>
-      {% if plan.pk and sub.plan_id == plan.pk %}<span class="plan-tier__state">{% translate "Current" %}</span>
-      {% elif plan.pk and pend.plan_id == plan.pk %}<a class="plan-tier__state plan-tier__state--pending" href="{% url 'memberships:subscription_detail' pend.pk %}">{% translate "Pending" %}</a>
-      {% else %}<a class="button button--action button--compact plan-tier__action" href="{% url 'memberships:plan_detail' plan.code %}">{% translate "Select" %}<span class="visually-hidden">: {{ plan.name }}</span></a>{% endif %}
-    </li>
-    {% endwith %}{% endfor %}
-  </ul>
-  {% else %}<p class="empty-state">{% translate "No membership plans are available at the moment." %}</p>{% endif %}
-  {% else %}<p class="empty-state">{% translate "Memberships are not available at the moment." %}</p>{% endif %}
-</section>
-</div>
-
-<div class="dashboard-lower">
-{% with r=summary.referrals %}<section class="panel dashboard-referral" aria-labelledby="dashboard-referral-title">
-  <div class="dashboard-panel__head"><h2 id="dashboard-referral-title"><span class="dashboard-panel__icon">{% include "components/nav_icon.html" with icon="users" %}</span>{% translate "Referral" %}</h2>{% if r.eligible and r.tracking and features.advertisers %}<span class="badge badge--active">{% translate "Available" %}</span>{% else %}<span class="badge badge--pending">{% translate "Not available" %}</span>{% endif %}</div>
-  {% if r.eligible and features.advertisers %}
-  <p class="dashboard-panel__intro">{% blocktranslate count n=r.total %}{{ n }} referral so far{% plural %}{{ n }} referrals so far{% endblocktranslate %} · {% blocktranslate count n=r.qualified %}{{ n }} qualified{% plural %}{{ n }} qualified{% endblocktranslate %}</p>
-  <p class="dashboard-referral__link">{% if r.code %}{% translate "Your referral code:" %} <strong>{{ r.code.code }}</strong>{% else %}{% translate "Open Referrals to get your personal code and link." %}{% endif %}</p>
-  <a class="button dashboard-referral__share" href="{% url 'referrals:overview' %}">{% include "components/nav_icon.html" with icon="share" %}{% translate "Share my link" %}</a>
-  {% else %}
-  <p class="dashboard-panel__intro">{% translate "Referral sharing is not available on your account." %}</p>
-  <button type="button" class="button dashboard-referral__share" disabled>{% include "components/nav_icon.html" with icon="share" %}{% translate "Share my link" %}</button>
-  {% endif %}
-</section>{% endwith %}
-<section class="panel dashboard-withdrawals" aria-labelledby="dashboard-withdrawals-title">
-  <div class="dashboard-panel__head"><h2 id="dashboard-withdrawals-title"><span class="dashboard-panel__icon">{% include "components/nav_icon.html" with icon="wallet" %}</span>{% translate "Withdrawals" %}</h2><span class="badge {% if summary.withdrawals.available %}badge--active{% else %}badge--pending{% endif %}">{% if summary.withdrawals.available %}{% translate "Available" %}{% else %}{% translate "Not available" %}{% endif %}</span></div>
-  <p class="dashboard-panel__intro">{% if summary.withdrawals.messages %}{{ summary.withdrawals.messages.0 }} · {% endif %}{% blocktranslate count n=summary.withdrawals.destinations %}{{ n }} payout destination saved.{% plural %}{{ n }} payout destinations saved.{% endblocktranslate %}</p>
-  <ul class="payout-methods" aria-label="{% translate 'Supported destination types' %}">{% for value, label in dashboard_networks %}<li class="payout-method payout-method--{{ value|lower }}">{% include "components/nav_icon.html" with icon="phone" %}<span>{{ label }}</span></li>{% endfor %}</ul>
-  <p class="dashboard-withdrawals__note">{% translate "Destination support does not mean live payouts are enabled." %}</p>
-  <div class="dashboard-withdrawals__actions">
-    <a class="button button--action" href="{% url 'withdrawals:overview' %}">{% include "components/nav_icon.html" with icon="wallet" %}{% if summary.withdrawals.available %}{% translate "Withdraw now" %}{% else %}{% translate "Why, and what is needed" %}{% endif %}</a>
-    <a class="dashboard-destinations" href="{% url 'withdrawals:destinations' %}">{% translate "Manage destinations" %}</a>
-  </div>
-  {% if summary.withdrawals.demos and simulation_tools %}<p class="dashboard-withdrawals__note">{% blocktranslate count n=summary.withdrawals.demos %}{{ n }} demo withdrawal{% plural %}{{ n }} demo withdrawals{% endblocktranslate %}</p>{% endif %}
-</section>
-</div>
-
-<section class="dashboard-how" aria-labelledby="dashboard-how-title">
-  <h2 id="dashboard-how-title">{% include "components/nav_icon.html" with icon="gift" %}{% translate "How ClipCash works" %}</h2>
-  <ol class="dashboard-how__steps">
-    <li>{% include "components/nav_icon.html" with icon="profile" %}<span>{% translate "Register or sign in" %}</span></li>
-    <li>{% include "components/nav_icon.html" with icon="play" %}<span>{% translate "Watch eligible videos" %}</span></li>
-    <li>{% include "components/nav_icon.html" with icon="coins" %}<span>{% if features.real_money_rewards %}{% translate "Collect your rewards" %}{% else %}{% translate "Review verified activity" %}{% endif %}</span></li>
-    <li>{% include "components/nav_icon.html" with icon="wallet" %}<span>{% if features.withdrawals %}{% translate "Withdraw" %}{% else %}{% translate "Check withdrawal availability" %}{% endif %}</span></li>
-  </ol>
-</section>
+  {# Existing provider presentation and all five provider modifier classes stay intact. #}
+  <section class="panel section dashboard-withdrawals" aria-labelledby="payout-types"><div class="dashboard-panel__head"><h2 id="payout-types">{% translate "Payout destinations" %}</h2><a href="{% url 'withdrawals:destinations' %}">{% translate "Manage destinations" %}</a></div>
+    <ul class="payout-methods" aria-label="{% translate 'Supported destination types' %}">{% for value, label in dashboard_networks %}<li class="payout-method payout-method--{{ value|lower }}">{% include "components/nav_icon.html" with icon="phone" %}<span>{{ label }}</span></li>{% endfor %}</ul>
+  </section>
 </div>
 {% endblock %}

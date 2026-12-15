@@ -128,7 +128,7 @@ class AuthExperienceTests(SimpleTestCase):
             html = render_to_string('accounts/register.html', dict(self.context(), form=RegistrationForm()))
             self.assertIn('class="clip-illustration" aria-hidden="true"', html)
             self.assertTrue(any(tag == 'input' and attrs.get('name') == 'contact_method'
-                                and attrs.get('value') == 'phone' and 'checked' in attrs
+                                and attrs.get('value') == 'phone' and attrs.get('type') == 'hidden'
                                 for tag, attrs in Elements(html).items))
             self.assertNotIn('Your account is ready at once', html)
             self.assertNotIn('Confirm your email address.', html)

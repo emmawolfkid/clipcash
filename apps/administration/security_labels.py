@@ -4,6 +4,8 @@ from apps.audit.events import EVENT_TYPES
 from .labels import CODE_LABELS, code_label
 
 PARTS = {
+    'public_discovery': _('Public discovery'),
+    'public_playback': _('Visitor playback'),
     'accepted': _('Accepted'),
     'access': _('Access'),
     'access_change': _('Access change'),

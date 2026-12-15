@@ -153,7 +153,7 @@ class CatalogueAccessTests(VideoTestCase):
         locked = self.client.get(reverse("dashboard"))
         self.assertNotContains(locked, "Protected clip")
         self.assertNotContains(locked, CDN)
-        self.assertContains(locked, "Videos are available to members with an active membership.")
+        self.assertContains(locked, "Choose a membership to watch library videos.")
         self.assertContains(locked, PLANS)
         self.active_membership()
         unlocked = self.client.get(reverse("dashboard"))

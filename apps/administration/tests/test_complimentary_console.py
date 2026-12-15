@@ -150,7 +150,7 @@ class ComplimentaryConsoleTests(MembershipTestCase):
         self.confirm()
         self.client.force_login(self.member)
         dashboard = self.client.get(reverse("dashboard"))
-        self.assertContains(dashboard, "Complimentary (no payment)")
+        self.assertContains(dashboard, "Membership status")
         self.assertContains(dashboard, self.plan.name)
         mine = self.client.get(reverse("memberships:mine"))
         self.assertContains(mine, "Complimentary demonstration access: no payment was made")
