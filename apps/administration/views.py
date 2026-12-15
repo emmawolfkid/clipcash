@@ -109,6 +109,7 @@ def _referrals():
 
 def console_links(user):
     """Navigation entries; each target enforces its own permission too."""
+    from .security import can_open
     can = {
         "members": is_super_admin(user) or user.has_perm("accounts.view_user"),
         "plans": is_super_admin(user),
@@ -116,7 +117,9 @@ def console_links(user):
         "categories": videos.can_manage_categories(user),
         "settings": can_change_site_configuration(user),
         "audit": can_view_audit(user),
+        "security": can_open(user),
         "advertisers": advertising.can_review_advertisers(user) or advertising.can_manage_campaigns(user),
+        "advertisement_performance": report_services.can_view(user, "advertising"),
         "campaigns": advertising.can_review_campaigns(user) or advertising.can_manage_campaigns(user),
         # UI-DASH-03: create and manage campaigns on behalf of advertisers (separate from reviewing).
         "campaign_manage": advertising.can_manage_campaigns(user),
@@ -234,6 +237,7 @@ class MemberDetailView(View):
         from apps.wallets.models import Wallet
 
         from . import memberships as membership_console
+        from .security import account_context
 
         return render(request, "administration/members/detail.html", {
             "member": member, "membership": check_access(member).subscription,
@@ -243,6 +247,7 @@ class MemberDetailView(View):
                               if can["membership_payments"] else None),
             "wallet": Wallet.objects.filter(member=member).first() if can["wallets"] else None,
             "activity": member_activity(member, limit=15),
+            "security_activity": account_context(request.user, member),
             "can_change": request.user.has_perm("accounts.change_user"), "can": can, "nav": "members",
             "can_grant": memberships.can_grant_complimentary(request.user),
             # PAY-LIVE-01D: membership details, history, audit trail and permitted actions.
@@ -399,7 +404,16 @@ class VideoCreateView(View):
         form = self._form(request.POST, request.FILES)
         if form.is_valid():
             try:
-                video = videos.create_video(request.user, **form.video_values())
+                organization = None
+                if request.GET.get("advertiser"):
+                    if not (advertising.can_manage_campaigns(request.user) and advertising.can_manage_advertiser_videos(request.user)):
+                        raise PermissionDenied
+                    organization = get_object_or_404(Organization, pk=request.GET["advertiser"])
+                from django.db import transaction
+                with transaction.atomic():
+                    video = videos.create_video(request.user, advertisement_only=organization is not None, **form.video_values())
+                    if organization:
+                        advertising.grant_video(request.user, organization, video)
             except (ValidationError, videos.VideoError) as error:
                 _form_errors(form, error)
                 return self._render(request, form)
@@ -892,7 +906,7 @@ class StaffCampaignFormView(View):
             values, plans = form.values()
             try:
                 with transaction.atomic():
-                    if not advertising.video_authorized(organization, values["video"]):
+                    if values.get("video") and not advertising.video_authorized(organization, values["video"]):
                         advertising.grant_video(request.user, organization, values["video"])
                     if campaign is None:
                         campaign = advertising.create_campaign(request.user, organization, target_plans=plans,
@@ -948,6 +962,42 @@ class ClientOrganizationCreateView(View):
             except (ValidationError, advertising.AdvertisingError) as error:
                 _form_errors(form, error)
         return self.render_form(request, form)
+
+
+@console
+class ClientOrganizationEditView(View):
+    """Let advertiser reviewers update client details without changing team ownership."""
+
+    template_name = "administration/advertisers/form.html"
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated and not advertising.can_review_advertisers(request.user):
+            raise PermissionDenied
+        return super().dispatch(request, *args, **kwargs)
+
+    def render_form(self, request, form, organization):
+        return render(request, self.template_name, {
+            "form": form, "organization": organization, "can": console_links(request.user), "nav": "advertisers"})
+
+    def get(self, request, pk):
+        from apps.advertising.forms import OrganizationForm
+
+        organization = get_object_or_404(Organization, pk=pk)
+        return self.render_form(request, OrganizationForm(instance=organization), organization)
+
+    def post(self, request, pk):
+        from apps.advertising.forms import OrganizationForm
+
+        organization = get_object_or_404(Organization, pk=pk)
+        form = OrganizationForm(request.POST, instance=organization)
+        if form.is_valid():
+            try:
+                advertising.update_client_organization(request.user, organization, form.values())
+                messages.success(request, _("Changes saved."))
+                return redirect("administration:advertiser_review", pk=pk)
+            except (ValidationError, advertising.AdvertisingError) as error:
+                _form_errors(form, error)
+        return self.render_form(request, form, organization)
 
 
 # --- Viewing review (Phase 06) -------------------------------------------------------------

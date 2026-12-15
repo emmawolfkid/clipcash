@@ -363,6 +363,10 @@
 
 @media (max-width: 40rem) {
   /* Three short filters stay on one line; they scroll rather than wrap if a translation is long. */
+  .payment-queue__bar > nav {
+    min-width: 0;
+  }
+
   .payment-queue__tabs {
     flex-wrap: nowrap;
     max-width: 100%;

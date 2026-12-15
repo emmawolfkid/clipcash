@@ -1,0 +1,43 @@
+{% extends "administration/layout.html" %}{% load i18n static tz console_labels %}
+{% block title %}{{ title }}{% endblock %}
+{% block layout_styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/pages/administration/security.css' %}">{% endblock %}
+{% block console_content %}{% timezone report_timezone %}
+<h1 class="page-title">{{ title }}</h1>
+<nav class="security-tabs" aria-label="{% translate 'Security Centre' %}">{% for key,label,url in tabs %}<a href="{{ url }}"{% if key == tab %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+<p class="workspace-note">{% translate "Recent activity means an eligible request within five minutes; it does not establish that someone is watching the screen." %} {{ report_timezone }}</p>
+{% if tab == 'overview' %}
+<dl class="security-metrics">
+{% if security_caps.sessions %}<div><dt>{% translate "Valid authenticated sessions" %}</dt><dd>{{ valid_count }}</dd></div><div><dt>{% translate "Recently active accounts" %}</dt><dd>{{ recent_count }}</dd></div>{% endif %}
+{% if security_caps.logins %}<div><dt>{% translate "Successful logins today" %}</dt><dd>{{ successful_today }}</dd></div><div><dt>{% translate "Failed or throttled logins today" %}</dt><dd>{{ failed_today }}</dd></div>{% endif %}
+</dl>
+{% if summary %}<section class="security-panel"><h2>{% translate "Recent sensitive staff actions" %}</h2><ul class="security-history">{% for e in summary.staff_actions %}<li><time>{{ e.occurred_at|date:"SHORT_DATETIME_FORMAT" }}</time><strong>{{ e.action|security_action_label }}</strong><span>{{ e.actor_email|default:"—" }}</span><code>{{ e.action }}</code></li>{% empty %}<li>{% translate "No staff actions in this period." %}</li>{% endfor %}</ul><p>{% translate "Refused financial actions" %}: {{ summary.financial_denials }}</p></section>
+{% if not security_caps.events %}<section class="security-panel"><h2>{% translate "Recent events" %}</h2><ul class="security-history">{% for e in summary.events %}<li>{{ e.occurred_at|date:"SHORT_DATETIME_FORMAT" }} · {{ e.action|security_action_label }} · {{ e.outcome|code_label }}<code>{{ e.action }}</code></li>{% empty %}<li>{% translate "No matching records." %}</li>{% endfor %}</ul></section>{% endif %}{% endif %}
+{% if recent_events %}<section class="security-panel"><h2>{% translate "Security events" %}</h2><ul class="security-history">{% for e in recent_events %}<li>{{ e.occurred_at|date:"SHORT_DATETIME_FORMAT" }} · <strong>{{ e.label }}</strong> · {{ e.level }}<code>{{ e.action }}</code></li>{% endfor %}</ul></section>{% endif %}
+<p class="workspace-note">{% translate "Pre-existing sessions are discovered on their next authenticated request or by bounded maintenance. Unknown login times and original devices are not reconstructed." %}</p>
+{% elif tab == 'account' %}{% include "administration/security/account_activity.html" with security_activity=account_activity %}
+{% else %}
+<form method="get" class="security-filter" aria-label="{% translate 'Security filters' %}">
+{{ form.non_field_errors }}
+{% for field in form %}{% if field.name == 'q' or field.name == 'role' or field.name == 'first' or field.name == 'last' or field.name == 'status' or field.name == 'recent' %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endif %}{% endfor %}
+{% if tab != 'sessions' %}<details class="security-advanced"{% if form.errors %} open{% endif %}><summary>{% translate "More filters" %}</summary><div class="security-filter">{% for field in form %}{% if field.name != 'q' and field.name != 'role' and field.name != 'first' and field.name != 'last' %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endif %}{% endfor %}</div></details>{% endif %}
+<div class="security-filter-actions"><button class="button" type="submit">{% translate "Apply filters" %}</button><a href="{% url 'administration:security_tab' tab %}">{% translate "Reset filters" %}</a></div>
+</form>
+{% if period %}<p class="workspace-note">{{ period.first }} – {{ period.last }} · {{ report_timezone }}{% if tab == 'sessions' %} · {% translate "Session dates filter first observation." %}{% endif %}</p>{% endif %}
+{% if has_report %}<section class="security-panel"><table class="table security-table"><caption class="visually-hidden">{{ title }}</caption><thead><tr>
+{% if tab == 'sessions' %}<th scope="col">{% translate "Account" %}</th><th scope="col">{% translate "Session status" %}</th><th scope="col">{% translate "Activity and expiry" %}</th><th scope="col">{% translate "Reported device" %}</th><th scope="col">{% translate "Actions" %}</th>
+{% else %}<th scope="col">{% translate "Time" %}</th><th scope="col">{% translate "Action" %}</th><th scope="col">{% translate "Actor and target" %}</th><th scope="col">{% translate "Outcome" %}</th><th scope="col">{% translate "Reported device" %}</th>{% endif %}</tr></thead><tbody>
+{% for row in page %}<tr>{% if tab == 'sessions' %}
+<td>{% if row.user_id %}<a href="{% url 'administration:security_account' row.user_id %}">{{ row.user.get_full_name|default:row.user.sign_in_identifier }}</a><small>{{ row.user.sign_in_identifier }} · {{ row.user.get_role_display }}</small>{% else %}{{ row.account_label }}<small>{% translate "Account removed" %}</small>{% endif %}</td>
+<td><strong class="security-status">{{ row.status_label }}</strong><small>{% if row.recent %}{% translate "Recently active" %}{% elif row.display_state == 'VALID' %}{% translate "Inactive but valid" %}{% endif %}</small></td>
+<td>{% translate "Last activity" %}: {{ row.last_activity_at|date:"SHORT_DATETIME_FORMAT"|default:"—" }}<small>{% translate "Expires" %}: {{ row.expires_at|date:"SHORT_DATETIME_FORMAT" }}</small><small>{% translate "Login time" %}: {% if row.created_at %}{{ row.created_at|date:"SHORT_DATETIME_FORMAT" }}{% else %}{% translate "Unknown (pre-existing session)" %}{% endif %}</small></td>
+<td>{{ row.browser|default:_("Unknown") }} · {{ row.operating_system|default:_("Unknown") }}<small>{{ row.device|default:_("Unknown") }} · {{ row.safe_ip }}</small></td>
+<td>{% if row.can_revoke %}<a class="button button--secondary" href="{% url 'administration:security_revoke' row.pk %}">{% translate "Revoke session" %}</a>{% endif %}{% if row.revoked_by %}<small>{% translate "Revoked by" %}: {{ row.revoked_by.sign_in_identifier }} · {{ row.closed_at|date:"SHORT_DATETIME_FORMAT" }}</small><small>{{ row.reason }}</small>{% endif %}</td>
+{% else %}<td>{{ row.occurred_at|date:"SHORT_DATETIME_FORMAT" }}</td><td><strong>{{ row.label }}</strong><small>{{ row.level }}</small>{% if row.reason_label %}<small>{{ row.reason_label }}</small>{% endif %}<code>{{ row.action }}</code><small>{{ row.request_id }}</small></td>
+<td>{% if row.actor_id %}<a href="{% url 'administration:security_account' row.actor_id %}">{{ row.actor_email|default:_("Account") }}</a>{% else %}{% translate "Unknown account or system" %}{% endif %}<small>{{ row.actor_role|code_label }} · {{ row.target_repr|default:"—" }}</small>{% if row.target_id %}<small>{{ row.target_model }} · {{ row.target_id }}</small>{% endif %}</td>
+<td>{{ row.get_outcome_display }}</td><td>{{ row.reported.browser }} · {{ row.reported.operating_system }}<small>{{ row.reported.device }} · {{ row.safe_ip }}</small></td>{% endif %}</tr>
+{% empty %}<tr><td colspan="5">{% translate "No matching records." %}</td></tr>{% endfor %}</tbody></table></section>
+<nav class="security-pagination" aria-label="{% translate 'Pagination' %}">{% if page.has_previous %}<a class="button button--secondary" href="?{{ page_query }}&amp;page={{ page.previous_page_number }}">{% translate "Previous" %}</a>{% endif %}<span>{{ page.number }} / {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a class="button button--secondary" href="?{{ page_query }}&amp;page={{ page.next_page_number }}">{% translate "Next" %}</a>{% endif %}</nav>{% endif %}
+{% if export_url %}<a class="button" href="{{ export_url }}">{% translate "Export CSV" %}</a>{% endif %}
+{% endif %}
+<p class="workspace-note">{% translate "Device information is reported by the browser and may be inaccurate. IP addresses are masked unless full-IP access was granted." %}</p>
+{% endtimezone %}{% endblock %}

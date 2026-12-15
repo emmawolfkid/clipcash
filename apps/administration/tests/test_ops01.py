@@ -26,19 +26,21 @@ class DashboardTests(AdvertisingTestCase):
         self.claim, _ = manual.submit_claim(self.member, self.subscription, amount=self.subscription.price_amount,
                                             payer_phone="0781234567", transaction_reference="MPOPS1234567")
 
-    def test_super_admin_dashboard_shows_real_figures_tasks_and_quick_actions(self):
+    def test_super_admin_dashboard_shows_real_figures_and_working_task_links(self):
         self.client.force_login(self.root)
         page = self.client.get(OVERVIEW)
         stats = {str(s["label"]): s for s in page.context["stats"]}
         self.assertEqual(stats["Members"]["value"], f"{User.objects.filter(role=User.Role.MEMBER).count():,}")
         self.assertEqual(stats["Confirmed payments"]["value"], "0")
+        self.assertNotIn("note", stats["Confirmed payments"])
         tasks = {str(t.label): t for t in page.context["tasks"]}
         self.assertEqual(tasks["Membership payments to verify"].count, 1)
         for task in page.context["tasks"]:
             with self.subTest(task=str(task.label)):
                 self.assertEqual(self.client.get(task.url).status_code, 200)
-        for name in ("video_create", "membership_payments", "members", "withdrawal_requests"):
-            self.assertContains(page, f'class="console-quick__item" href="{reverse("administration:" + name)}"')
+        self.assertNotContains(page, 'class="console-quick__item"')
+        for name in ("membership_payments", "withdrawal_requests"):
+            self.assertContains(page, f'href="{reverse("administration:" + name)}"')
         self.assertContains(page, "Recent activity")
         self.assertContains(page, self.claim.reference)
 

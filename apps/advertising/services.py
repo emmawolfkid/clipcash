@@ -10,9 +10,9 @@ Rules enforced here (and, where possible, by PostgreSQL, see migration 0002):
 * Every status change goes through one service function holding a row lock;
   reviewer decisions carry the revision/status the reviewer saw, so stale or
   conflicting decisions are rejected.
-* Financial firewall: demo budgets are configuration, never money. Nothing
-  here posts to the ledger, and campaign funding cannot be verified before
-  Phase 08 (also locked by a database constraint).
+* Funding is separate: demo budgets are configuration, while verified
+  advertiser deposits and campaign allocations are handled by
+  apps.earnings.funding. These services do not post funding entries.
 """
 
 from dataclasses import dataclass
@@ -51,7 +51,7 @@ ORG_FIELDS = ("display_name", "legal_name", "contact_email", "contact_phone", "w
               "registration_number", "tax_id")
 # Identity details are fixed once approved (changes need a new review via support).
 ORG_IDENTITY_FIELDS = ("legal_name", "country", "registration_number", "tax_id")
-CAMPAIGN_FIELDS = ("name", "description", "video", "starts_at", "ends_at", "max_views_per_member",
+CAMPAIGN_FIELDS = ("name", "description", "kind", "video", "starts_at", "ends_at", "max_views_per_member",
                    "demo_budget_amount", "demo_reward_per_view")
 APPROVED_STATES = (S.SCHEDULED, S.ACTIVE, S.PAUSED)
 
@@ -251,8 +251,7 @@ def create_client_organization(actor, **values):
     return organization
 
 
-def update_organization(user, organization, changes):
-    _require_member(user, organization, "organization.update", owner=True)
+def _save_organization_changes(actor, organization, changes):
     changes = _clean_org_values(changes)
     with transaction.atomic():
         organization = Organization.objects.select_for_update().get(pk=organization.pk)
@@ -270,8 +269,19 @@ def update_organization(user, organization, changes):
         changed = sorted(k for k in changes if getattr(organization, k) != before[k])
         if changed:
             organization.save()
-            record_business_event("advertiser.updated", actor=user, target=organization, metadata={"fields": changed})
+            record_business_event("advertiser.updated", actor=actor, target=organization, metadata={"fields": changed})
     return organization
+
+
+def update_organization(user, organization, changes):
+    _require_member(user, organization, "organization.update", owner=True)
+    return _save_organization_changes(user, organization, changes)
+
+
+def update_client_organization(actor, organization, changes):
+    """Allow advertiser reviewers to edit client details without creating or impersonating an account."""
+    _require_staff(can_review_advertisers, actor, "organization.update", organization)
+    return _save_organization_changes(actor, organization, changes)
 
 
 def resubmit_organization(user, organization):
@@ -497,7 +507,7 @@ def video_authorized(organization, video):
 
 def video_available(video):
     """The video can be shown through the Phase 04 playback model right now."""
-    return bool(video.is_playable and (not video.is_demo or demo_allowed())
+    return bool(video and video.is_playable and (not video.is_demo or demo_allowed())
                 and (video.category_id is None or video.category.is_active))
 
 
@@ -507,9 +517,14 @@ def video_available(video):
 def _clean_campaign(organization, values, plans):
     now = timezone.now()
     errors = {}
+    promotional = values.get("kind", Campaign.Kind.VIDEO_VIEW) == Campaign.Kind.PROMOTIONAL
     video = values.get("video")
-    if video is None or not video_authorized(organization, video):
+    if promotional:
+        values.update(video=None, demo_budget_amount=0, demo_reward_per_view=0)
+    elif video is None or not video_authorized(organization, video):
         errors["video"] = _("Choose a video your advertiser account is authorized to use.")
+    elif video.advertisement_only:
+        errors["video"] = _("Advertisement-only videos cannot be used for sponsored viewing campaigns.")
     elif video.publication_status == Video.Publication.ARCHIVED:
         errors["video"] = _("This video is archived.")
     starts, ends = values.get("starts_at"), values.get("ends_at")
@@ -531,7 +546,7 @@ def _clean_campaign(organization, values, plans):
             except (ValueError, TypeError):
                 errors[name] = _("Enter a whole number of shillings.")
                 continue
-            if values[name] <= 0:
+            if values[name] <= 0 and not promotional:
                 errors[name] = _("Enter an amount greater than zero.")
     budget, rate = values.get("demo_budget_amount"), values.get("demo_reward_per_view")
     if isinstance(budget, int) and isinstance(rate, int) and rate > budget and "demo_reward_per_view" not in errors:
@@ -718,6 +733,8 @@ def _activation_blocker(campaign, now):
     """Why an approved campaign cannot run now ("" = it can)."""
     if not campaign.organization.is_approved:
         return "organization_not_approved"
+    if campaign.kind == Campaign.Kind.PROMOTIONAL:
+        return "ended" if campaign.ends_at <= now else ""
     if not video_authorized(campaign.organization, campaign.video):
         return "video_not_authorized"
     if not video_available(campaign.video):
@@ -737,7 +754,7 @@ def submit_campaign(user, campaign):
             raise InvalidState(_("Your advertiser account must be approved before campaigns can be submitted."),
                                code="organization_not_approved")
         _clean_campaign(campaign.organization, {k: getattr(campaign, k) for k in CAMPAIGN_FIELDS}, None)
-        if not video_available(campaign.video):
+        if campaign.kind != Campaign.Kind.PROMOTIONAL and not video_available(campaign.video):
             raise InvalidState(_("The campaign video is not published and ready yet."), code="video_unavailable")
         campaign.status = S.SUBMITTED
         campaign.submitted_at = timezone.now()
@@ -801,7 +818,8 @@ def approve_campaign(actor, campaign, *, expected_revision, notes=""):
         from apps.rewards.services import fit_terms_to_approved_budget
 
         # CR-01: awarded <= credit terms <= the approved budget (rewards_campaign_budget_bounds).
-        fit_terms_to_approved_budget(actor, campaign)
+        if campaign.kind != Campaign.Kind.PROMOTIONAL:
+            fit_terms_to_approved_budget(actor, campaign)
         campaign.status = S.SCHEDULED
         campaign.approved_revision = campaign.revision
         campaign.reviewed_at = now
@@ -954,14 +972,13 @@ def run_schedule(now=None, limit=200):
 
 
 def request_funding_status(actor, campaign, requested_status):
-    """Always refused before Phase 08: an entered budget or a staff declaration is
-    never proof of advertiser money. Records a security event."""
+    """Refuse direct funding-status changes; only verified deposits and allocations
+    may provide funding evidence. Record the attempted change."""
     record_security_event("campaign.funding.refused", outcome=DENIED,
                           actor=actor if getattr(actor, "is_authenticated", False) else None, target=campaign,
                           metadata={"requested_status": str(requested_status)[:30],
                                     "reason": "reconciled_funding_required"})
-    raise FundingLocked("Campaign funding can only be verified from reconciled advertiser payments, "
-                        "which are not available yet.")
+    raise FundingLocked("Campaign funding status is managed by the verified deposit and allocation workflow.")
 
 
 # --- Eligibility (Phase 06 boundary) ------------------------------------------------------------
@@ -971,7 +988,7 @@ def request_funding_status(actor, campaign, requested_status):
 class EligibilityDecision:
     eligible: bool
     reason: str
-    # Demo visibility vs money: no campaign is financially eligible before Phase 08.
+    # Financial eligibility additionally requires verified funding and the feature gate.
     demo_only: bool = True
     financially_eligible: bool = False
 
@@ -1052,6 +1069,8 @@ def preview_unavailable_reason(video):
     """UI-DASH-03: why a video cannot be previewed, or "" when it can. A Bunny video is embedded
     only once Bunny has confirmed it (a completed sync); otherwise the player would show the
     provider's own error page inside the frame."""
+    if video is None:
+        return "video_unavailable"
     if video.publication_status == Video.Publication.ARCHIVED:
         return "video_archived"
     if video.processing_status == Video.Processing.FAILED:

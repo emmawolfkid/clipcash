@@ -75,7 +75,7 @@ class InstantSignUpTests(ManualPaymentTestCase):
         self.assertEqual(list(page.context["form"].fields),
                          ["first_name", "last_name", "contact_method", "email", "phone_number", "username",
                           "password1", "password2", "referral_code"])  # REF-01: optional code.
-        self.assertContains(page, "Your account is ready at once")
+        self.assertEqual(page.context["form"].fields["contact_method"].initial, "phone")
 
     def test_every_method_is_signed_in_at_once_and_nothing_is_emailed(self):
         cases = {"email": {"email": "Amina@Example.com"}, "phone": {"phone": "0712 345 678"},

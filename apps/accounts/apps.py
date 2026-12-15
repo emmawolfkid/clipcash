@@ -14,4 +14,8 @@ class AccountsConfig(AppConfig):
         from .roles import sync_role_groups
 
         register_kinds()
+        from django.contrib.auth.signals import user_logged_in, user_logged_out
+        from .session_security import login_succeeded, logged_out
+        user_logged_in.connect(login_succeeded, dispatch_uid="security.login", weak=False)
+        user_logged_out.connect(logged_out, dispatch_uid="security.logout", weak=False)
         post_migrate.connect(sync_role_groups, dispatch_uid="accounts.sync_role_groups")

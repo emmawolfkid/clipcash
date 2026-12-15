@@ -1,0 +1,8 @@
+{% extends layout %}{% load i18n %}
+{% block title %}{% translate "Create advertisement" %}{% endblock %}
+{% block member_content %}{% block console_content %}
+<h1 class="page-title">{% translate "Create advertisement" %}</h1>
+<p>{% translate "Choose the advertiser's campaign. Advertisement dates and eligibility stay within its approved limits." %}</p>
+<form method="get" class="form">{{ form.as_p }}<button class="button" type="submit">{% translate "Continue" %}</button></form>
+<a href="{{ list_url }}">{% translate "Advertisements" %}</a>
+{% endblock %}{% endblock %}

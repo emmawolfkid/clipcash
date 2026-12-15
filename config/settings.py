@@ -108,6 +108,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'apps.accounts.middleware.AccountStatusMiddleware',
     'apps.audit.middleware.AuditContextMiddleware',
+    'apps.accounts.security_middleware.SessionSecurityMiddleware',
     # ACC-01: the one language resolver (account choice, device choice, console default, browser).
     'apps.core.language.LanguagePreferenceMiddleware',
     'apps.core.middleware.SiteConfigurationMiddleware',
@@ -300,6 +301,7 @@ DEMO_ACCOUNTS = env.list("DJANGO_DEMO_ACCOUNTS", default=[])
 
 SESSION_COOKIE_AGE = env.int("DJANGO_SESSION_COOKIE_AGE", default=60 * 60 * 12)
 SESSION_COOKIE_HTTPONLY = True
+SESSION_ENGINE = "apps.accounts.session_backend"
 SESSION_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_SECURE = env.bool("DJANGO_SECURE_COOKIES", default=not DEBUG)
 CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE
@@ -634,6 +636,10 @@ HEALTH_CHECK_PATH = "/healthz"
 
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / "media"
+
+# ADS-01: must be outside public/static media and excluded from web-server aliases.
+ADVERTISEMENT_PRIVATE_ROOT = env("DJANGO_ADVERTISEMENT_PRIVATE_ROOT", default=str(BASE_DIR / "private_ads"))
+ADVERTISEMENT_IMAGE_MAX_BYTES = 5 * 1024 * 1024
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

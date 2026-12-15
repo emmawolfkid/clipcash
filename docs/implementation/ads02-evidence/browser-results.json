@@ -1,0 +1,11 @@
+[
+  "Actual browser advertiser/campaign/picture independent review and publication; default-off switch enabled through existing authorized configuration in test_clipcash only",
+  "Actual protected local original playback: configured picture pre-roll, duration, continuation, rotating banners, forward-seek mid-roll pause/resume and post-roll after native ended",
+  "Actual local advertisement video playback and progress-gated skip continued original at all nine required widths, with no overflow",
+  "Mocked Bunny-origin iframe using actual native sample events: strict Player.js adapter, progress-gated skip and original continuation; no live Bunny behavior claimed",
+  "Actual administrator pause/resume restored picture delivery on mobile; restricted staff configuration and private advertiser access refused",
+  "Actual browser advertisement network failure recovered into ordinary protected local playback",
+  "English/Kiswahili controls and labels; all advertisement playback left watch-session and financial journal counts unchanged",
+  "Browser navigation/back restored authorized original playback without replaying consumed timed slots",
+  "Disabled mode has no ad region and ordinary local video plays"
+]

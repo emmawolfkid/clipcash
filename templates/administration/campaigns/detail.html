@@ -1,11 +1,12 @@
 {% extends "administration/layout.html" %}{% load i18n money %}
 {% block title %}{{ campaign.name }}{% endblock %}
-{% block console_content %}
+{% block console_content %}{% if can.advertisement_performance %}<p><a href="{% url 'administration:advertisement_performance' %}?campaign={{ campaign.pk }}">{% translate "Advertisement performance" %}</a></p>{% endif %}
 <div class="page-heading"><h1 class="page-title">{{ campaign.name }}</h1>
 <span class="badge badge--{{ campaign.status|lower }}">{{ campaign.get_status_display }}</span>{% if can.rewards %} <a href="{% url 'administration:campaign_credits' campaign.pk %}">{% translate "Credits and eligibility" %}</a>{% endif %}</div>
 <p class="lead">{{ campaign.organization.display_name }} · <span class="badge badge--{{ campaign.organization.verification_status|lower }}">{{ campaign.organization.get_verification_status_display }}</span>{% if created_by_staff %} · <span class="badge badge--draft">{% translate "Created by ClipCash staff" %}</span>{% endif %}</p>
 {% if can_manage %}{# UI-DASH-03: staff acting for the organization. #}
 <div class="campaign-actions actions">
+  <a class="button button--secondary" href="{% url 'administration:advertisement_create' %}?campaign={{ campaign.pk }}">{% translate "Create advertisement" %}</a>
   {% if campaign.is_editable %}<a class="button button--secondary" href="{% url 'administration:campaign_edit' campaign.pk %}">{% translate "Edit draft" %}</a>{% endif %}
   {% if campaign.status == "DRAFT" %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="submit"><button class="button" type="submit"{% if campaign.organization.verification_status != "APPROVED" %} disabled aria-describedby="staff-submit-help"{% endif %}>{% translate "Submit for review" %}</button></form>{% endif %}
   {% if campaign.status == "SUBMITTED" %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="withdraw"><button class="button button--secondary" type="submit">{% translate "Withdraw to draft" %}</button></form>{% endif %}
@@ -17,19 +18,19 @@
   <section>
     <h2 class="workspace-section__title">{% translate "Details" %}</h2>
     <dl class="details">
-      <dt>{% translate "Video" %}</dt><dd>{{ campaign.video.title }}{% if not video_authorized %} <span class="badge badge--rejected">{% translate "Not authorized" %}</span>{% endif %}{% if not video_available %} <span class="badge badge--failed">{% translate "Not ready/published" %}</span>{% endif %}</dd>
+      {% if campaign.video_id %}<dt>{% translate "Video" %}</dt><dd>{{ campaign.video.title }}{% if not video_authorized %} <span class="badge badge--rejected">{% translate "Not authorized" %}</span>{% endif %}{% if not video_available %} <span class="badge badge--failed">{% translate "Not ready/published" %}</span>{% endif %}</dd>{% endif %}
       <dt>{% translate "Runs" %}</dt><dd>{{ campaign.starts_at|date:"DATETIME_FORMAT" }} – {{ campaign.ends_at|date:"DATETIME_FORMAT" }}</dd>
       <dt>{% translate "Audience" %}</dt><dd>{% if plans %}{% for plan in plans %}{{ plan.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% else %}{% translate "All active members" %}{% endif %}</dd>
-      <dt>{% translate "Views per member" %}</dt><dd>{{ campaign.max_views_per_member }}</dd>
-      <dt>{% translate "Demo budget" %}</dt><dd>{{ campaign.demo_budget_amount|tzs }} / {{ campaign.demo_reward_per_view|tzs }} {% translate "per view" %} <span class="badge badge--pending">{% translate "Demo" %}</span></dd>
-      <dt>{% translate "Funding" %}</dt><dd>{{ campaign.get_funding_status_display }}</dd>
+      {% if campaign.kind == 'VIDEO_VIEW' %}<dt>{% translate "Views per member" %}</dt><dd>{{ campaign.max_views_per_member }}</dd>{% endif %}
+      {% if campaign.kind == 'VIDEO_VIEW' %}<dt>{% translate "Demo budget" %}</dt><dd>{{ campaign.demo_budget_amount|tzs }} / {{ campaign.demo_reward_per_view|tzs }} {% translate "per view" %} <span class="badge badge--pending">{% translate "Demo" %}</span></dd>
+      <dt>{% translate "Funding" %}</dt><dd>{{ campaign.get_funding_status_display }}</dd>{% endif %}
       <dt>{% translate "Revision" %}</dt><dd>{{ campaign.revision }}{% if campaign.approved_revision %} ({% translate "approved" %}: {{ campaign.approved_revision }}){% endif %}</dd>
       {% if campaign.review_notes %}<dt>{% translate "Review notes" %}</dt><dd>{{ campaign.review_notes }}</dd>{% endif %}
-      <dt>{% translate "Eligibility" %}</dt><dd>{% if eligibility %}{{ eligibility_message }}{% else %}<span class="badge badge--paused">{{ eligibility_message }}</span>{% endif %}</dd>
+      {% if campaign.kind == 'VIDEO_VIEW' %}<dt>{% translate "Eligibility" %}</dt><dd>{% if eligibility %}{{ eligibility_message }}{% else %}<span class="badge badge--paused">{{ eligibility_message }}</span>{% endif %}</dd>{% endif %}
     </dl>
     {% if campaign.description %}<p>{{ campaign.description|linebreaksbr }}</p>{% endif %}
   </section>
-  <section><h2 class="workspace-section__title">{% translate "Video preview" %}</h2>{% include "components/preview_player.html" %}</section>
+  {% if campaign.video_id %}<section><h2 class="workspace-section__title">{% translate "Video preview" %}</h2>{% include "components/preview_player.html" %}</section>{% endif %}
 </div>
 {% if can_review %}<section class="workspace-section">
   <h2 class="workspace-section__title">{% translate "Decision" %}</h2>
@@ -50,6 +51,7 @@
       <button class="button button--secondary" name="action" value="cancel" type="submit">{% translate "Cancel campaign" %}</button></div>{% endif %}
   </form>
 </section>{% endif %}
-{% include "components/campaign_performance.html" %}
-{% include "components/demo_budget_notice.html" %}
+{% include "components/advertisement_campaign_list.html" %}
+{% if campaign.kind == 'VIDEO_VIEW' %}{% include "components/campaign_performance.html" %}
+{% include "components/demo_budget_notice.html" %}{% endif %}
 {% endblock %}

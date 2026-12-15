@@ -1,0 +1,773 @@
+{
+  "results": [
+    "Two separate Chromium contexts authenticated one member through actual login forms; two valid Django sessions and one canonical login per authentication",
+    "Actual failed authentication preserves generic public errors and produces secret-free canonical records; populated history uses actual authentication requests",
+    "Actual Django administration group creation produced a transactional permissions audit attributed to the owner",
+    "Real search, filter-preserving Next/Previous and authorized CSV downloads passed for login/security/audit histories",
+    "Actual confirmation revoked the selected Django session; its subsequent request was refused while the second member context continued",
+    "Bulk owner revocation preserved the initiating current session and refused the other owner context",
+    "Restricted staff and advertiser global access refused; session-enabled restricted staff could not revoke an administrator",
+    "All six Security Centre/account pages passed all nine widths in English and Kiswahili; controls readable and wide tables contained in keyboard-focusable scroll regions",
+    "Security workflows changed no watch sessions, financial journals or advertisement analytics; delivery stayed OFF"
+  ],
+  "responsive": [
+    {
+      "page": "overview",
+      "language": "en",
+      "width": 320,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "logins",
+      "language": "en",
+      "width": 320,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "sessions",
+      "language": "en",
+      "width": 320,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "events",
+      "language": "en",
+      "width": 320,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "audit",
+      "language": "en",
+      "width": 320,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "account",
+      "language": "en",
+      "width": 320,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "overview",
+      "language": "en",
+      "width": 360,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "logins",
+      "language": "en",
+      "width": 360,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "sessions",
+      "language": "en",
+      "width": 360,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "events",
+      "language": "en",
+      "width": 360,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "audit",
+      "language": "en",
+      "width": 360,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "account",
+      "language": "en",
+      "width": 360,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "overview",
+      "language": "en",
+      "width": 375,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "logins",
+      "language": "en",
+      "width": 375,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "sessions",
+      "language": "en",
+      "width": 375,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "events",
+      "language": "en",
+      "width": 375,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "audit",
+      "language": "en",
+      "width": 375,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "account",
+      "language": "en",
+      "width": 375,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "overview",
+      "language": "en",
+      "width": 390,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "logins",
+      "language": "en",
+      "width": 390,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "sessions",
+      "language": "en",
+      "width": 390,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "events",
+      "language": "en",
+      "width": 390,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "audit",
+      "language": "en",
+      "width": 390,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "account",
+      "language": "en",
+      "width": 390,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "overview",
+      "language": "en",
+      "width": 414,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "logins",
+      "language": "en",
+      "width": 414,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "sessions",
+      "language": "en",
+      "width": 414,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "events",
+      "language": "en",
+      "width": 414,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "audit",
+      "language": "en",
+      "width": 414,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "account",
+      "language": "en",
+      "width": 414,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "overview",
+      "language": "en",
+      "width": 768,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "logins",
+      "language": "en",
+      "width": 768,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "sessions",
+      "language": "en",
+      "width": 768,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "events",
+      "language": "en",
+      "width": 768,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "audit",
+      "language": "en",
+      "width": 768,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "account",
+      "language": "en",
+      "width": 768,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "overview",
+      "language": "en",
+      "width": 1024,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "logins",
+      "language": "en",
+      "width": 1024,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "sessions",
+      "language": "en",
+      "width": 1024,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "events",
+      "language": "en",
+      "width": 1024,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "audit",
+      "language": "en",
+      "width": 1024,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "account",
+      "language": "en",
+      "width": 1024,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "overview",
+      "language": "en",
+      "width": 1366,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "logins",
+      "language": "en",
+      "width": 1366,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "sessions",
+      "language": "en",
+      "width": 1366,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "events",
+      "language": "en",
+      "width": 1366,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "audit",
+      "language": "en",
+      "width": 1366,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "account",
+      "language": "en",
+      "width": 1366,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "overview",
+      "language": "en",
+      "width": 1920,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "logins",
+      "language": "en",
+      "width": 1920,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "sessions",
+      "language": "en",
+      "width": 1920,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "events",
+      "language": "en",
+      "width": 1920,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "audit",
+      "language": "en",
+      "width": 1920,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "account",
+      "language": "en",
+      "width": 1920,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "overview",
+      "language": "sw",
+      "width": 320,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "logins",
+      "language": "sw",
+      "width": 320,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "sessions",
+      "language": "sw",
+      "width": 320,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "events",
+      "language": "sw",
+      "width": 320,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "audit",
+      "language": "sw",
+      "width": 320,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "account",
+      "language": "sw",
+      "width": 320,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "overview",
+      "language": "sw",
+      "width": 360,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "logins",
+      "language": "sw",
+      "width": 360,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "sessions",
+      "language": "sw",
+      "width": 360,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "events",
+      "language": "sw",
+      "width": 360,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "audit",
+      "language": "sw",
+      "width": 360,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "account",
+      "language": "sw",
+      "width": 360,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "overview",
+      "language": "sw",
+      "width": 375,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "logins",
+      "language": "sw",
+      "width": 375,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "sessions",
+      "language": "sw",
+      "width": 375,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "events",
+      "language": "sw",
+      "width": 375,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "audit",
+      "language": "sw",
+      "width": 375,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "account",
+      "language": "sw",
+      "width": 375,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "overview",
+      "language": "sw",
+      "width": 390,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "logins",
+      "language": "sw",
+      "width": 390,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "sessions",
+      "language": "sw",
+      "width": 390,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "events",
+      "language": "sw",
+      "width": 390,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "audit",
+      "language": "sw",
+      "width": 390,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "account",
+      "language": "sw",
+      "width": 390,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "overview",
+      "language": "sw",
+      "width": 414,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "logins",
+      "language": "sw",
+      "width": 414,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "sessions",
+      "language": "sw",
+      "width": 414,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "events",
+      "language": "sw",
+      "width": 414,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "audit",
+      "language": "sw",
+      "width": 414,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "account",
+      "language": "sw",
+      "width": 414,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "overview",
+      "language": "sw",
+      "width": 768,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "logins",
+      "language": "sw",
+      "width": 768,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "sessions",
+      "language": "sw",
+      "width": 768,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "events",
+      "language": "sw",
+      "width": 768,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "audit",
+      "language": "sw",
+      "width": 768,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "account",
+      "language": "sw",
+      "width": 768,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "overview",
+      "language": "sw",
+      "width": 1024,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "logins",
+      "language": "sw",
+      "width": 1024,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "sessions",
+      "language": "sw",
+      "width": 1024,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "events",
+      "language": "sw",
+      "width": 1024,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "audit",
+      "language": "sw",
+      "width": 1024,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "account",
+      "language": "sw",
+      "width": 1024,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "overview",
+      "language": "sw",
+      "width": 1366,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "logins",
+      "language": "sw",
+      "width": 1366,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "sessions",
+      "language": "sw",
+      "width": 1366,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "events",
+      "language": "sw",
+      "width": 1366,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "audit",
+      "language": "sw",
+      "width": 1366,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "account",
+      "language": "sw",
+      "width": 1366,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "overview",
+      "language": "sw",
+      "width": 1920,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "logins",
+      "language": "sw",
+      "width": 1920,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "sessions",
+      "language": "sw",
+      "width": 1920,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "events",
+      "language": "sw",
+      "width": 1920,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "audit",
+      "language": "sw",
+      "width": 1920,
+      "status": 200,
+      "page_overflow": false
+    },
+    {
+      "page": "account",
+      "language": "sw",
+      "width": 1920,
+      "status": 200,
+      "page_overflow": false
+    }
+  ],
+  "login_events": 6,
+  "failed_logins": 28
+}

@@ -7,6 +7,23 @@ anything else is made readable from the code itself, so a new code is never hidd
 from django.utils.translation import gettext_lazy as _
 
 CODE_LABELS = {
+    "SUPER_ADMIN": _("Super Administrator"),
+    "CONTENT_MANAGER": _("Content Manager"),
+    "MEMBER": _("Member"),
+    "auth.login.succeeded": _("Signed in"),
+    "auth.login.failed": _("Failed sign-in attempt"),
+    "auth.login.throttled": _("Sign-in limited by existing protection"),
+    "auth.logout": _("Signed out"),
+    "auth.session.revoked": _("Authentication session revoked"),
+    "auth.password.changed": _("Password changed"),
+    "auth.password_reset.completed": _("Password reset completed"),
+    "authorization.permissions.changed": _("Account or group permissions changed"),
+    "authorization.denied": _("Access refused"),
+    "account.status_changed": _("Account status changed"),
+    "account.role_changed": _("Account role changed"),
+    "account.created_by_staff": _("Account created by staff"),
+    "config.updated": _("Platform configuration changed"),
+    "audit.exported": _("Security or audit records exported"),
     # Background jobs (apps.core.jobs.services.queue_health).
     "worker_heartbeat_stale": _("Background worker has not reported recently"),
     "queue_backlog": _("Job queue is backing up"),

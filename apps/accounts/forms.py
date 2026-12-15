@@ -58,21 +58,17 @@ class RegistrationForm(forms.Form):
         widget=forms.TextInput(attrs={"autocomplete": "family-name"}),
     )
     contact_method = forms.ChoiceField(
-        label=_("Sign up with"), choices=CONTACT_METHODS, initial="email",
-        help_text=_("Choose one, then fill in only that box. You will sign in with it."),
+        label=_("Sign up with"), choices=CONTACT_METHODS, initial="phone",
         widget=forms.RadioSelect,
     )
     email = forms.CharField(
         label=_("Email address"), max_length=254, required=False,
-        help_text=_("You sign in with it, and a forgotten password can be reset by email to this address. Type it "
-                    "carefully: whoever owns the address can reset the password."),
         widget=forms.EmailInput(attrs={"autocomplete": "email", "autocapitalize": "none", "spellcheck": "false"}),
     )
     phone_number = forms.CharField(
         label=_("Mobile number"), max_length=24, required=False,
-        help_text=_("A Tanzanian mobile number, for example 0712 345 678. A mobile number cannot reset a forgotten "
-                    "password: add and confirm an email address in My account for that."),
-        widget=forms.TextInput(attrs={"type": "tel", "autocomplete": "tel", "inputmode": "tel"}),
+        widget=forms.TextInput(attrs={"type": "tel", "autocomplete": "tel", "inputmode": "tel",
+                                      "placeholder": _("0712 345 678")}),
     )
     username = forms.CharField(
         label=_("Username"), max_length=40, required=False, help_text=USERNAME_HELP_TEXT,
@@ -89,7 +85,6 @@ class RegistrationForm(forms.Form):
     # REF-01: optional; filled in automatically when the visitor arrived through a referral link.
     referral_code = forms.CharField(
         label=_("Referral code (optional)"), max_length=20, required=False,
-        help_text=_("If a ClipCash member invited you, enter their code. You can leave this empty."),
         widget=forms.TextInput(attrs={"autocomplete": "off", "autocapitalize": "characters", "spellcheck": "false"}),
     )
 
@@ -182,6 +177,8 @@ class ThrottledLoginMixin:
 
     def clean(self):
         account = sign_in_key(self.cleaned_data.get("username"))
+        from .session_security import failed_login
+        self.request._login_interface = self.interface
         # None when the client cannot be told apart from other visitors (proxy
         # misconfiguration): per-IP limits are then skipped instead of becoming one
         # shared, site-wide limit; the per-account ceiling still applies.
@@ -194,7 +191,7 @@ class ThrottledLoginMixin:
             or LOGIN_FAILURES_PER_ACCOUNT.is_limited(account)
             or (ip and LOGIN_FAILURES_PER_IP.is_limited(ip))
         ):
-            record_security_event("auth.login.throttled", outcome=DENIED, metadata=identifier)
+            failed_login(self.request, "auth.login.throttled", metadata=identifier)
             raise ValidationError(self.throttled_message, code="throttled")
 
         try:
@@ -207,25 +204,17 @@ class ThrottledLoginMixin:
             if ip:
                 LOGIN_FAILURES_PER_IP.hit(ip)
             target = _account_for(account)
-            record_security_event(
-                "auth.login.failed",
-                outcome=FAILURE,
-                target=target,
-                metadata={**identifier, "account_exists": target is not None},
-            )
+            failed_login(self.request, "auth.login.failed", target=target,
+                metadata={**identifier, "account_exists": target is not None,
+                          "account_role": target.role if target else "",
+                          "account_category": "advertiser" if target and target.advertiser_memberships.filter(is_active=True).exists() else "",
+                          "reason": "invalid_credentials" if target is None or target.status == "ACTIVE" else target.status.lower()})
             raise
 
         user = self.get_user()
         if user is not None:
             if ip:
                 LOGIN_FAILURES_PER_ACCOUNT_IP.reset(account, ip)
-            record_security_event(
-                "auth.login.succeeded",
-                outcome=SUCCESS,
-                actor=user,
-                target=user,
-                metadata={"interface": self.interface},
-            )
         return cleaned_data
 
 
@@ -238,7 +227,7 @@ class LoginForm(ThrottledLoginMixin, AuthenticationForm):
     username = forms.CharField(
         label=_("Mobile number, email or username"), max_length=254,
         widget=forms.TextInput(attrs={"autocomplete": "username", "autofocus": True, "autocapitalize": "none",
-                                      "spellcheck": "false", "placeholder": _("0712 345 678, email or username")}),
+                                      "spellcheck": "false", "placeholder": _("0712 345 678")}),
     )
     error_messages = {
         **AuthenticationForm.error_messages,

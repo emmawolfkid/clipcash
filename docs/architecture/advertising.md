@@ -1,14 +1,12 @@
 # Advertising and campaigns (Phase 05)
 
-This phase covers advertiser organizations, reviewed verification, campaigns
-built on Phase 04 videos, server-side eligibility, and demonstration budgets
-behind a strict financial firewall. It is gated by the `advertisers` feature
-flag (off by default).
+The advertising foundation was introduced in Phase 05 and has since been
+extended by verified viewing, rewards and campaign funding. Member and
+advertiser surfaces are gated by the `advertisers` feature flag.
 
-**Nothing in this phase is money.** Campaign budgets are demonstration
-figures. No campaign can be funded, nothing is written to the ledger, and no
-reward, wallet credit or payout exists. Verified viewing (Phase 06) and real
-funding (Phase 08) are not implemented.
+The current campaign format is a sponsored video view using an existing
+ClipCash video. It is discovered as a sponsored campaign and watched in its own
+verified viewing session; it is not inserted into another video.
 
 ## Accounts and tenancy
 
@@ -16,6 +14,7 @@ funding (Phase 08) are not implemented.
 - **Organization membership never changes** the account's platform role, staff flags or status.
 - **Staff accounts cannot join an organization.** `advertiser_account_reason` returns `staff_account`. As a result, nobody can review their own advertiser or campaign. The services also check this explicitly as `self_review`.
 - **Tenant isolation.** Every advertiser page resolves the organization with `services.organization_for(user, id)`, which only searches the user's own organizations. Campaigns are looked up with `campaign_for(user, org, id)`, inside that organization. Any other ID returns **404**, so there's no way to tell that a foreign record exists. Actions use POST and CSRF.
+- **Staff-managed clients.** Advertiser reviewers can edit an organization's contact and public details from the administration console without creating or impersonating an advertiser account. Once approved, legal identity fields remain locked.
 - **Joining** happens only through owner invitations. An invitation is bound to an email address, expires after 7 days, and can be accepted only by a verified account with that email. Owners can remove members, a manager can only leave, and the last owner can't be removed.
 - **Documents.** Registration number and TIN are optional text fields. There are no file uploads. These fields are shown only to the organization and to advertiser reviewers, and are never written to the audit trail.
 
@@ -40,6 +39,14 @@ funding (Phase 08) are not implemented.
 - A campaign may only use a video authorized for its own organization.
 - A campaign runs only while its video is published and ready (in an active category), with demo videos only where demo mode is allowed.
 - **Previews** (`services.preview_playback`) use the same short-lived signed provider URL as member playback. They never expose Bunny credentials, and they don't send the Phase 04 `playback_authorized` signal.
+
+## Delivery boundary
+
+- `Campaign.Kind` currently supports only `VIDEO_VIEW`; a campaign selects an existing `Video` asset. Video upload, provider processing, readiness, thumbnails and signed playback are handled by the video application.
+- Active campaigns are shown through the member dashboard and sponsored-video list. Starting playback creates a `WatchSession`; the same server-side eligibility checks are repeated before playback and session start.
+- Eligibility checks publication/readiness, authorization, approval, schedule, membership and plan targeting. Paused and expired campaigns are excluded. The per-member view limit is enforced by the viewing-session service.
+- There is no campaign picture creative, destination URL, ad-specific placement or duration, pre-roll/mid-roll/post-roll insertion, timed picture overlay, ad countdown/skip control or CTA.
+- Session starts and verified viewing outcomes are not ad impressions or clicks. There are no ad-specific impression, click, video-ad-start or video-ad-completion records.
 
 ## Campaign lifecycle
 
@@ -102,19 +109,18 @@ member is eligible for.
 
 ## Financial firewall
 
-- **Budget figures** (`demo_budget_amount`, `demo_reward_per_view`) are integers in whole TZS, stored with the project's `AmountField` money convention. Floats and fractions are rejected, never rounded. Both must be positive, and the reward per view can't exceed the budget. They are labelled "demonstration" everywhere.
-- **`funding_status`** has the choices UNFUNDED, PENDING_RECONCILIATION, VERIFIED and REJECTED, but the database constraint `adv_campaign_funding_locked` allows **only UNFUNDED**.
-  - `services.request_funding_status()` always refuses and records the security event `campaign.funding.refused`.
-  - `Campaign.financially_eligible` is False until funding is VERIFIED **and** the locked `real_money_rewards` flag is on.
-- **No ledger writes.** The ledger's advertiser accounts (`ADVERTISER_FUNDING_*`, `CAMPAIGN_RESTRICTED_FUNDING`) stay unused; their posting types are locked behind `live_payments` and `real_money_rewards`.
-- **Phase 08** must relax the constraint in a migration, and only together with a reference to reconciled advertiser money (a verified payment identity, currency and source). Membership revenue can never fund campaigns: the ledger chart already forbids mixing the two kinds of money.
+- **Demo planning figures** (`demo_budget_amount`, `demo_reward_per_view`) are whole-TZS values stored with `AmountField`; fractions are rejected. They are not advertiser deposits, campaign allocations or ad-delivery spend.
+- **Real TZS reward funding** is separate and implemented in `apps.earnings.funding`: staff record and independently verify deposits, then authorized staff allocate verified funds to an approved campaign. The campaign's `funding_status=VERIFIED` requires its committed ledger entry as evidence. Membership revenue cannot fund advertiser campaigns.
+- `Campaign.financially_eligible` is true only when funding is verified and `real_money_rewards` is enabled. In demo-credit mode, content eligibility can be true without campaign funding. When a real TZS reward policy is active, viewing start reserves against verified campaign funds and refuses to start if funds or limits are insufficient.
+- `services.request_funding_status()` refuses direct status changes; the verified deposit/allocation workflow is the supported path.
+- Funding and reward reservations are tracked separately from advertising delivery. There is no impression- or click-based advertiser charge/spend record.
 
 ## Reporting
 
-- `services.organization_report(org)` / `campaign_summary(qs)` produce counts per status and demo-budget totals, all in a single aggregate query.
-- Phase 14-C: verified-viewing results come from `viewing.services.campaign_performance(campaigns)` (two aggregate queries): sessions started, verified views, unique verified viewers, awaiting review, not verified. "Verified" uses the same definition as the reward engine (`VERIFIED_EVIDENCE`, finalised, counted slot), so revoked views drop out. Only the organization's own campaigns are counted; no member is identified.
-- `services.campaign_report(campaign)` adds the campaign's **simulated** demo-reward figures (recorded, reversed, demo budget used of allocated), always labelled as simulated and never added to any other figure.
-- Spend is shown as **"not applicable"**: no money is charged. No metric is invented.
+- `services.organization_report(org)` / `campaign_summary(qs)` produce counts per status and demo-budget totals.
+- `viewing.services.campaign_performance(campaigns)` reports watch sessions started, verified views, unique verified viewers, awaiting review and not verified. "Verified" uses the reward engine's server-side definition; revoked views drop out. Only the organization's campaigns are counted and member identities are not disclosed.
+- `services.campaign_report(campaign)` adds simulated demo-reward figures separately. These watch-session and reward figures are not impression, click, ad-start or ad-completion metrics.
+- The reports have no ad-delivery spend metric. Campaign funding and reward usage are managed/reported separately; they must not be presented as cost per impression or click.
 - Owner decision D12 (approved, 5): `DJANGO_ADVERTISING_REPORT_MIN_COUNT` shows non-zero counts below N as "fewer than N" to advertisers (0 = exact). Staff pages always show exact counts.
 
 ## Console and interfaces
@@ -128,6 +134,7 @@ member is eligible for.
 | `/advertisers/<org>/team/` | Team and invitations. |
 | `/advertisers/<org>/campaigns/` | Campaign list (search, filter, paginate), create, detail with preview, edit, actions. |
 | `/manage/advertisers/` | Verification queue (`review_advertisers`), video authorizations (`manage_advertiser_videos`). |
+| `/manage/advertisers/<org>/edit/` | Edit client details as an advertiser reviewer; approved legal identity fields stay locked. |
 | `/manage/campaigns/` | Review queue and decisions (`review_campaigns`). |
 
 The Django admin has read-only listings. The permissions belong to Super
@@ -147,12 +154,12 @@ Administrators; Content Managers get none.
 Invitee emails, contact details, TIN and registration numbers are never
 recorded.
 
-## Phase 06 contracts
+## Viewing and measurement boundary
 
-- `services.campaign_eligibility()` and `services.eligible_campaigns()` are the only way to decide whether a member may be shown a campaign.
-- `Campaign.max_views_per_member` is stored, but is not enforced until watch sessions exist.
-- `Campaign.id`, `Campaign.video_id` and `Campaign.revision` identify exactly what was approved.
-- No viewing evidence, impressions or rewards exist yet.
+- `campaign_eligibility()` is checked again by the viewing-session start path; the member-facing offer query is a display aid, not authorization.
+- `Campaign.max_views_per_member` is enforced by the viewing-session service.
+- `Campaign.id`, `Campaign.video_id` and `Campaign.revision` identify the reviewed campaign creative.
+- Server-verified viewing and reward records exist. Ad impressions, clicks and in-stream ad playback events do not.
 
 ## Limitations
 

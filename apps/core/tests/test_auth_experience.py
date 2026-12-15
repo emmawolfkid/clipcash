@@ -31,6 +31,8 @@ class AuthExperienceTests(SimpleTestCase):
             self.assertIn('name="password"', html)
             self.assertIn('button--action', html)
             self.assertIn('data-password-target="id_password"', html)
+            self.assertIn('aria-label="Show password: Password"', html)
+            self.assertIn('class="nav-icon"', html)
             self.assertIn('href="/accounts/password-reset/"', html)
 
     def test_existing_phone_email_and_username_normalization(self):
@@ -50,7 +52,7 @@ class AuthExperienceTests(SimpleTestCase):
                 self.assertEqual(form.contact[0], method)
                 self.assertNotIn('otp', form.fields)
                 self.assertNotIn('role', form.fields)
-        self.assertEqual(RegistrationForm().fields['contact_method'].initial, 'email')
+        self.assertEqual(RegistrationForm().fields['contact_method'].initial, 'phone')
 
     def test_registration_errors_and_values_remain_accessible(self):
         form = RegistrationForm({'first_name':'Amina','last_name':'Juma','contact_method':'phone',
@@ -65,11 +67,28 @@ class AuthExperienceTests(SimpleTestCase):
         self.assertIn('data-password-target="id_password2"', html)
         self.assertNotIn('value="Sundial!Cobalt93"', html)
 
+    def test_auth_pages_omit_public_navigation_and_keep_language_switching(self):
+        for language in ('en', 'sw'):
+            with self.subTest(language=language), translation.override(language):
+                context = dict(self.context('/accounts/login/'), form=LoginForm())
+                html = render_to_string('accounts/login.html', context)
+                self.assertNotIn('class="site-header"', html)
+                self.assertNotIn('id="site-menu"', html)
+                self.assertNotIn('href="/videos/"', html)
+                self.assertNotIn('href="/memberships/"', html)
+                self.assertNotIn('href="/advertisers/"', html)
+                self.assertIn('class="auth-language"', html)
+                self.assertIn('id="language-select"', html)
+                self.assertIn(f'<html lang="{language}">', html)
+                expected_forgot = 'Umesahau nenosiri lako?' if language == 'sw' else 'Forgot your password?'
+                self.assertIn(expected_forgot, html)
+
     def test_recovery_email_validation_and_privacy_safe_done_copy(self):
         form = AccountPasswordResetForm({'email':'invalid'})
         self.assertFalse(form.is_valid())
         html = render_to_string('accounts/password_reset_form.html', dict(self.context(), form=form))
         self.assertIn('href="#id_email"', html)
+        self.assertIn('Password reset by SMS is not available', html)
         with translation.override('en'):
             done = render_to_string('accounts/password_reset_done.html', self.context())
             self.assertIn('If that address is confirmed on an active account', done)
@@ -108,7 +127,10 @@ class AuthExperienceTests(SimpleTestCase):
         with translation.override('en'):
             html = render_to_string('accounts/register.html', dict(self.context(), form=RegistrationForm()))
             self.assertIn('class="clip-illustration" aria-hidden="true"', html)
-            self.assertIn('Your account is ready at once', html)
+            self.assertTrue(any(tag == 'input' and attrs.get('name') == 'contact_method'
+                                and attrs.get('value') == 'phone' and 'checked' in attrs
+                                for tag, attrs in Elements(html).items))
+            self.assertNotIn('Your account is ready at once', html)
             self.assertNotIn('Confirm your email address.', html)
             ids = [a['id'] for _, a in Elements(html).items if 'id' in a]
             self.assertEqual(len(ids), len(set(ids)))

@@ -1,0 +1,6 @@
+{% extends "administration/layout.html" %}{% load i18n %}
+{% block title %}{% translate "Confirm session revocation" %}{% endblock %}
+{% block console_content %}<h1 class="page-title">{% translate "Confirm session revocation" %}</h1>
+<p>{{ account.get_full_name }} · {{ account.sign_in_identifier }}</p>
+<p>{% if bulk %}{% translate "Revoke eligible sessions for this account. Your current session is excluded." %}{% else %}{% translate "This session will be signed out. Other sessions will continue." %}{% endif %}</p>
+<form method="post" class="form">{% csrf_token %}{{ form.as_p }}<button class="button" type="submit">{% translate "Confirm revocation" %}</button> <a href="{% url 'administration:security_tab' 'sessions' %}">{% translate "Cancel" %}</a></form>{% endblock %}

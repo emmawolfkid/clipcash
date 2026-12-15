@@ -577,9 +577,9 @@ msgstr "Leta ujumbe wako katika kampeni iliyokaguliwa."
 msgid "Browse an organized video library when enabled, with clear membership and playback requirements."
 msgstr "Vinjari maktaba ya video iliyopangwa inapowezeshwa, yenye masharti wazi ya uanachama na kucheza video."
 
-#: templates/components/demo_budget_notice.html
-msgid "Budgets and reward rates are planning figures. No money is charged, held or paid out, and no campaign is funded yet."
-msgstr "Bajeti na viwango vya zawadi ni takwimu za kupanga. Hakuna fedha zinazotozwa, kushikiliwa au kulipwa, na bado hakuna kampeni iliyofadhiliwa."
+#: templates/components/demo_budget_notice.html templates/advertising/campaign_form.html templates/administration/campaigns/form.html
+msgid "Demo budgets and reward rates are planning figures, not campaign funding or ad-delivery spend. When enabled, real TZS rewards require separately verified campaign funding."
+msgstr "Bajeti na viwango vya zawadi vya majaribio ni makadirio ya kupanga tu, si fedha za kampeni wala gharama za matangazo. Zawadi halisi za TZS zinapowezeshwa huhitaji ufadhili wa kampeni uliothibitishwa kando."
 
 #: templates/rewards/history.html
 msgid "By campaign"
@@ -1218,10 +1218,6 @@ msgstr "Utoaji wa pesa wa majaribio hutumia kiasi cha kubuni. Hakuna fedha zinaz
 #: templates/components/demo_budget_notice.html
 msgid "Demonstration budgets only."
 msgstr "Bajeti za majaribio pekee."
-
-#: templates/advertising/campaign_form.html
-msgid "Demonstration budgets only. No money is charged, held or paid out."
-msgstr "Bajeti za majaribio pekee. Hakuna fedha zinazotozwa, kushikiliwa au kulipwa."
 
 #: apps/advertising/forms.py
 msgid "Demonstration figure only. It is not money and is never charged or paid out."
@@ -3301,17 +3297,9 @@ msgstr "Jambo lingine"
 msgid "Spend"
 msgstr "Matumizi"
 
-#: templates/components/campaign_report.html
-msgid "Spend: not applicable (no real money is charged)"
-msgstr "Matumizi: hayatumiki (hakuna fedha halisi zinazotozwa)"
-
-#: templates/advertising/organization.html
-msgid "Spend: not applicable. No money is charged to advertisers in this demonstration."
-msgstr "Matumizi: hayatumiki. Hakuna fedha zinazotozwa watangazaji katika majaribio haya."
-
-#: templates/advertising/campaign_detail.html templates/components/campaign_performance.html
-msgid "Spend: not applicable. No money is charged to advertisers or paid to members in this demonstration."
-msgstr "Matumizi: hayatumiki. Hakuna fedha zinazotozwa watangazaji au kulipwa wanachama katika majaribio haya."
+#: templates/advertising/organization.html templates/advertising/campaign_detail.html templates/components/campaign_performance.html templates/components/campaign_report.html
+msgid "Ad delivery is not billed per impression or click. Verified TZS reward funding and payouts are handled separately."
+msgstr "Matangazo hayatozwi kwa kila onyesho au kubofya. Ufadhili wa zawadi halisi za TZS na malipo hushughulikiwa kando baada ya uthibitishaji."
 
 #: templates/viewing/list.html
 msgid "Sponsored"
@@ -14159,3 +14147,1098 @@ msgstr "lugha inayopendelewa"
 
 msgid "Chosen with the language switch. Empty: no choice yet."
 msgstr "Huchaguliwa kwa kitufe cha kubadili lugha. Tupu: bado hakuna chaguo."
+
+msgid "Advertisements"
+msgstr "Matangazo"
+
+msgid "Upload picture"
+msgstr "Pakia picha"
+
+msgid "Choose a picture no larger than 5 MB."
+msgstr "Chagua picha isiyozidi MB 5."
+
+msgid "Choose a valid JPEG, PNG or WebP picture, 64 to 4096 pixels per side and at most 12 megapixels."
+msgstr "Chagua picha halali ya JPEG, PNG au WebP, yenye pikseli 64 hadi 4096 kwa kila upande na isiyozidi megapikseli 12."
+
+msgid "Advertisement updated."
+msgstr "Tangazo limesasishwa."
+
+msgid "Reopen this advertisement before changing its configuration."
+msgstr "Rudisha tangazo hili kwenye rasimu kabla ya kubadili mipangilio."
+
+msgid "Confirm this permanent action."
+msgstr "Thibitisha hatua hii ya kudumu."
+
+msgid "This advertisement changed. Reload it before continuing."
+msgstr "Tangazo hili limebadilika. Pakia ukurasa upya kabla ya kuendelea."
+
+msgid "Provide both a destination URL and a call-to-action label, or leave both empty."
+msgstr "Weka anwani ya kiungo pamoja na maandishi ya kitufe, au acha vyote wazi."
+
+msgid "Advertiser approval is required."
+msgstr "Mtangazaji lazima aidhinishwe."
+
+msgid "The campaign must be approved and active or scheduled."
+msgstr "Kampeni lazima iidhinishwe na iwe hai au imepangiwa muda."
+
+msgid "Campaign approval is out of date."
+msgstr "Idhini ya kampeni haihusu toleo la sasa."
+
+msgid "The advertisement has ended."
+msgstr "Tangazo limekwisha."
+
+msgid "Approved, ready media is required."
+msgstr "Picha au video iliyo tayari na kuidhinishwa inahitajika."
+
+msgid "Verified campaign funding is required."
+msgstr "Ufadhili wa kampeni uliothibitishwa unahitajika."
+
+msgid "Advertisement not found."
+msgstr "Tangazo halikupatikana."
+
+msgid "Advertisement dates must be inside the campaign schedule, with the end after the start."
+msgstr "Tarehe za tangazo lazima ziwe ndani ya muda wa kampeni, na mwisho uwe baada ya mwanzo."
+
+msgid "Picture advertisements cannot use video or skip settings."
+msgstr "Matangazo ya picha hayawezi kutumia video au mipangilio ya kuruka tangazo."
+
+msgid "Mid-roll timing must be between 30 and 7200 seconds."
+msgstr "Muda wa kuanza tangazo katikati ya video lazima uwe sekunde 30 hadi 7200."
+
+msgid "Mid-roll timing applies only during member video."
+msgstr "Muda wa tangazo la katikati unatumika tu ndani ya video ya mwanachama."
+
+msgid "Enter an HTTP or HTTPS destination without embedded credentials."
+msgstr "Weka anwani ya HTTP au HTTPS isiyo na jina la kuingia au nenosiri."
+
+msgid "Sponsored banners require picture media."
+msgstr "Mabango yanayodhaminiwa yanahitaji picha."
+
+msgid "Replace the media when changing advertisement type."
+msgstr "Badilisha picha au video unapobadili aina ya tangazo."
+
+msgid "Skip time must be between 5 and 60 seconds."
+msgstr "Muda wa kuruhusu kuruka tangazo lazima uwe sekunde 5 hadi 60."
+
+msgid "Skip time must be shorter than the video."
+msgstr "Muda wa kuruhusu kuruka lazima uwe mfupi kuliko video."
+
+msgid "This action is not available in the current state."
+msgstr "Hatua hii haipatikani katika hali ya sasa."
+
+msgid "Advertisement approval is required."
+msgstr "Idhini ya tangazo inahitajika."
+
+msgid "Choose an approved advertiser and an unfinished campaign."
+msgstr "Chagua mtangazaji aliyeidhinishwa na kampeni ambayo haijamalizika."
+
+msgid "A different reviewer must review this advertisement."
+msgstr "Mkaguzi mwingine lazima akague tangazo hili."
+
+msgid "Choose picture advertisement type before uploading a picture."
+msgstr "Chagua aina ya tangazo la picha kabla ya kupakia picha."
+
+msgid "Campaign type"
+msgstr "Aina ya kampeni"
+
+msgid "Advertisement name"
+msgstr "Jina la tangazo"
+
+msgid "Advertisement title"
+msgstr "Kichwa cha tangazo"
+
+msgid "Short promotional description"
+msgstr "Maelezo mafupi ya tangazo"
+
+msgid "Advertisement type"
+msgstr "Aina ya tangazo"
+
+msgid "Advertisement placement"
+msgstr "Mahali pa tangazo"
+
+msgid "Destination URL"
+msgstr "Anwani ya kiungo"
+
+msgid "Call-to-action label"
+msgstr "Maandishi ya kitufe cha hatua"
+
+msgid "Picture display duration (seconds)"
+msgstr "Muda wa kuonyesha picha (sekunde)"
+
+msgid "Placement priority"
+msgstr "Kipaumbele cha tangazo"
+
+msgid "Eligible for rotation"
+msgstr "Linaweza kuonyeshwa kwa kupokezana"
+
+msgid "Maximum advertisements per member session"
+msgstr "Idadi ya juu ya matangazo kwa kipindi cha mwanachama"
+
+msgid "Allow skip after (seconds)"
+msgstr "Ruhusu kuruka baada ya (sekunde)"
+
+msgid "Mid-roll starts after (seconds)"
+msgstr "Tangazo la katikati lianze baada ya (sekunde)"
+
+msgid "Promotional advertising (no viewing rewards)"
+msgstr "Matangazo ya biashara (bila zawadi za kutazama)"
+
+msgid "Picture"
+msgstr "Picha"
+
+msgid "Before member video"
+msgstr "Kabla ya video ya mwanachama"
+
+msgid "During member video"
+msgstr "Katikati ya video ya mwanachama"
+
+msgid "After member video"
+msgstr "Baada ya video ya mwanachama"
+
+msgid "Rotating sponsored banner"
+msgstr "Bango linalodhaminiwa la kupokezana"
+
+msgid "Ended"
+msgstr "Limekwisha"
+
+msgid "Create advertisement"
+msgstr "Unda tangazo"
+
+msgid "Choose the advertiser's campaign. Advertisement dates and eligibility stay within its approved limits."
+msgstr "Chagua kampeni ya mtangazaji. Tarehe na ustahiki wa tangazo hubaki ndani ya mipaka iliyoidhinishwa ya kampeni."
+
+msgid "Publication saves an approved advertisement. Automatic member delivery is not enabled yet. Performance tracking is not available yet."
+msgstr "Kuchapisha huhifadhi tangazo lililoidhinishwa. Kuonyesha matangazo moja kwa moja kwa wanachama bado hakujawashwa. Ufuatiliaji wa matokeo bado haupatikani."
+
+msgid "Advertisement preview"
+msgstr "Hakiki ya tangazo"
+
+msgid "Sponsored banner preview"
+msgstr "Hakiki ya bango linalodhaminiwa"
+
+msgid "Timed advertisement preview"
+msgstr "Hakiki ya tangazo lenye muda"
+
+msgid "Media not ready"
+msgstr "Picha au video haiko tayari"
+
+msgid "Preview only: no impressions, expenditure, viewing sessions or rewards are recorded."
+msgstr "Hakiki tu: hakuna maonyesho, matumizi, vipindi vya kutazama au zawadi zinazorekodiwa."
+
+msgid "Configuration"
+msgstr "Mipangilio"
+
+msgid "Media"
+msgstr "Picha au video"
+
+msgid "Media ready"
+msgstr "Picha au video iko tayari"
+
+msgid "Manage advertisement"
+msgstr "Simamia tangazo"
+
+msgid "Review notes / reason"
+msgstr "Maelezo ya ukaguzi / sababu"
+
+msgid "End advertisement"
+msgstr "Maliza tangazo"
+
+msgid "Lifecycle history"
+msgstr "Historia ya hatua"
+
+msgid "Configure advertisement"
+msgstr "Weka mipangilio ya tangazo"
+
+msgid "Save a draft, preview it, then submit for independent review. Automatic delivery is not enabled yet."
+msgstr "Hifadhi rasimu, ihakiki, kisha iwasilishe ikaguliwe na mtu mwingine. Kuonyesha matangazo moja kwa moja bado hakujawashwa."
+
+msgid "Pictures: JPEG, PNG or WebP, up to 5 MB, 64–4096 pixels per side, at most 12 megapixels. Times use the platform timezone."
+msgstr "Picha: JPEG, PNG au WebP, hadi MB 5, pikseli 64–4096 kwa kila upande, hadi megapikseli 12. Saa hutumia ukanda wa saa wa mfumo."
+
+msgid "Upload a promotional video"
+msgstr "Pakia video ya tangazo"
+
+msgid "Authorize a video for this advertiser"
+msgstr "Ruhusu video kwa mtangazaji huyu"
+
+msgid "Upload and approve the video in Video management, then authorize it for this advertiser and select it here. New uploads remain drafts until approved."
+msgstr "Pakia na uidhinishe video katika Usimamizi wa video, kisha iruhusu kwa mtangazaji huyu na uichague hapa. Video mpya hubaki rasimu hadi ziidhinishwe."
+
+msgid "Advanced settings"
+msgstr "Mipangilio ya ziada"
+
+msgid "Search advertisements"
+msgstr "Tafuta matangazo"
+
+msgid "Name, advertiser or campaign"
+msgstr "Jina, mtangazaji au kampeni"
+
+msgid "Publication status"
+msgstr "Hali ya uchapishaji"
+
+msgid "Within schedule"
+msgstr "Ndani ya muda uliopangwa"
+
+msgid "No advertisements match these filters."
+msgstr "Hakuna matangazo yanayolingana na vichujio hivi."
+
+msgid "Updated"
+msgstr "Limesasishwa"
+
+msgid "Save a draft, submit for review, then another reviewer approves it. Promotional advertisements are configured separately and are not delivered automatically yet."
+msgstr "Hifadhi rasimu, iwasilishe kwa ukaguzi, kisha mkaguzi mwingine aiidhinishe. Matangazo ya biashara huwekewa mipangilio kando na bado hayaonyeshwi moja kwa moja."
+
+msgid "The campaign's video must remain authorized, approved and ready."
+msgstr "Video ya kampeni lazima iendelee kuruhusiwa, kuidhinishwa na kuwa tayari."
+
+msgid "Advertisement-only videos cannot be used for sponsored viewing campaigns."
+msgstr "Video za matangazo pekee haziwezi kutumika katika kampeni za kutazama zinazodhaminiwa."
+
+msgid "automatic advertisement delivery"
+msgstr "uonyeshaji wa matangazo kiotomatiki"
+
+msgid "Automatic advertisement delivery"
+msgstr "Uonyeshaji wa matangazo kiotomatiki"
+
+msgid "Show approved advertisements during ordinary member videos. Sponsored reward sessions remain separate."
+msgstr "Onyesha matangazo yaliyoidhinishwa wakati wa video za kawaida za wanachama. Vipindi vya zawadi vinaendelea kivyake."
+
+msgid "Selected"
+msgstr "Limechaguliwa"
+
+msgid "Presented"
+msgstr "Limeonyeshwa"
+
+msgid "Skipped"
+msgstr "Limerukwa"
+
+msgid "Advertisement"
+msgstr "Tangazo"
+
+msgid "seconds remaining"
+msgstr "sekunde zimebaki"
+
+msgid "Skip ad"
+msgstr "Ruka tangazo"
+
+msgid "Continue video"
+msgstr "Endelea na video"
+
+msgid "Play advertisement"
+msgstr "Cheza tangazo"
+
+msgid "Advertisement unavailable. Continue watching your video."
+msgstr "Tangazo halipatikani. Endelea kutazama video yako."
+
+msgid "Preparing playback…"
+msgstr "Video inaandaliwa…"
+
+msgid "Start video"
+msgstr "Anza video"
+
+msgid "Available to eligible members during ordinary videos."
+msgstr "Linapatikana kwa wanachama wanaostahiki wakati wa video za kawaida."
+
+msgid "Automatic advertisement delivery is switched off."
+msgstr "Uonyeshaji wa matangazo kiotomatiki umezimwa."
+
+msgid "Only a published advertisement with current approval can be delivered."
+msgstr "Tangazo lililochapishwa na lenye idhini halali pekee linaweza kuonyeshwa."
+
+msgid "This advertisement is excluded from rotation."
+msgstr "Tangazo hili halijajumuishwa katika mzunguko."
+
+msgid "Outside the advertisement or campaign schedule."
+msgstr "Nje ya ratiba ya tangazo au kampeni."
+
+msgid "Advertiser, campaign, media or funding requirements are not satisfied."
+msgstr "Masharti ya mtangazaji, kampeni, picha au video, au ufadhili hayajatimizwa."
+
+msgid "Video delivery requires a known duration of at most five minutes."
+msgstr "Video lazima iwe na muda unaojulikana usiozidi dakika tano."
+
+msgid "Currently unavailable for delivery."
+msgstr "Halipatikani kwa kuonyeshwa kwa sasa."
+
+msgid "Save a draft, preview it, then submit for independent review."
+msgstr "Hifadhi rasimu, hakiki mwonekano, kisha wasilisha kwa ukaguzi huru."
+
+msgid "Automatic advertisement delivery is enabled for ordinary member videos."
+msgstr "Uonyeshaji wa matangazo kiotomatiki umewezeshwa katika video za kawaida za wanachama."
+
+msgid "Performance tracking is not available yet."
+msgstr "Ufuatiliaji wa matokeo bado haujapatikana."
+
+msgid "Pause advertisement"
+msgstr "Sitisha tangazo kwa muda"
+
+msgid "Video and membership features must be enabled."
+msgstr "Huduma za video na uanachama lazima ziwezeshwe."
+
+msgid "Advertisement performance"
+msgstr "Matokeo ya matangazo"
+
+msgid "Selections"
+msgstr "Matangazo yaliyochaguliwa"
+
+msgid "Impressions"
+msgstr "Maonyesho ya matangazo"
+
+msgid "Unique members reached"
+msgstr "Wanachama tofauti waliofikiwa"
+
+msgid "Clicks"
+msgstr "Mibofyo"
+
+msgid "Click-through rate"
+msgstr "Kiwango cha mibofyo"
+
+msgid "Video starts"
+msgstr "Video zilizoanza"
+
+msgid "Video completions"
+msgstr "Video zilizokamilika"
+
+msgid "Completion rate"
+msgstr "Kiwango cha ukamilishaji"
+
+msgid "Skips"
+msgstr "Matangazo yaliyorukwa"
+
+msgid "Skip rate"
+msgstr "Kiwango cha kuruka matangazo"
+
+msgid "Delivery failures"
+msgstr "Matangazo yaliyoshindwa kuonyeshwa"
+
+msgid "Failure rate"
+msgstr "Kiwango cha kushindwa kuonyesha"
+
+msgid "Failures before presentation"
+msgstr "Hitilafu kabla ya kuonyeshwa"
+
+msgid "Failures after presentation"
+msgstr "Hitilafu baada ya kuonyeshwa"
+
+msgid "Selections without qualifying presentation"
+msgstr "Yaliyochaguliwa bila onyesho linalokidhi masharti"
+
+msgid "Today"
+msgstr "Leo"
+
+msgid "Yesterday"
+msgstr "Jana"
+
+msgid "Last 7 days"
+msgstr "Siku 7 zilizopita"
+
+msgid "Last 30 days"
+msgstr "Siku 30 zilizopita"
+
+msgid "This month"
+msgstr "Mwezi huu"
+
+msgid "Custom date range"
+msgstr "Chagua kipindi cha tarehe"
+
+msgid "Reporting period"
+msgstr "Kipindi cha ripoti"
+
+msgid "Placement"
+msgstr "Sehemu ya onyesho"
+
+msgid "Withheld for privacy"
+msgstr "Imefichwa kulinda faragha"
+
+msgid "This export is too large. Narrow the reporting period or filters."
+msgstr "Ripoti hii ni kubwa sana. Punguza kipindi au tumia vichujio zaidi."
+
+msgid "Not an invoice or billing statement"
+msgstr "Si ankara wala taarifa ya malipo"
+
+msgid "Generated"
+msgstr "Imetolewa"
+
+msgid "Timezone"
+msgstr "Ukanda wa saa"
+
+msgid "Metric definition"
+msgstr "Maana ya kipimo"
+
+msgid "Impressions require accepted loaded, visible presentation. Client reports do not verify human attention."
+msgstr "Maonyesho yanahitaji picha au video iliyopakiwa na kuonekana, na taarifa yake kukubaliwa. Taarifa za kivinjari hazithibitishi umakini wa mtu."
+
+msgid "Clicks, starts, completions and skips use the presentation cohort; selections use selection time. CTR is unique clicked impressions / impressions."
+msgstr "Mibofyo, mwanzo, ukamilishaji na kuruka huhusishwa na kipindi tangazo lilipoonyeshwa. Uchaguzi hutumia muda wa kuchaguliwa. Kiwango cha mibofyo ni maonyesho yaliyobofya mara moja yakigawanywa kwa maonyesho yote."
+
+msgid "Choose a campaign belonging to the selected advertiser."
+msgstr "Chagua kampeni ya mtangazaji aliyechaguliwa."
+
+msgid "Choose an advertisement belonging to the selected campaign and advertiser."
+msgstr "Chagua tangazo la kampeni na mtangazaji waliochaguliwa."
+
+msgid "Fewer than %(count)s"
+msgstr "Chini ya %(count)s"
+
+msgid "Not applicable"
+msgstr "Haihusiki"
+
+msgid "All placements"
+msgstr "Sehemu zote"
+
+msgid "All types"
+msgstr "Aina zote"
+
+msgid "Enter both dates for a custom reporting period."
+msgstr "Weka tarehe ya kuanza na kumaliza kipindi cha ripoti."
+
+msgid "Performance filters"
+msgstr "Vichujio vya matokeo"
+
+msgid "Apply filters"
+msgstr "Tumia vichujio"
+
+msgid "Reset filters"
+msgstr "Ondoa vichujio"
+
+msgid "Durable analytics coverage starts"
+msgstr "Uhifadhi wa takwimu unaanza"
+
+msgid "This period includes time before durable collection. Earlier activity is not reconstructed."
+msgstr "Kipindi hiki kinajumuisha muda kabla ya uhifadhi wa takwimu kuanza. Shughuli za awali hazijatengenezewa takwimu."
+
+msgid "Analytics coverage is unavailable. Zero values must not be treated as complete historical data."
+msgstr "Taarifa ya mwanzo wa takwimu haipatikani. Sifuri haimaanishi kuwa historia yote imejumuishwa."
+
+msgid "No recorded advertisement activity matches these filters."
+msgstr "Hakuna shughuli za matangazo zilizorekodiwa zinazolingana na vichujio hivi."
+
+msgid "Video starts, completions and skips: not applicable to picture advertisements."
+msgstr "Mwanzo, ukamilishaji na kuruka video havihusiki na matangazo ya picha."
+
+msgid "Daily advertisement impressions"
+msgstr "Maonyesho ya matangazo kwa siku"
+
+msgid "Qualifying presentations by day"
+msgstr "Maonyesho yanayokidhi masharti kwa siku"
+
+msgid "No qualifying presentations recorded."
+msgstr "Hakuna maonyesho yanayokidhi masharti yaliyorekodiwa."
+
+msgid "Performance by placement and media"
+msgstr "Matokeo kwa sehemu na aina ya tangazo"
+
+msgid "Advertisement results by historical revision"
+msgstr "Matokeo ya tangazo kwa toleo la awali"
+
+msgid "Advertiser / campaign"
+msgstr "Mtangazaji / kampeni"
+
+msgid "Clicks / CTR"
+msgstr "Mibofyo / kiwango chake"
+
+msgid "Video starts / completions"
+msgstr "Video zilizoanza / zilizokamilika"
+
+msgid "Report pages"
+msgstr "Kurasa za ripoti"
+
+msgid "impressions"
+msgstr "maonyesho"
+
+msgid "clicks"
+msgstr "mibofyo"
+
+msgid "Advertiser performance"
+msgstr "Matokeo ya mtangazaji"
+
+msgid "unique members"
+msgstr "wanachama tofauti"
+
+msgid "Delivery health"
+msgstr "Hali ya uonyeshaji"
+
+msgid "Selections without qualifying presentation are opportunities without confirmed presentation, not automatically technical failures."
+msgstr "Tangazo lililochaguliwa bila onyesho linalokidhi masharti ni nafasi bila onyesho lililothibitishwa. Haimaanishi kuwa kulikuwa na hitilafu."
+
+msgid "Failure counts include only accepted failure events. Missing files, processing, grants and schedules can be checked in current advertisement management."
+msgstr "Idadi ya hitilafu inajumuisha taarifa za hitilafu zilizokubaliwa tu. Kagua faili, uchakataji, ruhusa na ratiba katika usimamizi wa matangazo."
+
+msgid "Review current advertisements"
+msgstr "Kagua matangazo ya sasa"
+
+msgid "Export performance report"
+msgstr "Pakua ripoti ya matokeo"
+
+msgid "Metric definitions and privacy"
+msgstr "Maana za vipimo na faragha"
+
+msgid "Unique reach counts distinct members across the whole period, never a sum of daily reach. Completion and skip rates use started video deliveries. Failure rate uses deliveries selected or presented in the period."
+msgstr "Waliofikiwa huhesabiwa mara moja kwa kipindi chote, si kwa kujumlisha kila siku. Viwango vya ukamilishaji na kuruka hutumia video zilizoanza. Kiwango cha hitilafu hutumia matangazo yaliyochaguliwa au kuonyeshwa katika kipindi hicho."
+
+msgid "Small non-zero counts and derived rates are withheld in advertiser reports and downloadable files. No private member identifiers are included."
+msgstr "Idadi ndogo isiyo sifuri na viwango vinavyotokana nayo hufichwa katika ripoti za watangazaji na faili zinazopakuliwa. Hakuna vitambulisho binafsi vya wanachama."
+
+msgid "Promotional metrics are separate from verified sponsored viewing, rewards and billing."
+msgstr "Takwimu za matangazo zimetenganishwa na utazamaji uliothibitishwa wa video zinazodhaminiwa, zawadi na malipo."
+
+msgid "Top performing advertisements"
+msgstr "Matangazo yenye matokeo bora"
+
+msgid "Results are ordered by qualifying impressions and retain historical revisions."
+msgstr "Matokeo yamepangwa kwa maonyesho yanayokidhi masharti, huku matoleo ya awali yakihifadhiwa."
+
+msgid "Performance reports include accepted activity recorded since durable collection began."
+msgstr "Ripoti za matokeo zinajumuisha shughuli zilizokubaliwa na kurekodiwa tangu uhifadhi wa takwimu kuanza."
+
+msgid "All advertisements"
+msgstr "Matangazo yote"
+
+msgid "Valid session"
+msgstr "Kipindi halali"
+
+msgid "Logged out"
+msgstr "Ametoka"
+
+msgid "No longer valid"
+msgstr "Si halali tena"
+
+msgid "Authentication service temporarily unavailable."
+msgstr "Huduma ya kuingia haipatikani kwa sasa."
+
+msgid "Use Sign out to end your current session deliberately."
+msgstr "Tumia Toka ili kufunga kipindi chako cha sasa kwa makusudi."
+
+msgid "Enter a reason between 3 and 300 characters."
+msgstr "Weka sababu yenye herufi 3 hadi 300."
+
+msgid "Too many sessions. Revoke selected sessions first."
+msgstr "Vipindi ni vingi mno. Funga vipindi ulivyochagua kwanza."
+
+msgid "Sign-in limited by existing protection"
+msgstr "Kuingia kumezuiwa kwa muda na ulinzi uliopo"
+
+msgid "Signed out"
+msgstr "Ametoka"
+
+msgid "Authentication session revoked"
+msgstr "Kipindi cha kuingia kimefungwa"
+
+msgid "Password reset completed"
+msgstr "Kuweka upya nenosiri kumekamilika"
+
+msgid "Account or group permissions changed"
+msgstr "Ruhusa za akaunti au kundi zimebadilishwa"
+
+msgid "Access refused"
+msgstr "Ufikiaji umekataliwa"
+
+msgid "Account status changed"
+msgstr "Hali ya akaunti imebadilishwa"
+
+msgid "Account role changed"
+msgstr "Jukumu la akaunti limebadilishwa"
+
+msgid "Account created by staff"
+msgstr "Akaunti imesajiliwa na mfanyakazi"
+
+msgid "Platform configuration changed"
+msgstr "Mipangilio ya mfumo imebadilishwa"
+
+msgid "Security or audit records exported"
+msgstr "Kumbukumbu za usalama au ukaguzi zimepakuliwa"
+
+msgid "Security Centre"
+msgstr "Kituo cha usalama"
+
+msgid "Unknown"
+msgstr "Haijulikani"
+
+msgid "Other"
+msgstr "Nyingine"
+
+msgid "Desktop"
+msgstr "Kompyuta"
+
+msgid "Mobile"
+msgstr "Simu"
+
+msgid "Tablet"
+msgstr "Kompyuta kibao"
+
+msgid "Automated client"
+msgstr "Programu ya kiotomatiki"
+
+msgid "Login history"
+msgstr "Historia ya kuingia"
+
+msgid "Authentication sessions"
+msgstr "Vipindi vya kuingia"
+
+msgid "Security events"
+msgstr "Matukio ya usalama"
+
+msgid "Account security activity"
+msgstr "Shughuli za usalama wa akaunti"
+
+msgid "Search account or target"
+msgstr "Tafuta akaunti au rekodi iliyohusika"
+
+msgid "Account role"
+msgstr "Jukumu la akaunti"
+
+msgid "Actor account ID"
+msgstr "Kitambulisho cha akaunti iliyotenda"
+
+msgid "Target record"
+msgstr "Rekodi iliyohusika"
+
+msgid "Session status"
+msgstr "Hali ya kipindi"
+
+msgid "Informational"
+msgstr "Taarifa"
+
+msgid "I confirm that these sessions should be signed out."
+msgstr "Ninathibitisha kuwa vipindi hivi vifungwe."
+
+msgid "Please wait before exporting another report."
+msgstr "Tafadhali subiri kabla ya kupakua ripoti nyingine."
+
+msgid "Narrow the dates or filters to export at most 5,000 records."
+msgstr "Punguza kipindi au tumia vichujio ili kupakua rekodi zisizozidi 5,000."
+
+msgid "Event code"
+msgstr "Msimbo wa tukio"
+
+msgid "Reported browser"
+msgstr "Kivinjari kilichoripotiwa"
+
+msgid "Reported operating system"
+msgstr "Mfumo wa kifaa ulioripotiwa"
+
+msgid "Reported device"
+msgstr "Kifaa kilichoripotiwa"
+
+msgid "All roles"
+msgstr "Majukumu yote"
+
+msgid "All outcomes"
+msgstr "Matokeo yote"
+
+msgid "Any activity"
+msgstr "Shughuli zote"
+
+msgid "Within five minutes"
+msgstr "Ndani ya dakika tano"
+
+msgid "No activity in five minutes"
+msgstr "Hakuna shughuli ndani ya dakika tano"
+
+msgid "All actions"
+msgstr "Vitendo vyote"
+
+msgid "Sessions could not be revoked. No change was saved. Please try again."
+msgstr "Vipindi havikuweza kufungwa. Hakuna mabadiliko yaliyohifadhiwa. Tafadhali jaribu tena."
+
+msgid "Revoked %(count)s sessions. Your current session was preserved."
+msgstr "Vipindi %(count)s vimefungwa. Kipindi chako cha sasa kimehifadhiwa."
+
+msgid "Valid authenticated sessions"
+msgstr "Vipindi halali vya kuingia"
+
+msgid "Last recorded activity"
+msgstr "Shughuli ya mwisho iliyorekodiwa"
+
+msgid "Last successful login"
+msgstr "Kuingia kwa mafanikio mara ya mwisho"
+
+msgid "View account sessions"
+msgstr "Angalia vipindi vya akaunti"
+
+msgid "View actions performed by this account"
+msgstr "Angalia vitendo vilivyofanywa na akaunti hii"
+
+msgid "Revoke other eligible sessions"
+msgstr "Funga vipindi vingine vinavyoruhusiwa"
+
+msgid "Recent activity means an eligible request within five minutes; it does not establish that someone is watching the screen."
+msgstr "Shughuli ya karibuni ni ombi linalohesabiwa ndani ya dakika tano; haithibitishi kuwa mtu anatazama skrini."
+
+msgid "Recently active accounts"
+msgstr "Akaunti zilizotumika hivi karibuni"
+
+msgid "Successful logins today"
+msgstr "Kuingia kwa mafanikio leo"
+
+msgid "Failed or throttled logins today"
+msgstr "Kuingia kulikoshindwa au kuzuiwa kwa muda leo"
+
+msgid "Recent sensitive staff actions"
+msgstr "Vitendo nyeti vya wafanyakazi vya karibuni"
+
+msgid "No matching records."
+msgstr "Hakuna rekodi zinazolingana."
+
+msgid "Pre-existing sessions are discovered on their next authenticated request or by bounded maintenance. Unknown login times and original devices are not reconstructed."
+msgstr "Vipindi vya awali hutambuliwa vinapotumika tena au kupitia matengenezo yenye kikomo. Muda wa kuingia na kifaa cha awali visipojulikana havikadiriwi."
+
+msgid "Security filters"
+msgstr "Vichujio vya usalama"
+
+msgid "More filters"
+msgstr "Vichujio zaidi"
+
+msgid "Session dates filter first observation."
+msgstr "Tarehe za vipindi huchuja muda vilipotambuliwa kwa mara ya kwanza."
+
+msgid "Activity and expiry"
+msgstr "Shughuli na mwisho wa kipindi"
+
+msgid "Actor and target"
+msgstr "Aliyetenda na rekodi iliyohusika"
+
+msgid "Account removed"
+msgstr "Akaunti imeondolewa"
+
+msgid "Recently active"
+msgstr "Imetumika hivi karibuni"
+
+msgid "Inactive but valid"
+msgstr "Haitumiki kwa sasa lakini ni halali"
+
+msgid "Login time"
+msgstr "Muda wa kuingia"
+
+msgid "Unknown (pre-existing session)"
+msgstr "Haijulikani (kipindi cha awali)"
+
+msgid "Revoke session"
+msgstr "Funga kipindi"
+
+msgid "Revoked by"
+msgstr "Kimefungwa na"
+
+msgid "Unknown account or system"
+msgstr "Akaunti isiyojulikana au mfumo"
+
+msgid "Pagination"
+msgstr "Kurasa za matokeo"
+
+msgid "Device information is reported by the browser and may be inaccurate. IP addresses are masked unless full-IP access was granted."
+msgstr "Taarifa za kifaa huripotiwa na kivinjari na huenda zisiwe sahihi. Anwani za IP zimefichwa isipokuwa ruhusa ya kuona anwani kamili imetolewa."
+
+msgid "Confirm session revocation"
+msgstr "Thibitisha kufunga kipindi"
+
+msgid "Revoke eligible sessions for this account. Your current session is excluded."
+msgstr "Funga vipindi vinavyoruhusiwa vya akaunti hii. Kipindi chako cha sasa hakitajumuishwa."
+
+msgid "This session will be signed out. Other sessions will continue."
+msgstr "Kipindi hiki kitafungwa. Vipindi vingine vitaendelea."
+
+msgid "Confirm revocation"
+msgstr "Thibitisha kufunga"
+
+msgid "Access"
+msgstr "Ufikiaji"
+
+msgid "Access change"
+msgstr "Mabadiliko ya ufikiaji"
+
+msgid "Activation"
+msgstr "Uwezeshaji"
+
+msgid "Allocation"
+msgstr "Mgao"
+
+msgid "Approval recorded"
+msgstr "Idhini imerekodiwa"
+
+msgid "Authentication"
+msgstr "Uthibitishaji wa kuingia"
+
+msgid "Authorization"
+msgstr "Ruhusa"
+
+msgid "Beneficiary"
+msgstr "Mpokeaji"
+
+msgid "Changed"
+msgstr "Imebadilishwa"
+
+msgid "Claimed"
+msgstr "Imedaiwa"
+
+msgid "Cleared"
+msgstr "Imeruhusiwa"
+
+msgid "Committed"
+msgstr "Imetengwa"
+
+msgid "Complimentary"
+msgstr "Uanachama wa bure"
+
+msgid "Copy created"
+msgstr "Nakala imetengenezwa"
+
+msgid "Created by staff"
+msgstr "Imesajiliwa na mfanyakazi"
+
+msgid "Credit terms"
+msgstr "Masharti ya mkopo"
+
+msgid "Customer replied"
+msgstr "Mteja amejibu"
+
+msgid "Deactivated"
+msgstr "Imezimwa"
+
+msgid "Deleted"
+msgstr "Imefutwa"
+
+msgid "Deletion requested"
+msgstr "Kufuta kumeombwa"
+
+msgid "Demo verified"
+msgstr "Imehakikiwa kwa majaribio"
+
+msgid "Discrepancy"
+msgstr "Tofauti ya ukaguzi"
+
+msgid "Duplicate"
+msgstr "Nakala inayojirudia"
+
+msgid "Duplicate refused"
+msgstr "Kurudia kumekataliwa"
+
+msgid "Earnings"
+msgstr "Mapato"
+
+msgid "Email change"
+msgstr "Kubadilisha barua pepe"
+
+msgid "Email changed"
+msgstr "Barua pepe imebadilishwa"
+
+msgid "Enabled"
+msgstr "Imewezeshwa"
+
+msgid "End"
+msgstr "Maliza"
+
+msgid "Entry"
+msgstr "Ingizo"
+
+msgid "Evidence"
+msgstr "Ushahidi"
+
+msgid "Evidence viewed"
+msgstr "Ushahidi umeangaliwa"
+
+msgid "Exception"
+msgstr "Tatizo linalohitaji ukaguzi"
+
+msgid "Exhausted"
+msgstr "Kikomo kimefikiwa"
+
+msgid "Exported"
+msgstr "Imepakuliwa"
+
+msgid "Extended"
+msgstr "Muda umeongezwa"
+
+msgid "Finalized"
+msgstr "Imekamilishwa"
+
+msgid "Flagged"
+msgstr "Imewekewa alama ya ukaguzi"
+
+msgid "Fraud"
+msgstr "Udanganyifu"
+
+msgid "Granted"
+msgstr "Imetolewa"
+
+msgid "Held"
+msgstr "Imeshikiliwa"
+
+msgid "Hold lifted"
+msgstr "Zuio limeondolewa"
+
+msgid "Info requested"
+msgstr "Taarifa zimeombwa"
+
+msgid "Initiated"
+msgstr "Imeanzishwa"
+
+msgid "Inspected"
+msgstr "Imekaguliwa"
+
+msgid "Intent"
+msgstr "Ombi la malipo"
+
+msgid "Invalidated"
+msgstr "Imebatilishwa"
+
+msgid "Invitation"
+msgstr "Mwaliko"
+
+msgid "Invited"
+msgstr "Amealikwa"
+
+msgid "Issued"
+msgstr "Imetolewa"
+
+msgid "Jobs"
+msgstr "Kazi za mfumo"
+
+msgid "Ledger"
+msgstr "Daftari la fedha"
+
+msgid "Lift declined"
+msgstr "Kuondoa kumekataliwa"
+
+msgid "Local"
+msgstr "Ya ndani"
+
+msgid "Login"
+msgstr "Kuingia"
+
+msgid "Logout"
+msgstr "Kutoka"
+
+msgid "Manual payment"
+msgstr "Malipo ya kuhakikiwa"
+
+msgid "Marketing deposit"
+msgstr "Amana ya matangazo"
+
+msgid "Media replaced"
+msgstr "Picha au video imebadilishwa"
+
+msgid "Note added"
+msgstr "Dokezo limeongezwa"
+
+msgid "Password reset"
+msgstr "Kuweka upya nenosiri"
+
+msgid "Payment instructions"
+msgstr "Maelekezo ya malipo"
+
+msgid "Payment recorded"
+msgstr "Malipo yamerekodiwa"
+
+msgid "Payout"
+msgstr "Kutuma malipo"
+
+msgid "Permissions"
+msgstr "Ruhusa"
+
+msgid "Phone verification"
+msgstr "Uhakiki wa namba ya simu"
+
+msgid "Phone verified"
+msgstr "Namba ya simu imehakikiwa"
+
+msgid "Placed"
+msgstr "Imewekwa"
+
+msgid "Policy"
+msgstr "Sera"
+
+msgid "Posting"
+msgstr "Kuingiza kwenye daftari"
+
+msgid "Proposed"
+msgstr "Imependekezwa"
+
+msgid "Provisioned"
+msgstr "Ruhusa zimewekwa"
+
+msgid "Purged"
+msgstr "Imefutwa kwa sera ya uhifadhi"
+
+msgid "Recovery required"
+msgstr "Urejeshaji unahitajika"
+
+msgid "Registration"
+msgstr "Usajili"
+
+msgid "Reinstated"
+msgstr "Imerejeshwa"
+
+msgid "Reopen"
+msgstr "Fungua tena"
+
+msgid "Repeated"
+msgstr "Imerudiwa"
+
+msgid "Resubmitted"
+msgstr "Imewasilishwa tena"
+
+msgid "Resumed"
+msgstr "Imeendelezwa"
+
+msgid "Retried"
+msgstr "Imejaribiwa tena"
+
+msgid "Revealed"
+msgstr "Imeonyeshwa"
+
+msgid "Review approved"
+msgstr "Ukaguzi umeidhinishwa"
+
+msgid "Review started"
+msgstr "Ukaguzi umeanza"
+
+msgid "Role changed"
+msgstr "Jukumu limebadilishwa"
+
+msgid "Roles"
+msgstr "Majukumu"
+
+msgid "Rules"
+msgstr "Kanuni"
+
+msgid "Settlement"
+msgstr "Uthibitishaji wa malipo"
+
+msgid "Staff replied"
+msgstr "Mfanyakazi amejibu"
+
+msgid "Stored"
+msgstr "Imehifadhiwa"
+
+msgid "Subscription"
+msgstr "Usajili wa uanachama"
+
+msgid "Sync failed"
+msgstr "Usawazishaji umeshindwa"
+
+msgid "Throttled"
+msgstr "Imezuiwa kwa muda"
+
+msgid "Uncertain"
+msgstr "Matokeo hayajathibitishwa"
+
+msgid "Unpublished"
+msgstr "Uchapishaji umeondolewa"
+
+msgid "Update"
+msgstr "Sasisha"
+
+msgid "Username added"
+msgstr "Jina la mtumiaji limeongezwa"
+
+msgid "Invalid credentials"
+msgstr "Taarifa za kuingia si sahihi"
+
+msgid "Disabled account"
+msgstr "Akaunti imezimwa"
+
+msgid "Suspended account"
+msgstr "Akaunti imesimamishwa"
+
+msgid "Account not active"
+msgstr "Akaunti haijawezeshwa"

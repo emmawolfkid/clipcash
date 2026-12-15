@@ -76,6 +76,12 @@ def media(request, video_id):
     video, allowed = _video_for(request, video_id)
     if not allowed:
         return _refuse()
+    return stream_video(request, video)
+
+
+def stream_video(request, video):
+    """Stream only AFTER the caller has authorized this exact video and viewer."""
+    video_id = video.provider_video_id
     path = local_storage.provider().media_path(video_id)
     if not path.is_file():
         raise Http404

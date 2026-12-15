@@ -107,10 +107,13 @@ class ConsoleTestCase(RewardsTestCase):
 
 
 class OverviewTests(ConsoleTestCase):
-    def test_dashboard_has_cards_quick_actions_tasks_and_money(self):
+    def test_dashboard_prioritizes_work_and_keeps_financial_summary(self):
         page = self.client.get(OVERVIEW)
-        for marker in ('class="console-stats"', 'class="console-quick"', "Needs attention", "Money summary"):
+        for marker in ('class="console-stats"', "Needs attention", "Money summary", "Recent activity"):
             self.assertContains(page, marker)
+        self.assertNotContains(page, 'class="console-quick"')
+        self.assertNotContains(page, "Run ClipCash from here")
+        self.assertLess(page.content.index(b'id="tasks-title"'), page.content.index(b'class="console-stats"'))
         self.assertNotContains(page, "By area")  # The old technical tables moved to System health and reports.
 
     def test_attention_lists_real_open_work_with_working_links(self):
@@ -198,7 +201,7 @@ class WorkflowPageTests(ConsoleTestCase):
         self.assertContains(page, "Verified views")
         self.assertContains(page, "Demo rewards (simulated, not money)")
         self.assertContains(page, "TZS 100,000")
-        self.assertContains(page, "Spend: not applicable")
+        self.assertContains(page, "Ad delivery is not billed per impression or click.")
 
     def test_viewing_flags_read_as_words_but_filter_values_are_unchanged(self):
         page = self.client.get(console("viewing"))

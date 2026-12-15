@@ -4,6 +4,7 @@ from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.contrib.auth.forms import AdminUserCreationForm, UserChangeForm
 from django.contrib.auth.models import Group
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 
 from apps.audit.services import record_business_event
 
@@ -206,6 +207,22 @@ class UserAdmin(BaseUserAdmin):
         )
         super().delete_model(request, obj)
 
+    def save_related(self, request, form, formsets, change):
+        super().save_related(request, form, formsets, change)
+        fields = sorted(set(form.changed_data) & {"groups", "user_permissions"})
+        if fields:
+            record_business_event("authorization.permissions.changed", actor=request.user,
+                                  target=form.instance, metadata={"fields": fields})
+
+    def user_change_password(self, request, id, form_url=""):
+        with transaction.atomic():
+            response = super().user_change_password(request, id, form_url)
+            if request.method == "POST" and response.status_code == 302:
+                target = self.get_object(request, id)
+                if target is not None:
+                    record_business_event("auth.password.changed", actor=request.user, target=target)
+            return response
+
 
 admin.site.unregister(Group)
 
@@ -216,6 +233,12 @@ class GroupAdmin(BaseGroupAdmin):
 
     def has_module_permission(self, request):
         return request.user.is_superuser
+
+    def save_related(self, request, form, formsets, change):
+        super().save_related(request, form, formsets, change)
+        if form.changed_data:
+            record_business_event("authorization.permissions.changed", actor=request.user,
+                target=form.instance, metadata={"fields": sorted(form.changed_data)})
 
     def has_view_permission(self, request, obj=None):
         return request.user.is_superuser

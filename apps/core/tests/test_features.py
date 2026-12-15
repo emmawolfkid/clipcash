@@ -28,6 +28,7 @@ class FeatureFlagTests(TestCase):
                 "memberships": False,
                 "videos": False,
                 "advertisers": False,
+                "advertisement_delivery": False,
                 "real_money_rewards": False,
                 "live_payments": False,
                 "withdrawals": False,

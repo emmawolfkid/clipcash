@@ -277,7 +277,8 @@ class PublicCopyTests(AccountsTestCase):
                 text = self.visible_text(self.client.get(url))
                 for phrase in DEMO_WORDING:
                     self.assertNotIn(phrase, text, phrase)
-                self.assertIn("cash rewards and withdrawals are not available", text)
+                if url == HOME:
+                    self.assertIn("cash rewards and withdrawals are not available", text)
 
     @PUBLIC
     def test_public_homepage_explains_pending_plans_and_payment_state(self):

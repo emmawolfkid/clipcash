@@ -228,6 +228,15 @@ def can_stream(user, video):
         return False, "not_authenticated"
     if services.can_use_video_console(user):
         return True, "staff_preview"
+    if video.advertisement_only:
+        from apps.advertising import services as advertising
+        from apps.advertising.models import Advertisement
+        authorized = (advertising.can_manage_campaigns(user) or advertising.can_review_campaigns(user) or
+                      Advertisement.objects.filter(video=video,
+                          campaign__organization__in=advertising.organizations_for(user),
+                          campaign__organization__video_grants__video=video,
+                          campaign__organization__video_grants__revoked_at__isnull=True).exists())
+        return bool(authorized and video.is_playable), "advertisement_preview" if authorized else "unavailable"
     reason, _playback = services.playback_decision(user, video)
     return reason == "ok", reason
 

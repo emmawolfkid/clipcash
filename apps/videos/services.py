@@ -163,7 +163,7 @@ def _check_category(category):
         raise ValidationError({"category": _("Choose an active category.")})
 
 
-def create_video(actor, **values):
+def create_video(actor, *, advertisement_only=False, **values):
     _require(can_manage_videos, actor, "video.create")
     values = {k: v for k, v in values.items() if k in VIDEO_FIELDS}
     _check_category(values.get("category"))
@@ -174,7 +174,7 @@ def create_video(actor, **values):
         values.pop("duration_seconds", None)  # Comes from Bunny after processing.
     values["slug"] = values.get("slug") or slugify(values.get("title", ""))[:160]
     with transaction.atomic():
-        video = Video(provider=provider_code, created_by=actor, **values)
+        video = Video(provider=provider_code, created_by=actor, advertisement_only=advertisement_only, **values)
         if provider_code == Video.Provider.DEMO:
             # Clearly labelled sample record: no upload or processing happens.
             video.provider_video_id = get_provider("DEMO").create_video(video.title)
@@ -493,7 +493,7 @@ def delete_media(video_id):
 def library_queryset():
     """Videos members may browse: published, ready, active-or-no category."""
     qs = (Video.objects.select_related("category")
-          .filter(publication_status=PUB.PUBLISHED, processing_status=P.READY)
+          .filter(publication_status=PUB.PUBLISHED, processing_status=P.READY, advertisement_only=False)
           .filter(Q(category__isnull=True) | Q(category__is_active=True)))
     if not demo_allowed():
         qs = qs.exclude(provider=Video.Provider.DEMO)
@@ -518,7 +518,7 @@ def playback_decision(user, video):
     """(reason, None): "ok" or why this member may not play the video now (no provider call)."""
     if not features.is_enabled("videos"):
         return "feature_disabled", None
-    if not video.is_playable or (video.is_demo and not demo_allowed()):
+    if video.advertisement_only or not video.is_playable or (video.is_demo and not demo_allowed()):
         return "unavailable", None
     decision = check_access(user, entitlement=video.required_entitlement)
     if not decision:

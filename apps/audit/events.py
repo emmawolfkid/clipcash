@@ -77,10 +77,12 @@ EVENT_TYPES = {
         # Authentication (sign-in activity is security-kind: no business transaction).
         _event("auth.login.succeeded", Category.AUTHENTICATION, SECURITY, ["interface"]),
         _event("auth.login.failed", Category.AUTHENTICATION, SECURITY,
-               ["interface", "identifier_hash", "account_exists"]),
+               ["interface", "identifier_hash", "account_exists", "reason", "account_role", "account_category"]),
         _event("auth.login.throttled", Category.AUTHENTICATION, SECURITY,
                ["interface", "identifier_hash"]),
         _event("auth.logout", Category.AUTHENTICATION, SECURITY),
+        _event("auth.session.revoked", Category.AUTHENTICATION, BUSINESS, ["reference", "reason", "bulk"]),
+        _event("authorization.permissions.changed", Category.AUTHORIZATION, BUSINESS, ["fields"]),
         _event("auth.password_reset.requested", Category.AUTHENTICATION, SECURITY,
                ["identifier_hash", "throttled"]),
         _event("auth.password_reset.completed", Category.AUTHENTICATION, BUSINESS),
@@ -215,6 +217,9 @@ EVENT_TYPES = {
         _event("advertiser.video.revoked", Category.ADVERTISING, BUSINESS, ["video"]),
         _event("advertiser.action.denied", Category.ADVERTISING, SECURITY, ["action", "reason"]),
         _event("campaign.created", Category.ADVERTISING, BUSINESS, ["revision", "on_behalf"]),
+        *[_event(f"advertisement.{name}", Category.ADVERTISING, BUSINESS, ["from_status", "revision"])
+          for name in ("created", "updated", "media_replaced", "submit", "approve", "reject", "publish",
+                       "pause", "resume", "end", "archive", "reopen")],
         _event("campaign.updated", Category.ADVERTISING, BUSINESS, ["revision", "fields"]),
         *[_event(f"campaign.{name}", Category.ADVERTISING, BUSINESS, ["from_status", "revision", "reason"])
           for name in ("submitted", "withdrawn", "approved", "rejected", "activated", "paused", "resumed",

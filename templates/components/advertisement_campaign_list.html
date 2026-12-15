@@ -1,0 +1,5 @@
+{% load i18n %}
+<section class="workspace-section"><h2 class="workspace-section__title">{% translate "Advertisements" %}</h2>
+{% if campaign.kind == 'PROMOTIONAL' %}<p class="notice">{% translate "Publication saves an approved advertisement. Automatic member delivery is not enabled yet. Performance tracking is not available yet." %}</p>{% endif %}
+<ul class="list">{% for ad in campaign.advertisements.all %}<li class="list__item"><a href="{% if request.resolver_match.namespace == 'administration' %}{% url 'administration:advertisement' ad.pk %}{% else %}{% url 'advertising:advertisement' ad.pk %}{% endif %}">{{ ad.name }}</a> <span class="badge badge--{{ ad.status|lower }}">{{ ad.get_status_display }}</span></li>{% empty %}<li>{% translate "No advertisements match these filters." %}</li>{% endfor %}</ul>
+</section>

@@ -8,10 +8,20 @@ from apps.support import console as support
 
 from . import memberships as membership_console
 from . import views
+from .security import SecurityCentre, RevokeSession
+from apps.advertising.creative_views import AdvertisementView
+from apps.advertising.performance_views import PerformanceView
 
 app_name = "administration"
 
 urlpatterns = [
+    path("advertising-performance/", PerformanceView.as_view(), name="advertisement_performance"),
+    path("advertising-performance/export/", PerformanceView.as_view(export=True), name="advertisement_performance_export"),
+    path("advertisements/", AdvertisementView.as_view(), name="advertisements"),
+    path("advertisements/new/", AdvertisementView.as_view(page="create"), name="advertisement_create"),
+    path("advertisements/<uuid:pk>/", AdvertisementView.as_view(page="detail"), name="advertisement"),
+    path("advertisements/<uuid:pk>/edit/", AdvertisementView.as_view(page="edit"), name="advertisement_edit"),
+    path("advertisements/<uuid:pk>/picture/", AdvertisementView.as_view(page="media"), name="advertisement_media"),
     path("", views.OverviewView.as_view(), name="overview"),
     path("settings/", views.SettingsHubView.as_view(), name="settings"),
     path("health/", views.HealthView.as_view(), name="health"),
@@ -21,7 +31,13 @@ urlpatterns = [
     # PAY-LIVE-01D: suspend, reinstate, cancel or extend one of the member's memberships.
     path("members/<uuid:pk>/memberships/<uuid:subscription_id>/<str:action>/",
          membership_console.MembershipActionView.as_view(), name="member_membership_action"),
-    path("security/", views.SecurityView.as_view(), name="security"),
+    path("security/", SecurityCentre.as_view(), name="security"),
+    path("security/audit/", SecurityCentre.as_view(), {"tab":"audit"}, name="security_audit"),
+    path("security/accounts/<uuid:pk>/", SecurityCentre.as_view(), {"tab":"account"}, name="security_account"),
+    path("security/sessions/<uuid:pk>/revoke/", RevokeSession.as_view(), name="security_revoke"),
+    path("security/accounts/<uuid:pk>/revoke/", RevokeSession.as_view(), {"bulk":True}, name="security_revoke_all"),
+    path("security/<slug:tab>/export/", SecurityCentre.as_view(), {"export":True}, name="security_export"),
+    path("security/<slug:tab>/", SecurityCentre.as_view(), name="security_tab"),
     path("analytics/", reports.AnalyticsView.as_view(), name="analytics"),
     path("reports/", reports.ReportListView.as_view(), name="reports"),
     path("reports/<slug:slug>/", reports.ReportView.as_view(), name="report"),
@@ -39,6 +55,7 @@ urlpatterns = [
     path("categories/<uuid:pk>/", views.CategoryEditView.as_view(), name="category_edit"),
     path("advertisers/", views.AdvertiserQueueView.as_view(), name="advertisers"),
     path("advertisers/new/", views.ClientOrganizationCreateView.as_view(), name="advertiser_create"),
+    path("advertisers/<uuid:pk>/edit/", views.ClientOrganizationEditView.as_view(), name="advertiser_edit"),
     path("advertisers/<uuid:pk>/", views.AdvertiserReviewView.as_view(), name="advertiser_review"),
     path("campaigns/", views.CampaignQueueView.as_view(), name="campaigns"),
     path("campaigns/new/", views.StaffCampaignFormView.as_view(), name="campaign_create"),

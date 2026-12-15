@@ -3,7 +3,10 @@
 {% block console_content %}
 <div class="page-heading"><h1 class="page-title">{{ organization.display_name }}</h1>
 <span class="badge badge--{{ organization.verification_status|lower }}">{{ organization.get_verification_status_display }}</span>
-{% if can.campaign_manage and organization.verification_status != "REJECTED" and organization.verification_status != "SUSPENDED" %}<a class="button" href="{% url 'administration:campaign_create' %}?organization={{ organization.pk }}">{% translate "Create campaign for this advertiser" %}</a>{% endif %}</div>
+<div class="actions">{% if can.advertisement_performance %}<a class="button button--secondary" href="{% url 'administration:advertisement_performance' %}?advertiser={{ organization.pk }}">{% translate "Advertisement performance" %}</a>{% endif %}
+  {% if can_review %}<a class="button button--secondary" href="{% url 'administration:advertiser_edit' organization.pk %}">{% translate "Edit profile" %}</a>{% endif %}
+  {% if can.campaign_manage and organization.verification_status != "REJECTED" and organization.verification_status != "SUSPENDED" %}<a class="button" href="{% url 'administration:campaign_create' %}?organization={{ organization.pk }}">{% translate "Create campaign for this advertiser" %}</a>{% endif %}
+</div></div>
 <div class="console-split">
   <section>
     <h2 class="workspace-section__title">{% translate "Profile" %}</h2>
@@ -28,7 +31,7 @@
       <input type="hidden" name="expected_status" value="{{ organization.verification_status }}">
       <label for="reason">{% translate "Reason (required to reject or suspend; shown to the advertiser)" %}</label>
       <textarea id="reason" name="reason" rows="2" maxlength="300"></textarea>
-      <div class="actions">
+      <div class="actions">{% if can.advertisement_performance %}<a class="button button--secondary" href="{% url 'administration:advertisement_performance' %}?advertiser={{ organization.pk }}">{% translate "Advertisement performance" %}</a>{% endif %}
         {% if organization.verification_status == "PENDING" %}<button class="button" name="action" value="approve" type="submit">{% translate "Approve" %}</button>
         <button class="button button--secondary" name="action" value="reject" type="submit">{% translate "Reject" %}</button>{% endif %}
         {% if organization.verification_status == "APPROVED" %}<button class="button button--secondary" name="action" value="suspend" type="submit">{% translate "Suspend" %}</button>{% endif %}
@@ -61,6 +64,7 @@
 </section>
 {% endif %}
 <section class="workspace-section"><h2 class="workspace-section__title">{% translate "Campaigns" %}</h2>
+  <p><a href="{% url 'administration:advertisements' %}?q={{ organization.display_name|urlencode }}">{% translate "Advertisements" %}</a></p>
   {% include "components/campaign_report.html" %}
   {% if campaigns %}<ul class="list">{% for c in campaigns %}<li class="list__item"><a href="{% url 'administration:campaign_review' c.pk %}">{{ c.name }}</a> <span class="badge badge--{{ c.status|lower }}">{{ c.get_status_display }}</span></li>{% endfor %}</ul>{% endif %}
 </section>

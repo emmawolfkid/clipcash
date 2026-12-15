@@ -110,6 +110,8 @@ class SiteConfiguration(TimeStampedModel):
     memberships_enabled = models.BooleanField(_("membership features"), default=False)
     videos_enabled = models.BooleanField(_("video features"), default=False)
     advertisers_enabled = models.BooleanField(_("advertiser features"), default=False)
+    advertisement_delivery_enabled = models.BooleanField(_("automatic advertisement delivery"), default=False,
+        help_text=_("Show approved advertisements during ordinary member videos. Sponsored reward sessions remain separate."))
 
     # Optimistic concurrency: every successful update increments this.
     version = models.PositiveIntegerField(_("version"), default=1, editable=False)

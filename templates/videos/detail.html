@@ -1,5 +1,5 @@
 {% extends "members/layout.html" %}{% load static i18n %}
-{% block page_styles %}<link rel="stylesheet" href="{% static 'css/components/video-experience.css' %}"><link rel="stylesheet" href="{% static 'css/pages/videos/detail.css' %}">{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'css/components/video-experience.css' %}"><link rel="stylesheet" href="{% static 'css/pages/videos/detail.css' %}">{% if features.advertisement_delivery and features.advertisers %}<link rel="stylesheet" href="{% static 'css/components/advertisement-player.css' %}">{% endif %}{% endblock %}
 {% block title %}{{ video.title }}{% endblock %}
 {% block member_content %}
 <article class="video-detail video-experience">
@@ -8,7 +8,7 @@
   <div class="player" data-playback-loading="{% translate 'Loading video. If playback does not resume, use the player controls or reload this page.' %}" data-playback-error="{% translate 'Playback is unavailable. Use the player controls to retry, or reload this page to check access again.' %}">
     {% if playback and playback.kind == "iframe" %}
       <iframe class="player__frame" src="{{ playback.url }}" title="{{ video.title }}" loading="lazy"
-              allow="accelerometer; gyroscope; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+              allow="autoplay; accelerometer; gyroscope; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
     {% elif playback and playback.kind == "video" %}
       <video class="player__frame" src="{{ playback.url }}" controls preload="metadata" playsinline></video>
     {% elif playback %}
@@ -24,6 +24,7 @@
     {% endif %}
   </div>
   <p class="media-feedback" role="status" hidden></p>
+  {% if playback.kind == 'video' or playback.kind == 'iframe' %}{% if features.advertisement_delivery and features.advertisers %}{% include 'advertising/delivery_player.html' %}{% endif %}{% endif %}
   <section class="video-detail__info" aria-labelledby="video-about">
     <h2 class="video-detail__heading" id="video-about">{% translate "About this video" %}</h2>
     <p class="video-detail__meta">
@@ -39,4 +40,5 @@
   <ul class="links"><li><a href="{% url 'videos:library' %}">{% translate "Back to videos" %}</a></li></ul>
 </article>
 <script src="{% static 'js/media-feedback.js' %}" defer></script>
+{% if features.advertisement_delivery and features.advertisers %}<script src="{% static 'js/advertisement-player.js' %}" defer></script>{% endif %}
 {% endblock %}

@@ -5,6 +5,7 @@
     <a class="app-sidebar__brand" href="{% if organization %}{% url 'advertising:organization' organization.pk %}{% else %}{% url 'advertising:home' %}{% endif %}">{% include "components/wordmark.html" %}<span class="app-sidebar__tagline">{% translate "Advertiser workspace" %}</span></a>
     {% with url_name=request.resolver_match.url_name %}
     <nav id="member-menu" class="app-nav" aria-label="{% translate 'Advertiser menu' %}">
+      <ul class="app-nav__list"><li><a class="app-nav__link" href="{% url 'advertising:advertisements' %}">{% include "components/nav_icon.html" with icon="film" %}<span class="app-nav__label">{% translate "Advertisements" %}</span></a></li></ul>
       {% if organization %}
       <p class="app-nav__group app-nav__group--quiet" id="adv-nav-overview">{% translate "Overview" %}</p>
       <ul class="app-nav__list" aria-labelledby="adv-nav-overview">
@@ -17,7 +18,7 @@
         <li><a class="app-nav__link{% if tab == 'creatives' %} is-current{% endif %}"{% if tab == 'creatives' %} aria-current="page"{% endif %} href="{% url 'advertising:creatives' organization.pk %}">{% include "components/nav_icon.html" with icon="film" %}<span class="app-nav__label">{% translate "Video creatives" %}</span></a></li>
       </ul>
       <p class="app-nav__group app-nav__group--quiet" id="adv-nav-performance">{% translate "Performance" %}</p>
-      <ul class="app-nav__list" aria-labelledby="adv-nav-performance">
+      <ul class="app-nav__list" aria-labelledby="adv-nav-performance"><li><a class="app-nav__link{% if tab == 'performance' %} is-current{% endif %}" href="{% url 'advertising:performance' organization.pk %}">{% include "components/nav_icon.html" with icon="chart" %}<span class="app-nav__label">{% translate "Advertisement performance" %}</span></a></li>
         <li><a class="app-nav__link{% if tab == 'reports' %} is-current{% endif %}"{% if tab == 'reports' %} aria-current="page"{% endif %} href="{% url 'advertising:reports' organization.pk %}">{% include "components/nav_icon.html" with icon="activity" %}<span class="app-nav__label">{% translate "Reports" %}</span></a></li>
       </ul>
       <p class="app-nav__group app-nav__group--quiet" id="adv-nav-organization">{% translate "Organization" %}</p>

@@ -52,7 +52,6 @@ def _stats(user, can):
         approved = ManualMembershipPayment.objects.filter(status=ManualMembershipPayment.Status.APPROVED).aggregate(
             n=Count("id"), total=Sum("amount", default=0))
         stats.append({"label": _("Confirmed payments"), "value": f"{approved['n']:,}",
-                      "note": tzs(approved["total"]),
                       "url": _url("membership_payments", "?status=APPROVED") if can["membership_payments"] else ""})
     if can["withdrawal_requests"]:
         from apps.withdrawals.models import WithdrawalRequest

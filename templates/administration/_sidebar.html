@@ -15,7 +15,7 @@
         {% for section in group.sections %}
         <li class="console-nav__section{% if section.current %} is-current-section{% endif %}" data-console-section>
           {% if section.items|length == 1 %}{% with item=section.items.0 %}
-          <a class="app-nav__link{% if item.current %} is-current{% endif %}"{% if item.current %} aria-current="page"{% endif %} href="{{ item.url }}" data-search="{{ item.search }}">{% include "components/nav_icon.html" with icon=section.icon %}<span class="app-nav__label">{{ section.label }}</span>{% if section.key == "notifications" and unread_notifications %} <span class="badge badge--pending app-nav__count">{% if unread_notifications > 99 %}99+{% else %}{{ unread_notifications }}{% endif %}<span class="visually-hidden"> {% translate "unread" %}</span></span>{% endif %}</a>
+          <a class="app-nav__link{% if item.current %} is-current{% endif %}"{% if item.current %} aria-current="page"{% endif %} href="{{ item.url }}" data-search="{{ item.search }}">{% include "components/nav_icon.html" with icon=section.icon %}<span class="app-nav__label">{{ item.label }}</span>{% if section.key == "notifications" and unread_notifications %} <span class="badge badge--pending app-nav__count">{% if unread_notifications > 99 %}99+{% else %}{{ unread_notifications }}{% endif %}<span class="visually-hidden"> {% translate "unread" %}</span></span>{% endif %}</a>
           {% endwith %}{% else %}
           <details class="console-nav__details"{% if section.open %} open{% endif %}>
             <summary class="app-nav__link console-nav__summary{% if section.current %} is-current-parent{% endif %}">{% include "components/nav_icon.html" with icon=section.icon %}<span class="app-nav__label">{{ section.label }}</span><span class="console-nav__chevron">{% include "components/nav_icon.html" with icon="chevron" %}</span></summary>
@@ -23,7 +23,7 @@
               {% for item in section.items %}<li><a class="console-nav__page{% if item.current %} is-current{% endif %}"{% if item.current %} aria-current="page"{% endif %} href="{{ item.url }}" data-search="{{ item.search }}">{{ item.label }}</a></li>{% endfor %}
             </ul>
           </details>
-          <a class="app-nav__link console-nav__rail-link{% if section.current %} is-current{% endif %}" href="{{ section.url }}" tabindex="-1" aria-hidden="true">{% include "components/nav_icon.html" with icon=section.icon %}<span class="app-nav__label">{{ section.label }}</span></a>
+          <a class="app-nav__link console-nav__rail-link{% if section.current %} is-current{% endif %}" href="{{ section.url }}" tabindex="-1" aria-hidden="true">{% include "components/nav_icon.html" with icon=section.icon %}<span class="app-nav__label">{% if section.items|length == 1 %}{{ section.items.0.label }}{% else %}{{ section.label }}{% endif %}</span></a>
           {% endif %}
         </li>
         {% endfor %}

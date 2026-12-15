@@ -7,7 +7,7 @@
 /* ---- Top bar ------------------------------------------------------------------------------ */
 .portal .portal-header { position: sticky; top: 0; z-index: 40; background: var(--portal-navy); color: var(--nav-text); box-shadow: 0 1px 0 rgb(255 255 255 / 6%); }
 .portal-header__inner { display: flex; align-items: center; gap: var(--space-3); height: var(--portal-header-height); padding-inline: var(--space-5) var(--space-6); }
-.portal-header__toggle { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; color: var(--nav-text); background: transparent; border: 0; border-radius: var(--radius-sm); cursor: pointer; }
+.portal-header__toggle { display: inline-grid; flex: none; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; color: var(--nav-text); background: transparent; border: 0; border-radius: var(--radius-sm); cursor: pointer; }
 .portal-header__toggle:hover { background: rgb(255 255 255 / 8%); }
 .portal-header__brand { display: none; text-decoration: none; }
 .portal-header__brand .wordmark { font-size: 1.25rem; }
@@ -111,6 +111,8 @@
 @media (max-width: 63.99rem) {
   .portal-header__inner { gap: var(--space-2); padding-inline: var(--space-3) var(--space-4); }
   .portal-header__brand { display: inline-flex; }
+  .portal-header .profile-menu__trigger { min-width: var(--touch-target); }
+  .portal-header .language-form select { min-height: var(--touch-target); }
   .portal .app-shell--portal { padding: var(--space-5) var(--space-5) var(--space-6); }
   /* Without JavaScript the menu simply sits above the content. */
   .portal:not(.nav-enhanced) .app-shell--portal .app-sidebar { margin-bottom: var(--space-4); border-radius: var(--portal-radius); padding-top: var(--space-2); }

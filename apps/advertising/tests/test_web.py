@@ -137,7 +137,7 @@ class AdvertiserFlowTests(AdvertisingTestCase):
         # Phase 14-C: real verified-view figures (none yet), and no invented spend.
         self.assertEqual(report["viewing"]["verified"]["value"], 0)
         self.assertNotContains(page, "not available yet")
-        self.assertContains(page, "Spend: not applicable")
+        self.assertContains(page, "Ad delivery is not billed per impression or click.")
         self.assertNotContains(page, "Rival draft")
 
     def test_list_search_filter_and_pagination(self):
