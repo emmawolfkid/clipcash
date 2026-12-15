@@ -10,6 +10,7 @@ from django.utils.decorators import method_decorator
 from django.utils.translation import gettext_lazy as _
 from django.views import View
 
+from apps.core import features
 from apps.core.features import feature_required
 
 from . import services
@@ -80,9 +81,15 @@ class LibraryView(View):
         page = Paginator(videos.order_by("-published_at", "title"), settings.VIDEO_LIBRARY_PAGE_SIZE).get_page(
             request.GET.get("page"))
         _with_thumbnails(page.object_list)
+        sponsored_offers = []
+        if features.is_enabled("advertisers"):
+            from apps.viewing import services as viewing
+
+            sponsored_offers = viewing.with_thumbnails(
+                [offer for offer in viewing.campaign_offers(request.user) if not offer["locked"]])
         return render(request, self.template_name, {
             "categories": categories, "category": category, "query": query, "page": page,
-            "videos": page.object_list, "nav": "videos",
+            "videos": page.object_list, "sponsored_offers": sponsored_offers, "nav": "videos",
         })
 
 

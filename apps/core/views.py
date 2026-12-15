@@ -107,3 +107,30 @@ class MemberActivityView(VerifiedAccountRequiredMixin, TemplateView):
         context.update({"nav": "activity", "activity": member_activity(self.request.user),
                         "breadcrumbs": [("Dashboard", "dashboard")]})
         return context
+
+
+class MemberTransactionsView(VerifiedAccountRequiredMixin, TemplateView):
+    """One member destination, with each financial record type kept distinct."""
+    template_name = "members/transactions.html"
+
+    def get_context_data(self, **kwargs):
+        from apps.memberships.models import Subscription
+        from apps.payments.models import ManualMembershipPayment
+        from apps.viewing import services as viewing
+        from apps.wallets import wallet_services
+        from apps.wallets.models import Wallet
+        from apps.withdrawals.models import WithdrawalRequest
+
+        user = self.request.user
+        wallet = Wallet.objects.filter(member=user).first()
+        context = super().get_context_data(**kwargs)
+        manual = (ManualMembershipPayment.objects.filter(member=user).order_by("-created_at")[:20])
+        context.update({
+            "nav": "transactions",
+            "wallet_transactions": wallet_services.history(wallet)[:30] if wallet else [],
+            "payments": manual,
+            "subscriptions": Subscription.objects.filter(member=user).order_by("-updated_at")[:15],
+            "withdrawals": WithdrawalRequest.objects.filter(member=user).order_by("-created_at")[:20],
+            "viewing_history": viewing.member_history(user)[:20],
+        })
+        return context

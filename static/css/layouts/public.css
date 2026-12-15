@@ -18,6 +18,8 @@
 }
 
 .site-header {
+  position: relative;
+  z-index: 20;
   border-bottom: 1px solid var(--border);
   background: var(--nav-bg);
   color: var(--nav-text);
@@ -31,8 +33,8 @@
   align-items: center;
   justify-content: space-between;
   max-width: var(--layout-max);
-  padding: var(--space-4) var(--gutter);
-  gap: var(--space-4);
+  padding: var(--space-3) var(--gutter);
+  gap: var(--space-3);
 }
 
 .brand {
@@ -60,6 +62,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-4);
+  min-width: 0;
+  flex: 1 1 16rem;
 }
 
 .site-nav .button--link {
@@ -192,10 +196,7 @@
 }
 
 /* UI-02 shell controls, shared by public, member, advertiser and console layouts. */
-.nav-icon { width: 1.25rem; height: 1.25rem; flex: none; vertical-align: middle; }
-.site-header { position: relative; z-index: 20; }
-.site-header__inner { gap: var(--space-3); padding-block: var(--space-3); }
-.site-nav { min-width: 0; flex: 1 1 16rem; }
+.nav-icon { width: 1.25rem; height: 1.25rem; flex: 0 0 1.25rem; vertical-align: middle; }
 .header-tools { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-3); min-width: 0; margin-inline-start: auto; }
 .header-tools .language-form { gap: var(--space-2); }
 .header-tools select { max-width: 9rem; font-size: var(--text-sm); }
@@ -228,8 +229,8 @@
   .nav-enhanced:not(.has-sidebar) .site-nav:not(.is-collapsed),
   .nav-enhanced .app-sidebar:not(.is-collapsed) {
     position: fixed; z-index: 100; inset-block: 0; inset-inline-start: 0;
-    width: min(19rem, calc(100vw - 2rem)); height: 100vh; height: 100dvh;
-    max-height: 100vh; max-height: 100dvh; margin: 0; padding: var(--space-4);
+    width: min(19rem, calc(100vw - 2rem)); height: 100dvh;
+    max-height: 100dvh; margin: 0; padding: var(--space-4);
     border: 0; border-radius: 0; background: var(--nav-bg); color: var(--nav-text);
     overflow-y: auto; overscroll-behavior: contain; display: block;
   }
@@ -238,7 +239,6 @@
   .nav-enhanced .site-nav > a { display: flex; margin-bottom: var(--space-2); }
   .nav-enhanced .site-nav > .site-nav__duplicate { display: none; }
   .nav-enhanced .site-nav.is-collapsed { display: none; }
-  .app-shell { min-width: 0; }
 }
 @media (max-width: 30rem) {
   .site-header__inner .brand-block { flex: 1 1 auto; }

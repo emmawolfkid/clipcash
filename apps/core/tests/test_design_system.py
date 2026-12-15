@@ -40,8 +40,9 @@ class DesignSystemTests(SimpleTestCase):
         html = render_to_string("notifications/inbox.html", context)
         self.assertEqual(html.count('id="content"'), 1)
         self.assertEqual(html.count('id="member-menu"'), 1)
-        self.assertIn('aria-current="page" href="/notifications/"', html)
         self.assertIn('action="/notifications/read-all/"', html)
+        self.assertIn('href="/dashboard/transactions/"', html)
+        self.assertIn('href="/accounts/"', html)
         self.assertEqual(html.count('src="/static/js/member-nav.js"'), 1)
 
     def test_membership_shell_for_member_and_public_browsing(self):
@@ -56,7 +57,7 @@ class DesignSystemTests(SimpleTestCase):
                 html = render_to_string(f"memberships/{template}.html", context)
                 self.assertEqual(html.count('id="content"'), 1)
                 self.assertIn('id="member-menu"', html)
-                self.assertIn('aria-current="page" href="/memberships/mine/"', html)
+                self.assertIn('href="/accounts/"', html)
         html = render_to_string("memberships/plan_list.html", self.context("/memberships/"))
         self.assertNotIn('id="member-menu"', html)
         # PAY-LIVE-01C: without a purchase state the notice falls back to "not open" (safe default).

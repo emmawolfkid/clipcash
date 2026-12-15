@@ -118,12 +118,6 @@ class EndToEndAcceptanceTests(ManualPaymentTestCase):
         self.assertEqual(self.playback(member), "no_membership")
         self.assertFalse(JournalEntry.objects.exists())
 
-        # Another member cannot reuse the same reference.
-        other = make_user("other@example.com")
-        with self.assertRaises(Exception):
-            manual.submit_claim(other, memberships.choose_plan(other, plan), amount=25_000,
-                                payer_phone="0781234568", transaction_reference=FICTIONAL_REFERENCE)
-
         # --- Unauthorized staff and the member cannot decide -------------------------------------
         review = reverse("administration:membership_payment", args=[first.pk])
         approve = {"action": "approve", "verified_reference": FICTIONAL_REFERENCE,
@@ -152,6 +146,18 @@ class EndToEndAcceptanceTests(ManualPaymentTestCase):
         self.client.post(review, approve)  # Repeated approval: no effect.
         second.refresh_from_db()
         self.assertEqual(second.status, "APPROVED")
+
+        # A second claim cannot be activated with the already-used provider transaction ID.
+        other = make_user("other@example.com")
+        other_subscription = memberships.choose_plan(other, plan)
+        other_claim, _ = manual.submit_claim(other, other_subscription, amount=25_000,
+                                             payer_phone="0781234568", payer_name="Juma Agent")
+        other_review = reverse("administration:membership_payment", args=[other_claim.pk])
+        duplicate = self.client.post(other_review, approve)
+        self.assertContains(duplicate, "already used by another membership payment", status_code=400)
+        other_claim.refresh_from_db()
+        self.assertEqual(other_claim.status, "PENDING_VERIFICATION")
+        self.assertEqual(JournalEntry.objects.count(), 1)
 
         subscription = Subscription.objects.get(pk=pending.pk)
         self.assertEqual((subscription.status, subscription.activation_source, subscription.amount_paid),

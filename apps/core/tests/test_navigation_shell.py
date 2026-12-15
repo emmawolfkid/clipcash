@@ -1,6 +1,6 @@
 """UI-02 shell contracts; no application database is needed."""
 from django.template.loader import render_to_string
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, override_settings
 from django.utils import translation
 from .test_design_system import DesignSystemTests
 from .test_public_auth_ui import Elements
@@ -13,28 +13,26 @@ class NavigationShellTests(SimpleTestCase):
         context.update(extra)
         return context
 
-    def test_member_active_link_icons_and_supported_routes(self):
-        cases = [('dashboard', '/dashboard/'), ('activity', '/dashboard/activity/'),
-                 ('videos', '/videos/'), ('watch', '/watch/'), ('rewards', '/rewards/'),
-                 ('membership', '/memberships/mine/'), ('payments', '/payments/'),
-                 ('wallet', '/wallet/'), ('withdrawals', '/withdrawals/'),
-                 ('notifications', '/notifications/'), ('support', '/support/'),
-                 ('profile', '/accounts/'), ('referrals', '/referrals/')]
+    def test_member_primary_navigation_has_four_destinations_on_both_layouts(self):
+        cases = [('dashboard', '/dashboard/'), ('videos', '/videos/'),
+                 ('transactions', '/dashboard/transactions/'), ('profile', '/accounts/')]
         for nav, target in cases:
             with self.subTest(nav=nav):
                 html = render_to_string('components/member_sidebar.html', self.context(nav=nav, sandbox_payments=True))
                 current = [a for tag, a in Elements(html).items if tag == 'a' and a.get('aria-current') == 'page']
-                self.assertEqual([a['href'] for a in current], [target])
-                self.assertIn('href="/referrals/"', html)  # REF-01
-                self.assertEqual(html.count('class="nav-icon"'), 14)
+                self.assertEqual([a['href'] for a in current], [target, target])
+                self.assertEqual(html.count('class="member-bottom-nav__link'), 4)
+                self.assertEqual(html.count('class="app-nav__link'), 4)
                 self.assertIn('data-nav-close', html)
 
-    def test_disabled_features_remove_destinations(self):
+    def test_four_primary_destinations_are_stable_when_features_are_disabled(self):
         context = self.context(features={}, sandbox_payments=False)
         html = render_to_string('components/member_sidebar.html', context)
-        for route in ('/videos/', '/watch/', '/rewards/', '/memberships/mine/', '/payments/'):
+        for route in ('/dashboard/', '/videos/', '/dashboard/transactions/', '/accounts/'):
+            self.assertIn('href="' + route + '"', html)
+        for route in ('/watch/', '/rewards/', '/memberships/mine/', '/payments/', '/wallet/',
+                      '/withdrawals/', '/notifications/', '/support/', '/referrals/'):
             self.assertNotIn('href="' + route + '"', html)
-        self.assertIn('href="/wallet/"', html)
 
     def test_advertise_is_removed_from_member_sidebar_only(self):
         for language, label in (('en', 'Advertise'), ('sw', 'Tangaza')):
@@ -55,10 +53,11 @@ class NavigationShellTests(SimpleTestCase):
                 )
                 self.assertIn('href="/manage/advertisers/"', console)
 
+    @override_settings(SIMULATION_TOOLS_VISIBLE=True)
     def test_console_capabilities_keep_every_existing_destination(self):
         capabilities = ['members','plans','membership_payments','payment_instructions','support',
                         'advertisers','campaigns','videos','categories','viewing','rewards','payments','security',
-                        'wallets','withdrawals','reports','analytics','settings','audit']
+                        'wallets','withdrawals','reports','analytics','settings','audit','staff','operations']
         context = self.context('/manage/', can=dict.fromkeys(capabilities, True), nav='payments')
         html = render_to_string('administration/layout.html', context)
         for route in ['members','plans','membership-payments','membership-payments/instructions','support',

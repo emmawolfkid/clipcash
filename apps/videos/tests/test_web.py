@@ -148,14 +148,15 @@ class DashboardTests(VideoTestCase):
         self.assertEqual(self.client.get(reverse("dashboard")).status_code, 302)
         self.client.force_login(self.member)
         response = self.client.get(reverse("dashboard"))
-        # PAY-LIVE-01B: no membership, so no video titles; a way to the plans instead.
+        # PAY-LIVE-01B: no membership, so no video titles. Payments are closed in this deployment.
         self.assertNotContains(response, "Latest clip")
-        self.assertContains(response, "Videos are available to members with an active membership.")
-        self.assertContains(response, "You do not have an active membership")
+        self.assertContains(response, "Choose a membership to watch library videos.")
+        self.assertContains(response, "Membership activation is not available yet")
+        self.assertContains(response, "Membership payments are not open yet")
         # Phases 06-10 replaced every Coming-soon item; real money is still described as unavailable.
         self.assertContains(response, "Real rewards are not available yet")
         # Advertisements became "Sponsored videos" in Phase 06 (shown when advertisers are enabled).
-        for label in ("Rewards", "Wallet", "Withdrawals"):
+        for label in ("Available balance", "Earnings today", "Verified videos today", "Withdrawals"):
             self.assertContains(response, label)
         self.assertNotContains(response, "TZS 0")  # No invented balances.
         self.assertNotContains(response, reverse("administration:overview"))

@@ -26,6 +26,7 @@ DEMO_EMAIL = "demo@example.com"
 DEMO = override_settings(RESTRICTED_DEMO_MODE=True, DEMO_EMAIL_VERIFICATION_OPTIONAL=True,
                          DEMO_ACCOUNTS=[DEMO_EMAIL], PAYMENTS_MODE="disabled", PAYMENTS_SANDBOX_ALLOWED=False)
 NOTICE = "Restricted demonstration account."
+BANNER_NOTICE = "Restricted demonstration"
 
 
 @DEMO
@@ -78,7 +79,7 @@ class OpenWorkflowTests(DemoWorkflowTestCase):
         for url, hidden_action in pages.items():
             with self.subTest(url=url):
                 page = self.client.get(url)
-                self.assertContains(page, NOTICE)
+                self.assertContains(page, BANNER_NOTICE)
                 if hidden_action:
                     self.assertNotContains(page, hidden_action)
 

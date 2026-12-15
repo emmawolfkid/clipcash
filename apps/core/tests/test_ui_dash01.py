@@ -71,17 +71,15 @@ class PortalShellTests(SimpleTestCase):
     def test_sidebar_groups_order_and_unread_count(self):
         html = render_to_string("components/member_sidebar.html", self.context("/dashboard/", sandbox_payments=False,
                                                                                unread_notifications=105))
-        order = ["/dashboard/", "/videos/", "/watch/", "/dashboard/activity/", "/rewards/", "/memberships/mine/",
-                 "/wallet/", "/withdrawals/", "/referrals/", "/notifications/", "/support/",
-                 "/accounts/"]
+        order = ["/dashboard/", "/videos/", "/dashboard/transactions/", "/accounts/"]
         positions = [html.index(f'href="{route}"') for route in order]
         self.assertEqual(positions, sorted(positions))
-        self.assertEqual(html.count('class="app-nav__list"'), 3)
-        self.assertIn(">99+<", html)
-        self.assertIn("Settings", html)
-        self.assertIn('href="/referrals/"', html)  # REF-01: the referral programme exists now.
-        # Every visible label is a real element (it doubles as the collapsed tooltip).
-        self.assertEqual(html.count('class="app-nav__label"'), 13)
+        self.assertEqual(html.count('class="app-nav__list"'), 1)
+        self.assertEqual(html.count('class="member-bottom-nav__link'), 4)
+        self.assertEqual(html.count('class="app-nav__label"'), 4)
+        for removed in ('/watch/', '/rewards/', '/memberships/mine/', '/wallet/', '/withdrawals/',
+                        '/referrals/', '/notifications/', '/support/'):
+            self.assertNotIn(f'href="{removed}"', html)
 
 
 class DashboardRedesignTests(SimpleTestCase):
@@ -103,43 +101,38 @@ class DashboardRedesignTests(SimpleTestCase):
 
     def test_reference_sections_render_in_order(self):
         html = self.render()
-        sections = ['class="dashboard-welcome"', 'class="dashboard-summary"', 'class="dashboard-quick"',
-                    'class="dashboard-columns"', 'class="panel dashboard-videos"', 'class="panel dashboard-activity"',
-                    'class="panel dashboard-plans"', 'class="dashboard-lower"', 'class="dashboard-how"']
+        sections = ['class="dashboard-welcome"', 'class="dashboard-summary"', 'aria-labelledby="home-videos"',
+                    'aria-labelledby="payout-types"']
         positions = [html.index(marker) for marker in sections if marker in html]
         self.assertEqual(positions, sorted(positions))
-        self.assertIn("/static/js/member-dashboard.js", html)
-        self.assertIn("/static/images/dashboard/welcome-phone.svg", html)
         self.assertNotIn(" style=", html)
 
     def test_cards_show_real_values_and_honest_unavailable_states(self):
         html = self.render()
-        self.assertIn("Welcome back, Member", html)
+        self.assertIn("Welcome, Member", html)
+        self.assertIn("Available balance", html)
+        self.assertIn("Earnings today", html)
         self.assertIn("TZS 711", html)
-        self.assertIn('data-balance-toggle aria-pressed="false" hidden', html)
-        self.assertIn("Verified today", html)
+        self.assertIn("Verified videos today", html)
         self.assertIn(">2<", html)
-        self.assertIn("Withdrawal information", html)
-        self.assertNotIn("Withdraw now", html)
-        self.assertIn("Review verified activity", html)
-        self.assertIn("Check withdrawal availability", html)
+        self.assertIn("Payout destinations", html)
+        self.assertIn("View withdrawal options", html)
         self.assertNotIn("Collect your rewards", html)
         for sample in ("24,500", "1,440", "Silas", "CC204589", "TSh 30", "Pata Pesa"):
             self.assertNotIn(sample, html)
 
     def test_current_plan_is_marked_and_others_link_to_details(self):
+        # SIM-04 keeps plan selection behind Account and the membership route; it is not a Home card.
         html = self.render()
-        silver = html.split('plan-tier--2 is-current', 1)[1].split('class="plan-tier ', 1)[0]
-        self.assertIn('<span class="plan-tier__state">Current</span>', silver)
-        self.assertNotIn("/memberships/plans/silver/", html)
-        self.assertIn('href="/memberships/plans/starter/"', html)
-        self.assertNotIn("/choose/", html)
+        self.assertNotIn("Starter", html)
+        self.assertNotIn("plan-tier", html)
+        self.assertNotIn("Choose a plan", html)
 
     def test_referral_has_no_link_and_a_disabled_share_button(self):
+        # SIM-04 removes referral as a primary member destination.
         html = self.render()
-        referral = html.split('class="panel dashboard-referral"', 1)[1].split("</section>", 1)[0]
-        self.assertIn("disabled", referral)
-        self.assertNotIn("href=", referral)
+        self.assertNotIn('href="/referrals/', html)
+        self.assertNotIn("Share my link", html)
         self.assertNotIn("clipcash.co.tz/ref", html)
 
     def test_withdrawal_methods_come_from_supported_destinations(self):
@@ -155,24 +148,23 @@ class DashboardRedesignTests(SimpleTestCase):
         context["summary"]["withdrawals"]["available"] = True
         context["features"]["withdrawals"] = True
         html = self.render(context)
-        self.assertIn("Withdraw now", html)
-        self.assertNotIn("Check withdrawal availability", html)
+        self.assertIn("Withdraw", html)
+        self.assertNotIn("View withdrawal options", html)
 
     def test_carousel_controls_only_for_several_videos(self):
         context = self.context()
         video = {"slug": "one", "title": "One", "duration_display": "1:35"}
         context.update(recent_videos=[video])
-        self.assertNotIn("data-carousel-dots", self.render(context))
+        self.assertIn('href="/videos/one/"', self.render(context))
         context.update(recent_videos=[video, {**video, "slug": "two", "title": "Two"}])
         html = self.render(context)
-        self.assertEqual(html.count("data-carousel-dot="), 2)
         self.assertIn('href="/videos/two/"', html)
         self.assertIn("1:35", html)
 
     def test_swahili_dashboard(self):
         html = self.render(language="sw")
-        for text in ("Karibu tena, Member", "Salio lako", "Video zilizotazamwa", "Zilizothibitishwa leo",
-                     "Vifurushi vya uanachama", "Chagua", "Mipangilio", "Kunja menyu ya pembeni"):
+        for text in ("Karibu, Member", "Salio linalopatikana", "Mapato ya leo",
+                     "Video zilizothibitishwa leo", "Njia za kupokea malipo"):
             self.assertIn(text, html)
         self.assertIn("TZS 711", html)
 

@@ -127,9 +127,9 @@ class NewMemberJourneyTests(AccountsTestCase):
         response = self.client.post(LOGIN, {"username": "asha@example.com", "password": NEW_PASSWORD})
         self.assertRedirects(response, reverse("memberships:plans"))
         dashboard = self.client.get(DASHBOARD)
-        self.assertContains(dashboard, "Next step: choose a membership")
-        self.assertContains(dashboard, f'href="{reverse("memberships:plans")}"')
-        self.assertContains(dashboard, "stays pending until it is activated")
+        self.assertContains(dashboard, "Membership activation is not available yet")
+        self.assertContains(dashboard, "Membership payments are not open yet")
+        self.assertNotContains(dashboard, f'href="{reverse("memberships:plans")}"')
         for phrase in ("Demo rewards and sandbox payments",):
             self.assertNotContains(dashboard, phrase)
 
@@ -247,7 +247,7 @@ class SignInAndStaffAccessTests(AccountsTestCase):
     def test_administrator_signs_in_and_reaches_the_console(self):
         make_user("root@example.com", role=User.Role.SUPER_ADMIN)
         self.assertRedirects(self.client.post(LOGIN, {"username": "root@example.com", "password": PASSWORD}),
-                             DASHBOARD)
+                             CONSOLE)
         self.assertEqual(self.client.get(CONSOLE).status_code, 200)
 
     def test_regular_member_is_denied_staff_pages(self):

@@ -88,7 +88,8 @@ class PlanListView(ListView):
         plans = context.get("plans", ())
         return {**context, **payment_context(),
                 "eligible_plan_count": len(plans),
-                "current_plan_id": current.plan_id if current else None}
+                "current_plan_id": current.plan_id if current else None,
+                "nav": "profile" if user.is_authenticated else ""}
 
 
 @method_decorator(feature_required("memberships"), name="dispatch")
@@ -109,7 +110,8 @@ class PlanDetailView(DetailView):
         return {**super().get_context_data(**kwargs), **payment_context(),
                 "entitlement_labels": [label(code) for code in plan.entitlements],
                 # PRD-01: members without a verified contact are offered to add an email instead.
-                "email_change_available": user.is_authenticated and email_change_available(user)}
+                "email_change_available": user.is_authenticated and email_change_available(user),
+                "nav": "profile" if user.is_authenticated else ""}
 
 
 @method_decorator(feature_required("memberships"), name="dispatch")
@@ -159,6 +161,7 @@ class MyMembershipView(VerifiedAccountRequiredMixin, TemplateView):
             renewal_opens = current.expires_at - timedelta(days=settings.MEMBERSHIPS_RENEWAL_WINDOW_DAYS)
         return {
             **super().get_context_data(**kwargs), **payment_context(),
+            "nav": "profile",
             "current": current, "queued": queued, "pending": pending,
             "pending_payment": manual_payment_state(pending),
             "history": mine.order_by("-created_at")[:50],
@@ -179,6 +182,7 @@ class SubscriptionDetailView(VerifiedAccountRequiredMixin, DetailView):
     def get_context_data(self, **kwargs):
         pending = self.object if self.object.status == Subscription.Status.PENDING else None
         return {**super().get_context_data(**kwargs), **payment_context(),
+                "nav": "profile",
                 "pending_payment": manual_payment_state(pending),
                 "entitlement_labels": [label(code) for code in self.object.entitlements]}
 

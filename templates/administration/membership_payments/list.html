@@ -41,7 +41,7 @@
       {% if c.member.get_full_name %}<span class="cell-meta">{{ c.member.sign_in_identifier }}</span>{% endif %}
       <span class="cell-meta cell-meta--narrow"><strong class="financial-amount">{{ c.amount|tzs }}</strong> · {{ c.plan_name }} · {{ c.created_at|date:"SHORT_DATE_FORMAT" }}</span></td>
     <td class="col-optional">{{ c.plan_name }}</td>
-    <td class="table__numeric col-optional"><span class="financial-amount">{{ c.amount|tzs }}</span>{% if c.transaction_reference %}<span class="cell-meta payment-queue__ref"><span class="visually-hidden">{% translate "Transaction ID" %} </span><code>{{ c.transaction_reference }}</code></span>{% endif %}</td>
+    <td class="table__numeric col-optional"><span class="financial-amount">{{ c.amount|tzs }}</span>{% if c.payer_name %}<span class="cell-meta">{{ c.payer_name }}</span>{% elif c.payer_phone %}<span class="cell-meta">{{ c.payer_phone }}</span>{% endif %}{% if c.transaction_reference %}<span class="cell-meta payment-queue__ref"><span class="visually-hidden">{% translate "Transaction ID" %} </span><code>{{ c.transaction_reference }}</code></span>{% endif %}</td>
     <td class="col-optional">{{ c.created_at|date:"SHORT_DATETIME_FORMAT" }}</td>
     {% if status == "all" %}<td><span class="badge badge--{{ c.status|lower }}">{{ c.get_status_display }}</span></td>{% endif %}
     <td class="payment-queue__action"><a class="button{% if c.status != 'PENDING_VERIFICATION' %} button--secondary{% endif %}" href="{% url 'administration:membership_payment' c.pk %}">{% if c.status == "PENDING_VERIFICATION" %}{% translate "Review" %}{% else %}{% translate "View" %}{% endif %}<span class="visually-hidden"> {{ c.reference }}</span></a></td>

@@ -48,6 +48,7 @@ class DashboardSummary:
     payments: dict = field(default_factory=dict)
     referrals: dict = field(default_factory=dict)
     activity: list = field(default_factory=list)
+    earnings_today: int = 0
 
 
 def _membership(user):
@@ -124,7 +125,19 @@ def _wallet(user):
     eligibility = wallet_services.wallet_eligibility(user)
     wallet = wallet_services.wallet_for(user)
     balances = wallet_services.balances(wallet) if wallet else None  # Ledger projection only.
-    return {"eligible": eligibility == "ok", "eligibility": eligibility, "wallet": wallet, "balances": balances}
+    earnings_today = 0
+    if wallet and features.is_enabled("real_money_rewards"):
+        from django.db.models import Sum
+        from django.utils import timezone
+        from apps.wallets.models import WalletTransaction
+
+        today = timezone.localtime().replace(hour=0, minute=0, second=0, microsecond=0)
+        earnings_today = (WalletTransaction.objects.filter(
+            wallet=wallet, category=WalletTransaction.Category.REWARD_CREDIT,
+            direction=WalletTransaction.Direction.IN, created_at__gte=today,
+        ).aggregate(total=Sum("amount"))["total"] or 0)
+    return {"eligible": eligibility == "ok", "eligibility": eligibility, "wallet": wallet, "balances": balances,
+            "earnings_today": earnings_today}
 
 
 def _withdrawals(user):

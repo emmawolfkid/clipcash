@@ -1,0 +1,21 @@
+{% extends "public/layout.html" %}{% load static i18n %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'css/components/video-experience.css' %}"><link rel="stylesheet" href="{% static 'css/pages/videos/detail.css' %}">{% endblock %}
+{% block title %}{{ video.title }}{% endblock %}
+{% block main %}
+<main id="content" class="site-main video-detail video-experience" tabindex="-1">
+  {% include "components/messages.html" %}
+  <article>
+    <p><a href="{% url 'home' %}">{% translate "Back to videos" %}</a></p>
+    <header class="video-heading"><span class="video-heading__icon" aria-hidden="true">&#9654;</span><div><h1 class="page-title">{{ video.title }}</h1><p>{% translate "Public video" %}</p></div></header>
+    <div class="player"><video class="player__frame" src="{{ public_media_url }}" controls preload="metadata" playsinline{% if thumbnail %} poster="{{ thumbnail }}"{% endif %}></video></div>
+    <section class="video-detail__info" aria-labelledby="video-about">
+      <h2 class="video-detail__heading" id="video-about">{% translate "About this video" %}</h2>
+      <p class="video-detail__meta">{% if video.category %}<span class="video-detail__category">{{ video.category.name }}</span>{% endif %}{% if video.duration_display %}<span class="video-detail__duration">{{ video.duration_display }}</span>{% endif %}</p>
+      {% if video.description %}<p class="video-detail__description">{{ video.description|linebreaksbr }}</p>{% endif %}
+      {% if features.real_money_rewards %}<p class="video-detail__notice">{% translate "This public view does not earn a reward. Eligible activated members may receive funded rewards for eligible verified views." %}</p>
+      {% else %}<p class="video-detail__notice">{% translate "This public view does not earn a reward. Membership plans explain which features are available to members." %}</p>{% endif %}
+      {% if features.registration %}<p><a class="button button--secondary" href="{% url 'accounts:register' %}">{% translate "Create an account" %}</a></p>{% endif %}
+    </section>
+  </article>
+</main>
+{% endblock %}

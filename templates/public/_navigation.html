@@ -1,7 +1,7 @@
 {% load i18n %}
 {% if user.is_authenticated %}
 <a href="{% url 'dashboard' %}">{% translate "My account" %}</a>
-{% if user.is_staff %}<a href="{% url 'administration:overview' %}">{% translate "Console" %}</a>{% endif %}
+{% if user.is_staff %}<a href="{% url 'administration:overview' %}">{% translate "Administration" %}</a>{% endif %}
 {% include "components/nav_sign_out.html" %}
 {% else %}
 <a href="{% url 'accounts:login' %}">{% translate "Sign in" %}</a>

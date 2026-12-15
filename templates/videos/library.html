@@ -3,9 +3,8 @@
 {% block title %}{% if category %}{{ category.name }}{% else %}{% translate "Videos" %}{% endif %}{% endblock %}
 {% block member_content %}
 <div class="video-experience">
-<header class="video-heading"><span class="video-heading__icon" aria-hidden="true">&#9654;</span><div><h1 class="page-title">{% if category %}{{ category.name }}{% else %}{% translate "Video library" %}{% endif %}</h1><p>{% translate "Find your next video. Watch at your own pace." %}</p></div></header>
+<header class="video-heading"><span class="video-heading__icon" aria-hidden="true">&#9654;</span><div><h1 class="page-title">{% if category %}{{ category.name }}{% else %}{% translate "Videos" %}{% endif %}</h1><p>{% translate "Choose a video to watch." %}</p></div></header>
 {% if category.description %}<p class="lead">{{ category.description }}</p>{% endif %}
-<p class="lead">{% translate "Explore published videos. Playback access depends on your membership; library playback is separate from sponsored viewing verification." %}</p>
 <form class="toolbar library-search" method="get" role="search">
   <label class="visually-hidden" for="video-search">{% translate "Search videos" %}</label>
   <input id="video-search" type="search" name="q" value="{{ query }}" placeholder="{% translate 'Search videos' %}">
@@ -17,6 +16,7 @@
   {% for item in categories %}<a class="chip{% if category and item.pk == category.pk %} is-current{% endif %}" {% if category and item.pk == category.pk %}aria-current="page"{% endif %} href="{% url 'videos:category' item.slug %}">{{ item.name }}</a>{% endfor %}
 </nav>
 {% endif %}
+{% if sponsored_offers %}<section class="section" aria-labelledby="sponsored-videos-title"><h2 id="sponsored-videos-title">{% translate "Sponsored videos" %}</h2><p class="sponsored-label">{% translate "Sponsored content" %}</p><ul class="video-grid">{% for o in sponsored_offers %}{% with campaign=o.campaign %}<li class="video-card"><a class="video-card__link" href="{% if o.open_session %}{% url 'viewing:session' o.open_session.pk %}{% else %}{% url 'viewing:campaign' campaign.pk %}{% endif %}"><div class="video-card__thumb">{% if o.thumbnail %}<img src="{{ o.thumbnail }}" alt="" loading="lazy" width="320" height="180">{% else %}<span class="video-card__placeholder" aria-hidden="true">{{ campaign.name|slice:":1" }}</span>{% endif %}{% if campaign.video.duration_display %}<span class="video-card__duration">{{ campaign.video.duration_display }}</span>{% endif %}</div><div class="video-card__body"><h3 class="video-card__title">{{ campaign.name }}</h3>{% if o.tzs.is_tzs %}<p class="credit-offer">{% include "components/reward_offer.html" with tzs=o.tzs %}</p>{% endif %}<p class="video-card__meta">{{ campaign.organization.display_name }} · {% if o.today_done %}{% translate "Completed today" %}{% elif o.open_session %}{% translate "In progress" %}{% endif %}</p><span class="video-card__action">{% if o.today_done %}{% translate "Completed" %}{% elif o.open_session %}{% translate "Continue watching" %}{% else %}{% translate "Watch" %}{% endif %}</span></div></a></li>{% endwith %}{% endfor %}</ul></section>{% endif %}
 {% if videos %}
   <h2 class="visually-hidden">{% translate "Videos" %}</h2>
   <ul class="video-grid">{% for video in videos %}{% include "components/video_card.html" with show_watch_action=True %}{% endfor %}</ul>

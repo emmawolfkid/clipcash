@@ -35,12 +35,10 @@ class DashboardProfileUITests(SimpleTestCase):
         stats=[a for tag,a in Elements(html).items if tag=='section' and 'dashboard-stat' in a.get('class','').split()]
         self.assertEqual(len(stats),4)
         self.assertIn('TZS 711', html)
-        self.assertIn('TZS 321', html)
-        self.assertIn('7 verified views', html)
-        self.assertIn('Current plan', html)
-        self.assertIn('SIMULATED REWARDS', html)
-        self.assertIn('NOT WITHDRAWABLE', html)
-        self.assertIn('2 test payments', html)
+        self.assertIn('Available balance', html)
+        self.assertIn('Earnings today', html)
+        self.assertIn('Verified videos today', html)
+        self.assertIn('Withdrawals', html)
         for sample in ('24,500','1,440','Silas','CC204589'):
             self.assertNotIn(sample,html)
 
@@ -50,8 +48,13 @@ class DashboardProfileUITests(SimpleTestCase):
         context['summary']['rewards']={'enabled':True}
         html=render_to_string('members/dashboard.html',context)
         self.assertNotIn('TZS 0',html)
-        self.assertIn('Wallets are for verified member accounts',html)
-        self.assertIn('No demo rewards yet',html)
+        self.assertIn('Not available',html)
+
+    def test_initialized_wallet_with_zero_balance_shows_zero(self):
+        context=self.context()
+        context['summary']['wallet']['balances']={'available':0,'pending':0,'reserved':0}
+        html=render_to_string('members/dashboard.html',context)
+        self.assertIn('TZS 0',html)
 
     def test_locked_video_data_is_not_exposed_even_if_supplied(self):
         context=self.context()
@@ -59,29 +62,26 @@ class DashboardProfileUITests(SimpleTestCase):
         html=render_to_string('members/dashboard.html',context)
         self.assertNotIn('SECRET VIDEO',html)
         self.assertNotIn('private.invalid',html)
-        self.assertIn('Videos are available to members with an active membership',html)
+        self.assertIn('Choose a membership to watch library videos.',html)
 
     def test_feature_gates_and_referral_are_honest(self):
         context=self.context()
         context['features']={}
         html=render_to_string('members/dashboard.html',context)
         self.assertNotIn('Published plan',html)
-        self.assertNotIn('href="/videos/"',html)
+        self.assertIn('href="/videos/"',html)
         self.assertNotIn('href="/ref',html)
         self.assertNotIn('data-copy-value',html)
-        # REF-01: an account without referral eligibility gets an honest, disabled panel and no link.
-        self.assertIn('Referral sharing is not available on your account.',html)
-        self.assertIn('Destination support does not mean live payouts are enabled',html)
+        self.assertNotIn('Share my link',html)
+        self.assertIn('Real rewards are not available yet.',html)
 
     def test_public_plan_actions_are_detail_links_and_ids_are_unique(self):
         html=render_to_string('members/dashboard.html',self.context())
-        self.assertIn('href="/memberships/plans/published/"',html)
-        self.assertNotIn('/published/choose/',html)
         elements=Elements(html).items
         ids=[a['id'] for _,a in elements if 'id' in a]
         self.assertEqual(len(ids),len(set(ids)))
-        self.assertIn('class="dashboard-columns"',html)
-        self.assertIn('class="dashboard-lower"',html)
+        self.assertIn('Available balance',html)
+        self.assertIn('Verified videos today',html)
 
     def test_profile_preserves_security_and_contact_actions(self):
         context=self.context('/accounts/')
@@ -120,8 +120,8 @@ class DashboardProfileUITests(SimpleTestCase):
     def test_swahili_labels_preserve_the_underlying_financial_values(self):
         with translation.override('sw'):
             html=render_to_string('members/dashboard.html',self.context())
-            self.assertIn('Tazama Video Sasa',html)
-            self.assertIn('Mialiko',html)
-            self.assertIn('Kushiriki mialiko hakupatikani kwenye akaunti yako.',html)
+            self.assertIn('Salio linalopatikana',html)
+            self.assertIn('Mapato ya leo',html)
+            self.assertIn('Video zilizothibitishwa leo',html)
+            self.assertIn('Njia za kupokea malipo',html)
             self.assertIn('TZS 711',html)
-            self.assertIn('TZS 321',html)

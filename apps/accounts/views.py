@@ -379,6 +379,10 @@ class LoginView(auth_views.LoginView):
         target = self.get_redirect_url()
         if target:
             return target
+        if self.request.user.is_staff:
+            return reverse_lazy("administration:overview")
+        if self.request.user.advertiser_memberships.filter(is_active=True).exists():
+            return reverse_lazy("advertising:home")
         if features.is_enabled("memberships") and not self.request.user.is_staff:
             from apps.memberships.access import check_access
 

@@ -69,9 +69,10 @@ class EvidenceSubmissionTests(EvidenceTestCase):
         page = self.client.get(reverse("payments:manual_pay", args=[subscription.pk]))
         self.assertContains(page, 'enctype="multipart/form-data"')
         response = self.client.post(reverse("payments:manual_pay", args=[subscription.pk]), {
-            "quote": page.context["form"].initial["quote"], "amount": "5000", "payer_phone": "0781234567",
-            "transaction_reference": airtel_reference(), "evidence": upload(JPEG, "photo.png", "image/png")})
+            "quote": page.context["form"].initial["quote"], "payer_phone": "0781234567",
+            "payer_name": "Asha Mussa", "evidence": upload(JPEG, "photo.png", "image/png")})
         claim = ManualMembershipPayment.objects.get(member=self.member)
+        self.assertEqual(claim.payer_name, "Asha Mussa")
         self.assertRedirects(response, reverse("payments:manual_claim", args=[claim.pk]),
                              fetch_redirect_response=False)
         evidence = claim.evidence
@@ -81,6 +82,18 @@ class EvidenceSubmissionTests(EvidenceTestCase):
         self.assertRegex(evidence.storage_name, rf"^{claim.pk.hex}/[0-9a-f]{{32}}\.jpg$")  # Random name; no "photo".
         self.assertContains(self.client.get(reverse("payments:manual_claim", args=[claim.pk])),
                             "Download the receipt you attached")
+
+    def test_member_can_attach_a_pdf_from_the_payment_page(self):
+        self.client.force_login(self.member)
+        subscription = self.choose()
+        page = self.client.get(reverse("payments:manual_pay", args=[subscription.pk]))
+        response = self.client.post(reverse("payments:manual_pay", args=[subscription.pk]), {
+            "quote": page.context["form"].initial["quote"], "payer_name": "Asha Mussa",
+            "evidence": upload(PDF, "payment.pdf", "application/pdf")})
+        claim = ManualMembershipPayment.objects.get(member=self.member)
+        self.assertRedirects(response, reverse("payments:manual_claim", args=[claim.pk]),
+                             fetch_redirect_response=False)
+        self.assertEqual(claim.evidence.content_type, "application/pdf")
 
     def test_files_are_stored_outside_public_paths(self):
         from django.conf import settings

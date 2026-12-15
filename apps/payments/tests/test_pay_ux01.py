@@ -45,7 +45,7 @@ class Pay01UxTestCase(ManualPaymentTestCase):
 
 
 class RequestWithoutEvidenceTests(Pay01UxTestCase):
-    def test_request_without_receipt_reference_or_phone(self):
+    def test_request_without_receipt_reference_phone_or_name(self):
         pending = self.choose()
         claim, created = self.request(subscription=pending)
         self.assertTrue(created)
@@ -59,7 +59,7 @@ class RequestWithoutEvidenceTests(Pay01UxTestCase):
         self.assertEqual(event.metadata["details"], [])
         from apps.notifications.models import Notification
         notice = Notification.objects.get(recipient=self.member, kind="membership.payment_submitted")
-        self.assertIn("no transaction reference given", notice.message)
+        self.assertIn("use the details and any receipt", notice.message)
         given, _ = self.request(member=make_user("given@example.com"), transaction_reference="MP34343434")
         self.assertIn("reference MP34343434", Notification.objects.get(
             recipient=given.member, kind="membership.payment_submitted").message)
@@ -76,6 +76,16 @@ class RequestWithoutEvidenceTests(Pay01UxTestCase):
         with self.assertRaises(ValidationError) as caught:
             self.request(member=make_user("bad-phone@example.com"), payer_phone="12345")
         self.assertIn("payer_phone", caught.exception.message_dict)
+
+    def test_sender_or_agent_name_is_optional_normalized_and_saved(self):
+        claim, _ = self.request(payer_name="  Asha   Mussa  ")
+        self.assertEqual(claim.payer_name, "Asha Mussa")
+        event = AuditEvent.objects.get(action="membership.manual_payment.submitted", target_id=claim.pk)
+        self.assertIn("payer_name", event.metadata["details"])
+
+        with self.assertRaises(ValidationError) as caught:
+            self.request(member=make_user("long-name@example.com"), payer_name="x" * 101)
+        self.assertIn("payer_name", caught.exception.message_dict)
 
     def test_a_given_reference_is_still_checked_and_single_use(self):
         claim, _ = self.request(transaction_reference="mp-2411.0930")
@@ -156,7 +166,7 @@ class ReviewTests(Pay01UxTestCase):
         self.member.save(update_fields=["phone_number"])
         bare, _ = self.request()
         detailed, _ = self.request(member=make_user("detailed@example.com"), payer_phone="0781234567",
-                                   transaction_reference="MP77007700")
+                                   payer_name="Asha Mussa", transaction_reference="MP77007700")
         self.client.force_login(self.verifier)
         queue = self.client.get(reverse("administration:membership_payments"))
         for claim in (bare, detailed):
@@ -164,12 +174,14 @@ class ReviewTests(Pay01UxTestCase):
         self.assertContains(queue, "MP77007700")
         page = self.client.get(reverse("administration:membership_payment", args=[bare.pk]))
         for text in ("Registered phone", "+255712345678", "Monthly", "TZS 5,000", "Not given by the member",
-                     "The member gave no transaction ID", "Confirm Payment &amp; Activate Membership",
+                     "Sender or agent name", "The member did not provide a transaction ID",
+                     "Confirm Payment &amp; Activate Membership",
                      "Reject payment", "None attached"):
             self.assertContains(page, text)
         self.assertNotContains(page, "This transaction ID is also on other submissions")
         detail = self.client.get(reverse("administration:membership_payment", args=[detailed.pk]))
         self.assertContains(detail, "+255781234567")
+        self.assertContains(detail, "Asha Mussa")
 
     def test_approval_records_the_reviewers_reference_and_activates_once(self):
         pending = self.choose()
@@ -240,6 +252,7 @@ class DatabaseGuardTests(Pay01UxTestCase):
         rows = ManualMembershipPayment.objects.filter(pk=claim.pk)
         self.assertRefused(lambda: rows.update(transaction_reference="MP90909090", reference_key="MP90909090"))
         self.assertRefused(lambda: rows.update(payer_phone="+255781234567"))
+        self.assertRefused(lambda: rows.update(payer_name="Changed sender"))
         # Approval without the verification record and its ledger posting is refused, reference or not.
         self.assertRefused(lambda: rows.update(
             status="APPROVED", reviewed_by=self.verifier, reviewed_at=timezone.now(), receipt_confirmed=True,
@@ -294,9 +307,10 @@ class CustomerPageTests(Pay01UxTestCase):
         self.assertNotContains(page, "style=")
         self.assertContains(page, "css/pages/payments/manual.css")
         html = page.content.decode()
-        for name in ("payer_phone", "transaction_reference", "evidence"):
+        for name in ("payer_name", "payer_phone", "evidence"):
             field = html[html.index(f'name="{name}"') - 300:html.index(f'name="{name}"') + 200]
             self.assertNotIn("required", field, name)
+        self.assertNotIn('name="transaction_reference"', html)
         css = (Path(settings.BASE_DIR) / "static/css/pages/payments/manual.css").read_text(encoding="utf-8")
         self.assertIn(".manual-payment__optional", css)
         self.assertIn("@media (max-width: 480px)", css)

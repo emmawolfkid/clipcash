@@ -217,8 +217,10 @@ class ExistingAccountsTests(ManualPaymentTestCase):
         for email in ("member@example.com", "verifier@example.com", "root@example.com"):
             with self.subTest(email=email):
                 client = self.client_class()
+                destination = (reverse("memberships:plans") if email == "member@example.com"
+                               else reverse("administration:overview"))
                 self.assertRedirects(client.post(LOGIN, {"username": email.upper(), "password": PASSWORD}),
-                                     reverse("memberships:plans") if email == "member@example.com" else DASHBOARD)
+                                     destination)
         self.member.refresh_from_db()
         self.assertTrue(identity_ready(self.member))
         staff = self.client_class()

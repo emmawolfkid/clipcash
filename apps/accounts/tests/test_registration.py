@@ -51,7 +51,11 @@ class PhoneRegistrationTests(AccountsTestCase):
         self.assertFalse(user.phone_verified or user.email_verified or user.is_staff or user.is_superuser)
         self.assertTrue(user.check_password(NEW_PASSWORD))
         self.assertEqual(get_user(self.client).pk, user.pk)
-        self.assertContains(self.client.get(DASHBOARD), "Next step: choose a membership")
+        dashboard = self.client.get(DASHBOARD)
+        self.assertContains(dashboard, "You do not have an active membership.")
+        self.assertContains(dashboard, "Membership activation is not available yet")
+        self.assertContains(dashboard, "Membership payments are not open yet")
+        self.assertNotContains(dashboard, f'href="{reverse("memberships:plans")}"')
         self.assertTrue(AuditEvent.objects.filter(action="account.registered", target_id=str(user.pk)).exists())
 
     def test_every_accepted_format_is_one_number(self):

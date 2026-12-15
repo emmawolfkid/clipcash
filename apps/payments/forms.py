@@ -14,15 +14,17 @@ class ManualPaymentForm(forms.Form):
     the issued plan price, so it is not asked for."""
 
     quote = forms.UUIDField(required=False, widget=forms.HiddenInput)
+    payer_name = forms.CharField(
+        label=_("Name of the person who sent the money or the payment agent (optional)"), max_length=100,
+        required=False,
+        help_text=_("Enter the name shown on the sending mobile-money account, or the agent's name. Our team "
+                    "still checks every payment in the provider records."),
+        widget=forms.TextInput(attrs={"autocomplete": "name"}))
     payer_phone = forms.CharField(
         label=_("Phone number you paid from (optional)"), max_length=24, required=False,
         help_text=_("For example 0781234567. It can be someone else's phone; it does not have to be the number "
                     "on your account."),
         widget=forms.TextInput(attrs={"type": "tel", "autocomplete": "tel", "inputmode": "tel"}))
-    transaction_reference = forms.CharField(
-        label=_("Transaction reference (optional)"), max_length=60, required=False,
-        help_text=_("From the provider confirmation message, for example the code after “TID” or “Ref”."),
-        widget=forms.TextInput(attrs={"autocomplete": "off", "autocapitalize": "characters", "spellcheck": "false"}))
     paid_on = forms.DateField(
         label=_("Payment date (optional)"), required=False,
         widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"))
@@ -59,8 +61,9 @@ class ApproveManualPaymentForm(forms.Form):
         super().__init__(*args, **kwargs)
         if not reference_given:  # PAY-UX-01: the member gave none; the reviewer's becomes single-use.
             self.fields["verified_reference"].help_text = _(
-                "The member did not give one. Find the payment by amount, time and paying number, then type its "
-                "transaction ID. It is recorded on this payment and can never back another membership.")
+                "The member did not give one. Use the amount, date, paying number, sender/agent name and any "
+                "attached receipt as clues, then type the transaction ID you found in provider records. It is "
+                "recorded on this payment and can never back another membership.")
         if amount is not None:
             self.fields["amount_confirmed"].label = _("The amount received is exactly %(amount)s.") % {
                 "amount": format_amount(amount)}

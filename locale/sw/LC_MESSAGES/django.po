@@ -2618,6 +2618,21 @@ msgstr "Malipo, zawadi za fedha halisi na utoaji wa pesa vimezimwa. Zawadi, masa
 msgid "Payout destinations"
 msgstr "Njia za kupokea malipo"
 
+msgid "Available balance"
+msgstr "Salio linalopatikana"
+
+msgid "Earnings today"
+msgstr "Mapato ya leo"
+
+msgid "Verified videos today"
+msgstr "Video zilizothibitishwa leo"
+
+msgid "Choose a membership to watch library videos."
+msgstr "Chagua uanachama ili kutazama video za maktaba."
+
+msgid "It stays pending until it is activated."
+msgstr "Inasubiri hadi iidhinishwe."
+
 #: apps/accounts/models.py apps/advertising/models.py apps/core/models.py apps/notifications/models.py apps/payments/models.py apps/wallets/models.py apps/withdrawals/models.py
 msgid "Pending"
 msgstr "Unasubiri"
@@ -5438,6 +5453,12 @@ msgid "Ask ClipCash support for help and follow every reply here."
 msgstr "Omba msaada kutoka kwa usaidizi wa ClipCash na ufuatilie kila jibu hapa."
 
 # Integration of 8c49a8d (PAY-UX-01) with UI-06: member-facing payment verification wording
+msgid "Name of the person who sent the money or the payment agent (optional)"
+msgstr "Jina la mtu aliyetuma pesa au wakala aliyesaidia kulipa (si lazima)"
+
+msgid "Enter the name shown on the sending mobile-money account, or the agent's name. Our team still checks every payment in the provider records."
+msgstr "Weka jina linaloonekana kwenye akaunti ya simu iliyotuma pesa, au jina la wakala. Timu yetu bado itakagua kila malipo kwenye rekodi za mtoa huduma."
+
 msgid "Phone number you paid from (optional)"
 msgstr "Namba ya simu uliyolipia (si lazima)"
 
@@ -11424,8 +11445,28 @@ msgid "We received your request to verify your payment for {plan} ({amount}, ref
 msgstr "Tumepokea ombi lako la kuhakiki malipo yako ya {plan} ({amount}, kumbukumbu {ref}). Uanachama wako unaanza baada ya timu yetu kuthibitisha malipo katika rekodi za biashara za mtoa huduma."
 
 #: apps/payments/manual.py
-msgid "We received your request to verify your payment for {plan} ({amount}, no transaction reference given). Your membership starts after our team confirms the payment in the provider business records."
-msgstr "Tumepokea ombi lako la kuhakiki malipo yako ya {plan} ({amount}, hakuna kumbukumbu ya muamala iliyotolewa). Uanachama wako unaanza baada ya timu yetu kuthibitisha malipo katika rekodi za biashara za mtoa huduma."
+msgid "We received your request to verify your payment for {plan} ({amount}). Our team will use the details and any receipt you provided to find it, then confirm it in the provider business records."
+msgstr "Tumepokea ombi lako la kuhakiki malipo ya {plan} ({amount}). Timu yetu itatumia taarifa na risiti yoyote uliyotuma kuitafuta, kisha kuthibitisha kwenye rekodi za biashara za mtoa huduma."
+
+#: apps/payments/manual.py
+msgid "Enter a name of no more than 100 characters."
+msgstr "Weka jina lisilozidi herufi 100."
+
+#: apps/payments/forms.py templates/administration/membership_payments/detail.html templates/payments/manual_claim.html
+msgid "Sender or agent name"
+msgstr "Jina la mtumaji au wakala"
+
+#: templates/administration/membership_payments/detail.html
+msgid "Transaction ID provided by member"
+msgstr "Kitambulisho cha muamala kilichotolewa na mwanachama"
+
+#: templates/administration/membership_payments/detail.html
+msgid "Open the %(provider)s business statement or portal yourself. The member did not provide a transaction ID. Use the sender or agent name, phone, date, and any attached receipt as clues to find %(amount)s, then confirm it in the official records."
+msgstr "Fungua mwenyewe taarifa au mfumo wa biashara wa %(provider)s. Mwanachama hakutoa kitambulisho cha muamala. Tumia jina la mtumaji au wakala, simu, tarehe na risiti yoyote iliyoambatishwa kama vidokezo vya kutafuta %(amount)s, kisha thibitisha kwenye rekodi rasmi."
+
+#: apps/payments/forms.py
+msgid "The member did not give one. Use the amount, date, paying number, sender/agent name and any attached receipt as clues, then type the transaction ID you found in provider records. It is recorded on this payment and can never back another membership."
+msgstr "Mwanachama hakutoa kitambulisho hicho. Tumia kiasi, tarehe, namba iliyolipa, jina la mtumaji/wakala na risiti yoyote iliyoambatishwa kama vidokezo, kisha andika kitambulisho cha muamala ulichopata kwenye rekodi za mtoa huduma. Kitawekwa kwenye ombi hili na hakiwezi kutumika tena kwa uanachama mwingine."
 
 #: apps/payments/manual.py
 msgid "Your payment of {amount} (reference {ref}) was confirmed. Your {plan} membership is active until {expires}."
@@ -15475,3 +15516,139 @@ msgstr "Lipa kiasi kamili kwa mpokeaji aliyeonyeshwa hapa chini. Uanachama wako 
 
 msgid "Staff verify each payment against the provider records before membership activation."
 msgstr "Wafanyakazi huthibitisha kila malipo kwenye kumbukumbu za mtoa huduma kabla ya uanachama kuamilishwa."
+
+#: templates/members/dashboard.html templates/members/transactions.html
+msgid "Membership activity"
+msgstr "Shughuli za uanachama"
+
+#: templates/members/dashboard.html
+msgid "Choose a plan to activate your account for eligible videos."
+msgstr "Chagua mpango ili kuwezesha akaunti yako kutazama video zinazostahili."
+
+#: templates/members/dashboard.html
+msgid "Real rewards are not available yet."
+msgstr "Zawadi halisi hazipatikani bado."
+
+#: templates/members/dashboard.html
+msgid "No library videos are available right now."
+msgstr "Hakuna video za maktaba zinazopatikana kwa sasa."
+
+#: templates/members/dashboard.html
+msgid "Legitimate funded earnings"
+msgstr "Mapato halali yaliyofadhiliwa"
+
+#: templates/accounts/profile.html
+msgid "SMS verification is not configured. Add and confirm a recovery email to continue; phone-only activation is not available yet."
+msgstr "Uthibitishaji wa SMS haujasanidiwa. Ongeza na uthibitishe barua pepe ya kurejesha akaunti ili kuendelea; kuwezesha akaunti kwa simu pekee hakupatikani bado."
+
+#: templates/videos/library.html
+msgid "Choose a video to watch."
+msgstr "Chagua video ya kutazama."
+
+#: templates/members/transactions.html
+msgid "Claim"
+msgstr "Dai"
+
+#: templates/accounts/profile.html
+msgid "verify this mobile number by SMS, or add and confirm a recovery email."
+msgstr "thibitisha nambari hii ya simu kwa SMS, au ongeza na uthibitishe barua pepe ya kurejesha akaunti."
+
+#: templates/members/dashboard.html templates/videos/library.html
+msgid "Sponsored content"
+msgstr "Maudhui yaliyodhaminiwa"
+
+#: templates/members/transactions.html
+msgid "No viewing history."
+msgstr "Hakuna historia ya utazamaji."
+
+#: templates/accounts/profile.html
+msgid "Add recovery email"
+msgstr "Ongeza barua pepe ya kurejesha akaunti"
+
+#: templates/members/dashboard.html
+msgid "Available videos"
+msgstr "Video zinazopatikana"
+
+#: templates/accounts/profile.html
+msgid "To activate a paid membership"
+msgstr "Ili kuwezesha uanachama unaolipiwa"
+
+#: templates/members/transactions.html
+msgid "No withdrawal requests."
+msgstr "Hakuna maombi ya kutoa fedha."
+
+#: templates/components/member_sidebar.html
+msgid "Member navigation"
+msgstr "Menyu ya mwanachama"
+
+#: templates/members/dashboard.html
+msgid "Verification unsuccessful. Your payment was not confirmed. Review the details and submit a corrected claim."
+msgstr "Uthibitishaji haukufaulu. Malipo yako hayakuthibitishwa. Kagua maelezo na uwasilishe dai lililosahihishwa."
+
+#: templates/members/transactions.html
+msgid "No wallet movements have been posted."
+msgstr "Hakuna miamala ya fedha iliyorekodiwa."
+
+#: templates/videos/library.html
+msgid "Available to watch"
+msgstr "Inapatikana kutazamwa"
+
+#: templates/members/transactions.html
+msgid "Wallet movements"
+msgstr "Miamala ya fedha"
+
+#: templates/members/dashboard.html
+msgid "View withdrawal options"
+msgstr "Tazama chaguo za kutoa fedha"
+
+#: templates/members/dashboard.html templates/videos/library.html
+msgid "Completed today"
+msgstr "Imekamilika leo"
+
+#: templates/members/transactions.html
+msgid "Full viewing history"
+msgstr "Historia kamili ya utazamaji"
+
+#: templates/members/dashboard.html
+msgid "Welcome"
+msgstr "Karibu"
+
+#: templates/members/dashboard.html
+msgid "Real ledger balance"
+msgstr "Salio halisi la fedha"
+
+#: templates/components/member_sidebar.html
+msgid "Account services"
+msgstr "Huduma za akaunti"
+
+#: templates/members/transactions.html
+msgid "No manual membership payment claims."
+msgstr "Hakuna madai ya malipo ya uanachama yaliyowasilishwa."
+
+#: templates/accounts/profile.html
+msgid "Membership and renewal"
+msgstr "Uanachama na kusasisha"
+
+#: templates/members/dashboard.html
+msgid "View plans"
+msgstr "Tazama mipango"
+
+#: templates/members/dashboard.html
+msgid "View membership status"
+msgstr "Tazama hali ya uanachama"
+
+#: templates/members/transactions.html
+msgid "Withdrawal details"
+msgstr "Maelezo ya kutoa fedha"
+
+#: templates/members/dashboard.html
+msgid "is active until"
+msgstr "unatumika hadi"
+
+#: apps/videos/discovery.py
+msgid "Sign in to watch"
+msgstr "Ingia ili kutazama"
+
+#: templates/members/dashboard.html
+msgid "Membership activation is not available yet"
+msgstr "Uwezeshaji wa uanachama haupatikani kwa sasa"

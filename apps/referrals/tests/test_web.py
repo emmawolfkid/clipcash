@@ -92,11 +92,13 @@ class MemberPageTests(ReferralTestCase):
         self.assertContains(wallet, "Referral reward")
         self.assertTrue(WalletTransaction.objects.filter(category="REFERRAL_CREDIT").exists())
 
-    def test_dashboard_is_read_only_and_links_to_referrals(self):
+    def test_dashboard_hides_referral_link_without_mutating_records(self):
         codes = list(Referral.objects.values_list("pk", flat=True))
         page = self.client.get(reverse("dashboard"))
-        self.assertContains(page, OVERVIEW)
-        self.assertContains(page, self.code.code)
+        self.assertNotContains(page, OVERVIEW)
+        self.assertNotContains(page, self.code.code)
+        overview = self.client.get(OVERVIEW)
+        self.assertContains(overview, self.code.code)
         self.assertEqual(list(Referral.objects.values_list("pk", flat=True)), codes)
 
     def test_staff_accounts_have_no_referral_code(self):

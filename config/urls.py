@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.urls import include, path
 
 from apps.core.language import set_language
-from apps.core.views import HomeView, MemberActivityView, MemberDashboardView, favicon
+from apps.core.views import HomeView, MemberActivityView, MemberDashboardView, MemberTransactionsView, favicon
 
 urlpatterns = [
     path("", HomeView.as_view(), name="home"),
@@ -23,6 +23,7 @@ urlpatterns = [
     path("support/", include("apps.support.urls")),
     path("dashboard/", MemberDashboardView.as_view(), name="dashboard"),
     path("dashboard/activity/", MemberActivityView.as_view(), name="activity"),
+    path("dashboard/transactions/", MemberTransactionsView.as_view(), name="transactions"),
     # ACC-01: the same set_language URL and name; it also saves the choice on the signed-in account.
     path("i18n/setlang/", set_language, name="set_language"),
     path("i18n/", include("django.conf.urls.i18n")),

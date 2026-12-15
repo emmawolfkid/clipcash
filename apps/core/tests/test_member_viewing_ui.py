@@ -23,15 +23,16 @@ class MemberViewingUITests(SimpleTestCase):
         context = self.context()
         context.update(summary={"sponsored": {"enabled": False}, "withdrawals": {"destinations": 0}})
         html = render_to_string("members/dashboard.html", context)
-        self.assertIn("Explore videos", html)
+        self.assertIn("Available videos", html)
+        self.assertIn('href="/videos/"', html)
         self.assertIn(reverse("notifications:inbox"), html)
-        self.assertIn("Real rewards are not available yet", html)
+        self.assertIn("Real rewards are not available yet.", html)
         welcome = html.split('<header class="dashboard-welcome">', 1)[1].split("</header>", 1)[0]
         self.assertNotIn('href="/watch/"', welcome)
         self.assertNotIn("TZS 0", html)
         context["features"] = {}
         html = render_to_string("members/dashboard.html", context)
-        self.assertNotIn("Explore videos", html)
+        self.assertIn('href="/videos/"', html)
 
     def test_library_category_search_empty_and_pagination(self):
         context = self.context("/videos/category/news/")
