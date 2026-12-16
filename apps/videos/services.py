@@ -11,6 +11,7 @@ Video services: the only supported way to change categories and videos.
 """
 
 import time
+import uuid
 from datetime import timedelta
 
 import django.dispatch
@@ -172,7 +173,11 @@ def create_video(actor, *, advertisement_only=False, **values):
         raise ProviderUnavailable(_("Demo videos are disabled here."))
     if provider_code == Video.Provider.BUNNY:
         values.pop("duration_seconds", None)  # Comes from Bunny after processing.
-    values["slug"] = values.get("slug") or slugify(values.get("title", ""))[:160]
+    # Random suffix avoids races between simultaneous uploads and includes archived
+    # records in the namespace. Existing addresses are never regenerated on edit.
+    if not values.get("slug"):
+        base = slugify(values.get("title", ""))[:127] or "video"
+        values["slug"] = f"{base}-{uuid.uuid4().hex}"
     with transaction.atomic():
         video = Video(provider=provider_code, created_by=actor, advertisement_only=advertisement_only, **values)
         if provider_code == Video.Provider.DEMO:

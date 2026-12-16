@@ -7,16 +7,11 @@ from .models import Video, VideoCategory
 class VideoForm(forms.ModelForm):
     class Meta:
         model = Video
-        fields = ["title", "slug", "description", "category", "required_entitlement", "duration_seconds"]
-        help_texts = {"slug": _("Leave blank to generate from the title. Fixed once published.")}
+        fields = ["title", "description", "required_entitlement", "duration_seconds"]
         widgets = {"description": forms.Textarea(attrs={"rows": 5})}
 
     def __init__(self, *args, demo=False, local=False, upload=False, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["slug"].required = False
-        current = self.instance.category_id if self.instance.pk else None
-        self.fields["category"].queryset = VideoCategory.objects.filter(is_active=True) | (
-            VideoCategory.objects.filter(pk=current) if current else VideoCategory.objects.none())
         self._plan_names()
         if demo:
             self.fields["duration_seconds"].help_text = _("Demo videos only: shown in the library.")

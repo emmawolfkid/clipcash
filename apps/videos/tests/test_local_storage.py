@@ -255,4 +255,6 @@ class FileManagementTests(LocalStorageTestCase):
         self.client.post(create, {"title": "Published upload", "required_entitlement": "videos.standard",
                                   "category": self.category.pk, "submit_action": "publish",
                                   "media": SimpleUploadedFile("duplicate.mp4", mp4_bytes(), content_type="video/mp4")})
-        self.assertEqual(Video.objects.filter(title="Published upload").count(), 1)
+        duplicates = Video.objects.filter(title="Published upload")
+        self.assertEqual(duplicates.count(), 2)
+        self.assertEqual(len(set(duplicates.values_list("slug", flat=True))), 2)

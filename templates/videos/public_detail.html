@@ -10,7 +10,7 @@
     <div class="player"><video class="player__frame" src="{{ public_media_url }}" controls preload="metadata" playsinline{% if thumbnail %} poster="{{ thumbnail }}"{% endif %}></video></div>
     <section class="video-detail__info" aria-labelledby="video-about">
       <h2 class="video-detail__heading" id="video-about">{% translate "About this video" %}</h2>
-      <p class="video-detail__meta">{% if video.category %}<span class="video-detail__category">{{ video.category.name }}</span>{% endif %}{% if video.duration_display %}<span class="video-detail__duration">{{ video.duration_display }}</span>{% endif %}</p>
+      <p class="video-detail__meta">{% if video.duration_display %}<span class="video-detail__duration">{{ video.duration_display }}</span>{% endif %}</p>
       {% if video.description %}<p class="video-detail__description">{{ video.description|linebreaksbr }}</p>{% endif %}
       {% if features.real_money_rewards %}<p class="video-detail__notice">{% translate "This public view does not earn a reward. Eligible activated members may receive funded rewards for eligible verified views." %}</p>
       {% else %}<p class="video-detail__notice">{% translate "This public view does not earn a reward. Membership plans explain which features are available to members." %}</p>{% endif %}

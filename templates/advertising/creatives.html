@@ -18,7 +18,6 @@
       <p class="creative-card__badges">
         <span class="badge badge--{% if video.processing_status == 'READY' %}active{% elif video.processing_status == 'FAILED' %}rejected{% else %}pending{% endif %}">{{ video.get_processing_status_display }}</span>
         <span class="badge badge--{% if video.publication_status == 'PUBLISHED' %}active{% else %}draft{% endif %}">{{ video.get_publication_status_display }}</span>
-        {% if video.category %}<span class="creative-card__category">{{ video.category.name }}</span>{% endif %}
       </p>
       {% if not video.available %}<p class="creative-card__warning">{% translate "Not playable right now. Campaigns using it are not shown to members until ClipCash fixes this." %}</p>{% endif %}
       <p class="creative-card__usage">{% blocktranslate count n=video.n_campaigns %}Used in {{ n }} campaign{% plural %}Used in {{ n }} campaigns{% endblocktranslate %}{% if video.n_running %} · {% blocktranslate count n=video.n_running %}{{ n }} running or scheduled{% plural %}{{ n }} running or scheduled{% endblocktranslate %}{% endif %}</p>

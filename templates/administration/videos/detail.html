@@ -28,7 +28,6 @@
   <section>
     <h2 class="workspace-section__title">{% translate "Status" %}</h2>
     <dl class="details">
-      <dt>{% translate "Category" %}</dt><dd>{{ video.category|default:"—" }}</dd>
       <dt>{% translate "Membership access" %}</dt><dd>{{ video.get_required_entitlement_display }}</dd>
       {% if video.duration_display %}<dt>{% translate "Duration" %}</dt><dd>{{ video.duration_display }}</dd>{% endif %}
       {% if video.published_at %}<dt>{% translate "Published" %}</dt><dd>{{ video.published_at|date:"DATETIME_FORMAT" }}</dd>{% endif %}

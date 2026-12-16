@@ -84,7 +84,7 @@
   <footer class="site-footer">
     {% block footer_content %}
     <div>{% include "components/wordmark.html" with light=True %}</div>
-    {{ site_config.company_name|default:site_config.platform_name|default:"ClipCash" }}
+    {% firstof site_config.company_name site_config.platform_name "ClipCash" %}
     {% if site_config.support_email %} · <a href="mailto:{{ site_config.support_email }}">{{ site_config.support_email }}</a>{% endif %}
     {% if site_config.support_phone %} · <a href="tel:{{ site_config.support_phone }}">{{ site_config.support_phone }}</a>{% endif %}
     {% endblock %}

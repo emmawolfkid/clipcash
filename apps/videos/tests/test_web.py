@@ -250,7 +250,7 @@ class ConsoleTests(VideoTestCase):
         self.assertEqual(video.publication_status, "ARCHIVED")
 
     def test_blank_slug_on_edit_keeps_address(self):
-        video = self.published_video("Kept address")
+        video = self.published_video("Kept address", slug="kept-address")
         self.client.force_login(self.manager)
         self.client.post(reverse("administration:video_detail", args=[video.pk]), {
             "title": "Kept address", "slug": "", "description": "Edited", "category": self.category.pk,

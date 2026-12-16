@@ -64,7 +64,6 @@ SECTIONS = (
         Item("video_new", "administration:video_create", _("Upload video"), "video_manage", keywords=("new", "add")),
         Item("video_storage", "administration:video_storage", _("Video storage"), "videos",
              keywords=("disk", "space", "files")),
-        Item("categories", "administration:categories", _("Categories"), "categories"),
         Item("viewing", "administration:viewing", _("Viewing review"), "viewing", keywords=("fraud", "sessions")),
     )),
     Section("advertising", _("Advertising"), "advertiser", "management", (
@@ -161,7 +160,7 @@ ROUTE_TO_ITEM = {
     "membership_payments": "membership_payments", "membership_payment": "membership_payments",
     "videos": "videos", "video_create": "video_new", "video_detail": "videos", "video_upload": None,
     "video_action": None, "video_local_upload": None,
-    "categories": "categories", "category_edit": "categories",
+    "categories": "videos", "category_edit": "videos",
     "viewing": "viewing", "viewing_review": "viewing",
     "advertisers": "advertisers", "advertiser_review": "advertisers", "advertiser_create": "advertisers",
     "advertiser_edit": "advertisers",

@@ -351,10 +351,8 @@ class VideoListView(View):
         query = request.GET.get("q", "").strip()[:100]
         if query:
             qs = qs.filter(Q(title__icontains=query) | Q(slug__icontains=query))
-        filters = {"category": request.GET.get("category", ""), "processing": request.GET.get("processing", ""),
+        filters = {"processing": request.GET.get("processing", ""),
                    "publication": request.GET.get("publication", "")}
-        if filters["category"]:
-            qs = qs.filter(category__slug=filters["category"])
         if filters["processing"] in Video.Processing.values:
             qs = qs.filter(processing_status=filters["processing"])
         if filters["publication"] in Video.Publication.values:
@@ -363,7 +361,7 @@ class VideoListView(View):
         params = request.GET.copy()
         params.pop("page", None)
         return render(request, "administration/videos/list.html", {
-            "page": page, "page_query": params.urlencode(), "query": query, "filters": filters, "categories": VideoCategory.objects.all(),
+            "page": page, "page_query": params.urlencode(), "query": query, "filters": filters,
             "processing_choices": Video.Processing.choices, "publication_choices": Video.Publication.choices,
             "can": console_links(request.user), "can_manage": videos.can_manage_videos(request.user), "nav": "videos",
         })
@@ -386,12 +384,15 @@ class VideoCreateView(View):
         return settings.VIDEO_PROVIDER == "demo"
 
     def _local(self):
-        return settings.VIDEO_PROVIDER == "local"
+        from apps.videos.providers import default_provider_code
+        return default_provider_code() == Video.Provider.LOCAL
 
     def _form(self, *args):
         return VideoForm(*args, demo=self._demo(), local=self._local(), upload=self._local())
 
     def _render(self, request, form):
+        if request.headers.get("X-Requested-With") == "XMLHttpRequest" and form.errors:
+            return JsonResponse({"errors": form.errors.get_json_data()}, status=422)
         return render(request, self.template_name, {"form": form, "demo": self._demo(), "local": self._local(),
                                                     "max_mb": settings.VIDEO_LOCAL_MAX_FILE_MB, "nav": "video_new",
                                                     "can_publish": videos.can_publish_videos(request.user)})
@@ -437,9 +438,9 @@ class VideoCreateView(View):
                                                            thumbnail=form.cleaned_data.get("thumbnail"),
                                                            reported_duration=form.cleaned_data.get("reported_duration"))
                     except (local_storage.LocalStorageError, OSError) as error:
-                        messages.error(request, _("The draft was saved, but the file was not accepted: %(reason)s")
+                        form.add_error("media", _("The draft was saved, but the file was not accepted: %(reason)s")
                                        % {"reason": error})
-                        return _upload_redirect(request, "administration:video_detail", pk=video.pk)
+                        return self._render(request, form)
                 if action == "publish":
                     try:
                         video = videos.publish(request.user, video)
@@ -596,7 +597,9 @@ class VideoLocalUploadView(View):
             messages.success(request, _("Video uploaded. Check the details, then publish it."))
         except videos.NotAuthorized:
             raise PermissionDenied from None
-        except local_storage.LocalStorageError as error:
+        except (local_storage.LocalStorageError, OSError) as error:
+            if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+                return JsonResponse({"errors": {"media": [{"message": str(error)}]}}, status=422)
             messages.error(request, str(error))
         return _upload_redirect(request, "administration:video_detail", pk=pk)
 

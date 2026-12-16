@@ -28,7 +28,6 @@
   <section class="video-detail__info" aria-labelledby="video-about">
     <h2 class="video-detail__heading" id="video-about">{% translate "About this video" %}</h2>
     <p class="video-detail__meta">
-      {% if video.category %}<a class="video-detail__category" href="{% url 'videos:category' video.category.slug %}">{{ video.category.name }}</a>{% endif %}
       {% if video.duration_display %}<span class="video-detail__duration">{{ video.duration_display }}</span>{% endif %}
       {% if video.is_demo %}<span class="badge badge--pending">{% translate "Demo sample" %}</span>{% endif %}
     </p>

@@ -142,12 +142,12 @@ def store_upload(actor, video, media, *, thumbnail=None, reported_duration=None)
     thumb_name = f"{video_id}.{thumb_ext}" if thumb_ext else ""
     written = []
     try:
-        _write(media, media_path)
         written.append(media_path)
+        _write(media, media_path)
         if thumb_ext:
             thumb_path = store.thumbnail_path(video_id, thumb_name)
-            _write(thumbnail, thumb_path)
             written.append(thumb_path)
+            _write(thumbnail, thumb_path)
         duration = mp4_duration_seconds(media_path)
         if not duration and reported_duration:
             try:

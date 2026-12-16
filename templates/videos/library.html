@@ -10,12 +10,6 @@
   <input id="video-search" type="search" name="q" value="{{ query }}" placeholder="{% translate 'Search videos' %}">
   <button type="submit" class="button">{% translate "Search" %}</button>
 </form>
-{% if categories %}
-<nav class="chips" aria-label="{% translate 'Categories' %}">
-  <a class="chip{% if not category %} is-current{% endif %}" {% if not category %}aria-current="page"{% endif %} href="{% url 'videos:library' %}">{% translate "All" %}</a>
-  {% for item in categories %}<a class="chip{% if category and item.pk == category.pk %} is-current{% endif %}" {% if category and item.pk == category.pk %}aria-current="page"{% endif %} href="{% url 'videos:category' item.slug %}">{{ item.name }}</a>{% endfor %}
-</nav>
-{% endif %}
 {% if sponsored_offers %}<section class="section" aria-labelledby="sponsored-videos-title"><h2 id="sponsored-videos-title">{% translate "Sponsored videos" %}</h2><p class="sponsored-label">{% translate "Sponsored content" %}</p><ul class="video-grid">{% for o in sponsored_offers %}{% with campaign=o.campaign %}<li class="video-card"><a class="video-card__link" href="{% if o.open_session %}{% url 'viewing:session' o.open_session.pk %}{% else %}{% url 'viewing:campaign' campaign.pk %}{% endif %}"><div class="video-card__thumb">{% if o.thumbnail %}<img src="{{ o.thumbnail }}" alt="" loading="lazy" width="320" height="180">{% else %}<span class="video-card__placeholder" aria-hidden="true">{{ campaign.name|slice:":1" }}</span>{% endif %}{% if campaign.video.duration_display %}<span class="video-card__duration">{{ campaign.video.duration_display }}</span>{% endif %}</div><div class="video-card__body"><h3 class="video-card__title">{{ campaign.name }}</h3>{% if o.tzs.is_tzs %}<p class="credit-offer">{% include "components/reward_offer.html" with tzs=o.tzs %}</p>{% endif %}<p class="video-card__meta">{{ campaign.organization.display_name }} · {% if o.today_done %}{% translate "Completed today" %}{% elif o.open_session %}{% translate "In progress" %}{% endif %}</p><span class="video-card__action">{% if o.today_done %}{% translate "Completed" %}{% elif o.open_session %}{% translate "Continue watching" %}{% else %}{% translate "Watch" %}{% endif %}</span></div></a></li>{% endwith %}{% endfor %}</ul></section>{% endif %}
 {% if videos %}
   <h2 class="visually-hidden">{% translate "Videos" %}</h2>
