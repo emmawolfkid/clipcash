@@ -114,7 +114,7 @@ def console_links(user):
     from .security import can_open
     can = {
         "members": is_super_admin(user) or user.has_perm("accounts.view_user"),
-        "plans": is_super_admin(user),
+        "plans": False,
         "videos": videos.can_use_video_console(user),
         "categories": videos.can_manage_categories(user),
         "settings": can_change_site_configuration(user),
@@ -171,7 +171,6 @@ class OverviewView(View):
 SETTINGS_PAGES = (
     ("site_settings", "admin:core_siteconfiguration_changelist", _("Platform settings"),
      _("Company details, contact, registration and feature switches.")),
-    ("plans", "administration:plans", _("Membership plans"), _("Prices, lengths and what each plan includes.")),
     ("payment_instructions", "administration:payment_instructions", _("Payment methods"),
      _("The numbers members pay to and how payments are confirmed.")),
     ("earning_rules", "administration:earning_rules", _("Earning limits"), _("Daily limits and the waiting period.")),
@@ -1766,12 +1765,17 @@ class PaymentMethodFormView(View):
 
     def _form(self, current, data=None):
         from apps.payments.forms import PaymentInstructionForm
+        from apps.memberships.models import MembershipPlan
+        from apps.memberships.services import ACTIVATION_PLAN_CODE
 
+        fee = MembershipPlan.objects.filter(code=ACTIVATION_PLAN_CODE).values_list("price_amount", flat=True).first() or 1000
         if current is None:
-            return PaymentInstructionForm(data)
+            return PaymentInstructionForm(data, initial={"activation_fee": fee}, current_activation_fee=fee)
         initial = {name: getattr(current, name) for name in
-                   ("provider_label", "business_number", "recipient_name", "instructions")}
-        return PaymentInstructionForm(data, initial=initial, fixed_method=current.method)
+                   ("provider_label", "business_number", "recipient_name", "instructions", "activation_fee")}
+        initial["activation_fee"] = fee
+        return PaymentInstructionForm(data, initial=initial, fixed_method=current.method,
+                                      current_activation_fee=fee)
 
     def _render(self, request, current, form, *, confirm_form=None, review=False, status=200):
         changes = []
@@ -1779,7 +1783,8 @@ class PaymentMethodFormView(View):
             for name, label in (("provider_label", _("Name shown to members")),
                                 ("business_number", _("Receiving number")),
                                 ("recipient_name", _("Registered recipient name")),
-                                ("instructions", _("Payment steps for members"))):
+                                ("instructions", _("Payment steps for members")),
+                                ("activation_fee", _("Account activation fee"))):
                 before, after = getattr(current, name), form.cleaned_data[name]
                 if before != after:
                     changes.append((label, before, after))

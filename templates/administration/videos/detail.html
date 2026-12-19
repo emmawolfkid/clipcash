@@ -11,24 +11,12 @@
 <div class="console-split">
   {% if can_publish %}<section class="workspace-section">
     <h2 class="workspace-section__title">{% translate "Public discovery" %}</h2>
-    <p>{% translate "Homepage visibility only shows video details and a thumbnail. Visitor playback is a separate approval." %}</p>
-    {% if video.public_discovery %}<form method="post" action="{% url 'administration:video_action' video.pk 'hide-discovery' %}">{% csrf_token %}<button class="button button--secondary" type="submit">{% translate "Hide from public discovery" %}</button></form>
-    {% elif video.provider == "LOCAL" and video.publication_status == "PUBLISHED" and not video.advertisement_only %}<form method="post" class="confirm-form" action="{% url 'administration:video_action' video.pk 'approve-discovery' %}">{% csrf_token %}<label><input type="checkbox" name="confirm" value="yes" required> {% translate "I approve this title, duration and thumbnail for public display." %}</label><button class="button" type="submit">{% translate "Approve public discovery" %}</button></form>{% endif %}
-  </section>{% endif %}
-  {% if can_publish %}<section class="workspace-section">
-    <h2 class="workspace-section__title">{% translate "Visitor playback" %}</h2>
-    <p>{% translate "This permission allows visitors to watch the full video without signing in. It does not grant rewards." %}</p>
-    {% if video.public_playback %}
-      <p class="notice" role="status">{% translate "Visitors can watch this video." %}</p>
-      <form method="post" action="{% url 'administration:video_action' video.pk 'revoke-playback' %}">{% csrf_token %}<button class="button button--secondary" type="submit">{% translate "Revoke visitor playback" %}</button></form>
-    {% elif video.provider == "LOCAL" and video.publication_status == "PUBLISHED" and video.processing_status == "READY" and not video.advertisement_only %}
-      <form method="post" class="confirm-form" action="{% url 'administration:video_action' video.pk 'approve-playback' %}">{% csrf_token %}<label><input type="checkbox" name="confirm" value="yes" required> {% translate "I approve visitors watching this full video." %}</label><button class="button" type="submit">{% translate "Allow visitors to watch" %}</button></form>
-    {% else %}<p class="lead">{% translate "Only a published, ready local library video can be approved for visitor playback." %}</p>{% endif %}
+    <p>{% translate "Published local member videos show their details and thumbnails publicly. Playback always requires an activated account. Unpublish a video to remove it from discovery." %}</p>
   </section>{% endif %}
   <section>
     <h2 class="workspace-section__title">{% translate "Status" %}</h2>
     <dl class="details">
-      <dt>{% translate "Membership access" %}</dt><dd>{{ video.get_required_entitlement_display }}</dd>
+      <dt>{% translate "Membership access" %}</dt><dd>{% translate "All activated members" %}</dd>
       {% if video.duration_display %}<dt>{% translate "Duration" %}</dt><dd>{{ video.duration_display }}</dd>{% endif %}
       {% if video.published_at %}<dt>{% translate "Published" %}</dt><dd>{{ video.published_at|date:"DATETIME_FORMAT" }}</dd>{% endif %}
     </dl>

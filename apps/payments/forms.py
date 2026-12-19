@@ -10,18 +10,18 @@ from .models import ManualMembershipPayment
 
 
 class ManualPaymentForm(forms.Form):
-    """PAY-UX-01: "I've paid — request verification". Every detail is optional; the amount is always
-    the issued plan price, so it is not asked for."""
+    """PAY-UX-01: "I've paid — request verification". Payer identity and phone are required;
+    payment date and receipt are optional. The amount is always the issued activation fee."""
 
     quote = forms.UUIDField(required=False, widget=forms.HiddenInput)
     payer_name = forms.CharField(
-        label=_("Name of the person who sent the money or the payment agent (optional)"), max_length=100,
-        required=False,
+        label=_("Jina la Mlipaji / Jina la Wakala"), max_length=100,
+        required=True,
         help_text=_("Enter the name shown on the sending mobile-money account, or the agent's name. Our team "
                     "still checks every payment in the provider records."),
         widget=forms.TextInput(attrs={"autocomplete": "name"}))
     payer_phone = forms.CharField(
-        label=_("Phone number you paid from (optional)"), max_length=24, required=False,
+        label=_("Namba Iliyotumika Kulipia"), max_length=24, required=True,
         help_text=_("For example 0781234567. It can be someone else's phone; it does not have to be the number "
                     "on your account."),
         widget=forms.TextInput(attrs={"type": "tel", "autocomplete": "tel", "inputmode": "tel"}))
@@ -117,6 +117,10 @@ class PaymentInstructionForm(forms.Form):
         label=_("Registered recipient name"), max_length=100,
         help_text=_("Exactly as the provider shows it to the person paying."),
         widget=forms.TextInput(attrs={"autocomplete": "off"}))
+    activation_fee = forms.IntegerField(
+        label=_("Account activation fee (TZS)"), min_value=1, max_value=100_000_000, required=False,
+        help_text=_("The exact one-time fee every member pays to activate the account."),
+        widget=forms.NumberInput(attrs={"inputmode": "numeric", "autocomplete": "off"}))
     instructions = forms.CharField(
         label=_("Payment steps for members (optional)"), max_length=1000, required=False,
         help_text=_("One step per line. Lines may start with “1.” or “-”, and **text** shows in bold."),
@@ -126,9 +130,10 @@ class PaymentInstructionForm(forms.Form):
         help_text=_("Only for an “Other provider”: a short, permanent code such as TIGO. It cannot be changed later."),
         widget=forms.TextInput(attrs={"autocapitalize": "characters", "spellcheck": "false", "autocomplete": "off"}))
 
-    def __init__(self, *args, fixed_method=None, **kwargs):
+    def __init__(self, *args, fixed_method=None, current_activation_fee=1000, **kwargs):
         super().__init__(*args, **kwargs)
         self.fixed_method = fixed_method
+        self.current_activation_fee = current_activation_fee
         if fixed_method:  # Editing: the provider stays the same provider.
             del self.fields["preset"]
             del self.fields["method"]
@@ -156,7 +161,8 @@ class PaymentInstructionForm(forms.Form):
         try:
             cleaned.update(manual.clean_instruction_values(
                 method=method, provider_label=label or method, business_number=cleaned.get("business_number", ""),
-                recipient_name=cleaned.get("recipient_name", ""), instructions=cleaned.get("instructions", "")))
+                recipient_name=cleaned.get("recipient_name", ""), instructions=cleaned.get("instructions", ""),
+                activation_fee=cleaned.get("activation_fee") or self.current_activation_fee))
         except forms.ValidationError as error:
             for field, messages in error.message_dict.items():
                 target = field if field in self.fields else None
@@ -167,7 +173,7 @@ class PaymentInstructionForm(forms.Form):
         return cleaned
 
     def publish_values(self):
-        keys = ("method", "provider_label", "business_number", "recipient_name", "instructions")
+        keys = ("method", "provider_label", "business_number", "recipient_name", "instructions", "activation_fee")
         return {key: self.cleaned_data[key] for key in keys}
 
 

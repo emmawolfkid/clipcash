@@ -109,7 +109,7 @@ class MembershipPageTests(PaymentsTestCase):
         self.assertEqual(subscription.amount_paid, 0)
         page = self.mine(member)
         self.assertContains(page, "Complimentary, no payment")
-        history = page.content.decode().split("Your membership records", 1)[1]
+        history = page.content.decode().split("Your account activation history", 1)[1]
         self.assertNotIn(f"TZS {self.plan.price_amount:,}", history)
         detail = self.subscription_page(member, subscription)
         self.assertContains(detail, "Listed plan price")
@@ -140,8 +140,8 @@ class MembershipPageTests(PaymentsTestCase):
 
     def test_no_membership_empty_state(self):
         page = self.mine(make_user("new@example.com"))
-        self.assertContains(page, "You do not have an active membership")
-        self.assertContains(page, "See plans")
+        self.assertContains(page, "Your account is not activated.")
+        self.assertContains(page, "Activate account")
         self.assertContains(page, "No memberships yet")
 
     def test_suspended_and_cancelled_records_are_explained(self):
@@ -165,11 +165,7 @@ class MembershipPageTests(PaymentsTestCase):
 
     def test_plan_pages_promise_nothing_and_signed_out_visitors_get_a_sign_in_action(self):
         detail = self.client.get(reverse("memberships:plan_detail", args=[self.plan.code]))
-        self.assertContains(detail, "not an investment")
-        self.assertContains(detail, "Sign in to choose this plan")
-        self.assertRegex(detail.content.decode(), r'class="button" href="[^"]*login')
-        for misleading in ("Guaranteed", "Discount", "Auto-renew", "Withdrawable"):
-            self.assertNotContains(detail, misleading)
+        self.assertRedirects(detail, reverse("accounts:register"), fetch_redirect_response=False)
 
 
 @override_settings(VIEWING_MAX_STARTS_PER_HOUR=100)
@@ -354,7 +350,7 @@ class SwahiliRenderingTests(WithdrawalsTestCase):
         demo = self.demo()
         self.client.force_login(self.member)
         with translation.override("sw"):
-            for path in (reverse("memberships:plans"), reverse("memberships:mine"), reverse("wallets:wallet"),
+            for path in (reverse("memberships:mine"), reverse("wallets:wallet"),
                          reverse("withdrawals:overview"), reverse("withdrawals:destinations"),
                          reverse("withdrawals:demo", args=[demo.pk]), reverse("payments:history")):
                 with self.subTest(path=path):

@@ -44,8 +44,10 @@ class PhoneRegistrationTests(AccountsTestCase):
 
         enable_memberships()
         response = self.register("0712 345 678")
-        self.assertRedirects(response, reverse("memberships:plans"))
         user = User.objects.get()
+        pending = user.subscriptions.filter(status="PENDING").first()
+        self.assertIsNotNone(pending)
+        self.assertRedirects(response, reverse("payments:manual_pay", args=[pending.pk]))
         self.assertEqual((user.phone_number, user.email, user.role, user.status),
                          ("+255712345678", None, User.Role.MEMBER, User.Status.ACTIVE))
         self.assertFalse(user.phone_verified or user.email_verified or user.is_staff or user.is_superuser)
@@ -53,8 +55,8 @@ class PhoneRegistrationTests(AccountsTestCase):
         self.assertEqual(get_user(self.client).pk, user.pk)
         dashboard = self.client.get(DASHBOARD)
         self.assertContains(dashboard, "You do not have an active membership.")
-        self.assertContains(dashboard, "Membership activation is not available yet")
-        self.assertContains(dashboard, "Membership payments are not open yet")
+        self.assertContains(dashboard, "It stays pending until it is activated.")
+        self.assertContains(dashboard, reverse("memberships:subscription_detail", args=[pending.pk]))
         self.assertNotContains(dashboard, f'href="{reverse("memberships:plans")}"')
         self.assertTrue(AuditEvent.objects.filter(action="account.registered", target_id=str(user.pk)).exists())
 

@@ -70,7 +70,7 @@ class EntryPointTests(AccountsTestCase):
     def test_open_registration_shows_create_account_everywhere(self):
         home = self.client.get(HOME)
         labels = self.register_links(home)
-        self.assertGreaterEqual(labels.count("Register"), 1)
+        self.assertGreaterEqual(labels.count("Jisajiri"), 1)
         self.assertContains(home, 'class="discovery-register"')
         self.assertIn("Create account", self.register_links(self.client.get(LOGIN)))
         form = self.client.get(REGISTER)
@@ -120,16 +120,15 @@ class NewMemberJourneyTests(AccountsTestCase):
         response = self.activate(link)
         self.assertRedirects(response, reverse("accounts:activation_complete"))
         complete = self.client.get(reverse("accounts:activation_complete"))
-        self.assertContains(complete, "choose a membership plan")
+        self.assertContains(complete, "Account activated")
         user = User.objects.get(email="asha@example.com")
         self.assertEqual((user.status, user.email_verified), (User.Status.ACTIVE, True))
 
         response = self.client.post(LOGIN, {"username": "asha@example.com", "password": NEW_PASSWORD})
-        self.assertRedirects(response, reverse("memberships:plans"))
+        self.assertRedirects(response, reverse("memberships:mine"), fetch_redirect_response=False)
         dashboard = self.client.get(DASHBOARD)
         self.assertContains(dashboard, "Membership activation is not available yet")
         self.assertContains(dashboard, "Membership payments are not open yet")
-        self.assertNotContains(dashboard, f'href="{reverse("memberships:plans")}"')
         for phrase in ("Demo rewards and sandbox payments",):
             self.assertNotContains(dashboard, phrase)
 
@@ -199,7 +198,7 @@ class NewMemberJourneyTests(AccountsTestCase):
         self.assertEqual(self.client.post(LOGIN, {"username": "member@example.com",
                                                   "password": PASSWORD}).status_code, 200)
         self.assertRedirects(self.client.post(LOGIN, {"username": "member@example.com", "password": NEW_PASSWORD}),
-                             reverse("memberships:plans"))
+                             reverse("memberships:mine"), fetch_redirect_response=False)
 
 
 @PUBLIC
@@ -291,11 +290,11 @@ class PublicCopyTests(AccountsTestCase):
     @PUBLIC
     def test_public_homepage_keeps_purchase_details_on_the_activation_pages(self):
         text = self.visible_text(self.client.get(HOME))
-        self.assertIn("watch videos approved for public playback without an account", text)
+        self.assertIn("discover published member videos", text)
         self.assertNotIn("airtel", text)
         with override_settings(MANUAL_MEMBERSHIP_PAYMENTS_ENABLED=True):
             text = self.visible_text(self.client.get(HOME))
-        self.assertIn("some videos are available to everyone", text)
+        self.assertIn("account activation is required", text)
         self.assertNotIn("withdrawals are not available at the moment", text)
 
     @DEMO

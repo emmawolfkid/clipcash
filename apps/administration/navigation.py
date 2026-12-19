@@ -57,7 +57,7 @@ SECTIONS = (
         Item("members", "administration:members", _("Members"), "members", keywords=("search", "account", "user")),
     )),
     Section("membership", _("Membership"), "membership", "management", (
-        Item("plans", "administration:plans", _("Membership plans"), "plans", keywords=("packages", "price")),
+        Item("plans", "administration:plans", _("Membership plans"), "plans", keywords=("records", "price")),
     )),
     Section("videos", _("Videos"), "videos", "management", (
         Item("videos", "administration:videos", _("All videos"), "videos", keywords=("upload", "publish")),

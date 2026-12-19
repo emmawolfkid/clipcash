@@ -346,10 +346,11 @@ class PaymentToVideoAccessTests(ManualPaymentTestCase):
     def detail(self, video):
         return self.member_client.get(reverse("videos:detail", args=[video.slug]))
 
-    def test_confirmed_payment_unlocks_exactly_the_included_ready_published_videos(self):
+    def test_confirmed_payment_unlocks_exactly_the_eligible_ready_published_videos(self):
         claim = self.submit(reference="MP13579135")
         # Before confirmation: no catalogue, no playback.
-        self.assertRedirects(self.member_client.get(reverse("videos:library")), reverse("memberships:plans"),
+        self.assertRedirects(self.member_client.get(reverse("videos:library")),
+                             reverse("payments:manual_claim", args=[claim.pk]),
                              fetch_redirect_response=False)
         self.assertEqual(videos.authorize_playback(self.member, self.included)[0], "no_membership")
 
@@ -359,17 +360,15 @@ class PaymentToVideoAccessTests(ManualPaymentTestCase):
         library = self.member_client.get(reverse("videos:library"))
         self.assertEqual(library.status_code, 200)
         self.assertContains(library, "Included clip")
-        for hidden in ("Premium clip", "Draft clip", "Processing clip", "Archived clip"):
+        for hidden in ("Draft clip", "Processing clip", "Archived clip"):
             self.assertNotContains(library, hidden)
 
         page = self.detail(self.included)
         self.assertEqual((page.status_code, page.context["playback_reason"]), (200, "ok"))
         self.assertIsNotNone(page.context["playback"])
 
-        # Not in the plan: refused with the entitlement reason, no player.
-        refused = self.detail(self.premium)
-        self.assertRedirects(refused, reverse("memberships:plans"), fetch_redirect_response=False)
-        self.assertEqual(videos.authorize_playback(self.member, self.premium)[0], "entitlement_missing")
+        premium = self.detail(self.premium)
+        self.assertEqual((premium.status_code, premium.context["playback_reason"]), (200, "ok"))
         # Unpublished, archived or not ready: not found, and never playable.
         for video in (self.draft, self.processing, self.archived):
             with self.subTest(video=video.title):

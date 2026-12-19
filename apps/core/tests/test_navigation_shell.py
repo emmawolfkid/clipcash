@@ -7,6 +7,7 @@ from .test_public_auth_ui import Elements
 
 
 class NavigationShellTests(SimpleTestCase):
+    databases = {'default'}
     def context(self, path='/dashboard/', **extra):
         context = DesignSystemTests().context(path, authenticated=True)
         context.update(csrf_token='test-token', nav='dashboard')
@@ -55,20 +56,20 @@ class NavigationShellTests(SimpleTestCase):
 
     @override_settings(SIMULATION_TOOLS_VISIBLE=True)
     def test_console_capabilities_keep_every_existing_destination(self):
-        capabilities = ['members','plans','membership_payments','payment_instructions','support',
+        capabilities = ['members','membership_payments','payment_instructions','support',
                         'advertisers','campaigns','videos','categories','viewing','rewards','payments','security',
                         'wallets','withdrawals','reports','analytics','settings','audit','staff','operations']
         context = self.context('/manage/', can=dict.fromkeys(capabilities, True), nav='payments')
         html = render_to_string('administration/layout.html', context)
-        for route in ['members','plans','membership-payments','membership-payments/instructions','support',
-                      'advertisers','campaigns','videos','categories','viewing','rewards','payments',
+        for route in ['members','membership-payments','membership-payments/instructions','support',
+                      'advertisers','campaigns','videos','viewing','rewards','payments',
                       'wallets','withdrawals','reports','analytics','security','health']:
             self.assertIn('href="/manage/' + route + '/"', html)
         for route in ('/admin/accounts/user/', '/admin/core/siteconfiguration/', '/manage/security/audit/'):
             self.assertIn('href="' + route + '"', html)
         hidden = render_to_string('administration/layout.html', self.context('/manage/', can={}))
-        for route in ('members','plans','membership-payments','support','advertisers','campaigns','videos',
-                      'categories','viewing','rewards','payments','wallets','withdrawals','reports','analytics','security'):
+        for route in ('members','membership-payments','support','advertisers','campaigns','videos',
+                      'viewing','rewards','payments','wallets','withdrawals','reports','analytics','security'):
             self.assertNotIn('href="/manage/' + route + '/"', hidden)
 
     def test_header_counts_profile_and_language_ids_across_shells(self):

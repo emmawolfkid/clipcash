@@ -7,12 +7,12 @@
   <span class="page-banner__icon">{% include "components/nav_icon.html" with icon="membership" %}</span>
   <div class="page-banner__text"><h1 class="page-title">{% translate "My membership" %}</h1>
     <p class="page-banner__subtitle">{% translate "Your membership controls access to included content. Dates and status below come from your current subscription records." %}</p></div>
-  <a class="page-banner__aside" href="{% url 'memberships:plans' %}">{% translate "Membership plans" %}</a>
+  <a class="page-banner__aside" href="{% url 'memberships:mine' %}">{% translate "Account activation" %}</a>
 </header>
 <div class="membership-overview">
 {% if current %}
   <section class="membership-hero" aria-label="{% translate 'Current plan' %}">
-    <div class="membership-status"><div><span class="membership-status__label">{% translate "Current plan" %}</span><strong>{{ current.plan_name }}</strong></div><span class="badge badge--{{ current.status|lower }}">{{ current.get_status_display }}</span></div>
+    <div class="membership-status"><div><span class="membership-status__label">{% translate "Account activation" %}</span><strong>{% translate "Active" %}</strong></div><span class="badge badge--{{ current.status|lower }}">{{ current.get_status_display }}</span></div>
     {% if current.activation_source == "COMPLIMENTARY" %}<p class="notice">{% if restricted_demo %}{% translate "Complimentary demonstration access: no payment was made, and access ends on the date below." %}{% else %}{% translate "Complimentary access: no payment was made, and access ends on the date below. Nothing renews automatically." %}{% endif %}</p>{% endif %}
     <dl class="membership-hero__dates">
       <div><dt>{% translate "Started" %}</dt><dd>{{ current.starts_at|date:"DATETIME_FORMAT" }}</dd></div>
@@ -20,31 +20,17 @@
     </dl>
     {% if current.benefits %}<ul class="check-list">{% for benefit in current.benefits %}<li>{{ benefit }}</li>{% endfor %}</ul>{% endif %}
     {% if current.status == "SUSPENDED" %}<p class="notice notice--warning" role="status">{% translate "Your membership is suspended. Please contact support." %}</p>
-    {% elif features.videos %}<p class="membership-hero__actions"><a class="button button--action" href="{% url 'videos:library' %}">{% translate "Open included videos" %}</a> <a href="{% url 'memberships:subscription_detail' current.pk %}">{% translate "What this plan includes" %}</a></p>{% endif %}
+    {% elif features.videos %}<p class="membership-hero__actions"><a class="button button--action" href="{% url 'videos:library' %}">{% translate "Open member videos" %}</a></p>{% endif %}
   </section>
 {% elif pending %}
   <p class="membership-state membership-state--pending">{% translate "You do not have an active membership." %} {% if pending_payment.status == "PENDING_VERIFICATION" %}{% translate "Your payment below is being verified." %}{% else %}{% translate "Your choice below is waiting for payment." %}{% endif %}</p>
 {% else %}
-  <div class="membership-state"><p>{% translate "You do not have an active membership." %}{% if history %} {% translate "Your earlier records are listed below." %}{% endif %}</p><a class="button button--action" href="{% url 'memberships:plans' %}">{% translate "See plans" %}</a></div>
-{% endif %}
-
-{% if queued %}
-<section class="panel section"><h2 class="panel__title">{% translate "Renewal" %}</h2>
-  <p>{% blocktranslate with plan=queued.plan_name start=queued.starts_at|date:"DATE_FORMAT" %}{{ plan }} starts on {{ start }}.{% endblocktranslate %}</p>
-</section>
-{% elif renewal_opens %}
-<section class="panel section"><h2 class="panel__title">{% translate "Renewal" %}</h2>
-  {% if renewal_open_now %}
-    <p>{% translate "You can renew now. A renewal starts when your current membership ends." %} <a href="{% url 'memberships:plans' %}">{% translate "Choose a plan" %}</a></p>
-  {% else %}
-    <p>{% blocktranslate with date=renewal_opens|date:"DATE_FORMAT" %}Renewal opens on {{ date }}.{% endblocktranslate %}</p>
-  {% endif %}
-</section>
+  <div class="membership-state"><p>{% translate "Your account is not activated." %}{% if history %} {% translate "Your earlier records are listed below." %}{% endif %}</p>{% include "components/membership_payment_notice.html" %}{% if purchase_open %}<form method="post" action="{% url 'memberships:choose' 'clipcash_activation' %}">{% csrf_token %}<button class="button button--action" type="submit">{% translate "Activate account" %}</button></form>{% endif %}</div>
 {% endif %}
 
 {% if pending %}
 <section class="panel section membership-state--pending"><h2 class="panel__title">{% translate "Waiting for payment" %}</h2>
-  <p>{% blocktranslate with plan=pending.plan_name price=pending.price_amount|tzs until=pending.pending_until|date:"DATE_FORMAT" %}{{ plan }} for {{ price }}. This choice is kept until {{ until }}.{% endblocktranslate %}</p>
+  <p>{% blocktranslate with price=pending.price_amount|tzs until=pending.pending_until|date:"DATE_FORMAT" %}Account activation fee: {{ price }}. This request is kept until {{ until }}.{% endblocktranslate %}</p>
   {% if pending_payment %}{% include "components/manual_payment_status.html" with claim=pending_payment %}
   {% else %}{% include "components/membership_payment_notice.html" %}
   {% if manual_payments_ready %}<p><a class="button button--action" href="{% url 'payments:manual_pay' pending.pk %}">{% translate "Pay now" %}</a></p>{% endif %}
@@ -60,8 +46,8 @@
 
 <section class="section"><h2>{% translate "History" %}</h2>
 {% if history %}
-<table class="table financial-table membership-history"><caption>{% translate "Your membership records" %}</caption>
-  <thead><tr><th scope="col">{% translate "Plan" %}</th><th scope="col">{% translate "Status" %}</th><th scope="col">{% translate "Price" %}</th><th scope="col">{% translate "Period" %}</th></tr></thead>
+<table class="table financial-table membership-history"><caption>{% translate "Your account activation history" %}</caption>
+  <thead><tr><th scope="col">{% translate "Activation" %}</th><th scope="col">{% translate "Status" %}</th><th scope="col">{% translate "Fee" %}</th><th scope="col">{% translate "Period" %}</th></tr></thead>
   <tbody>
   {% for item in history %}
     <tr>

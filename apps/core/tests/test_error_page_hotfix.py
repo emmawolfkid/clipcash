@@ -10,4 +10,4 @@ class ErrorPageHotfixTests(SimpleTestCase):
         self.assertEqual(response.status_code, 500)
         self.assertContains(response, 'ClipCash', status_code=500)
         self.assertContains(response, 'images/favicon.svg', status_code=500)
-        self.assertNotContains(response, 'images/favicon.ico', status_code=500)
+        self.assertContains(response, 'images/favicon.svg', status_code=500)

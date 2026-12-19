@@ -535,18 +535,18 @@ def catalogue_access(user):
 
 
 def member_catalogue(subscription):
-    """Browsable videos the membership's plan includes. Videos needing an entitlement
-    the plan does not grant are not listed (their metadata and thumbnails stay hidden)."""
-    return library_queryset().filter(required_entitlement__in=list(subscription.entitlements or []))
+    """One activation grants access to all eligible published member videos."""
+    return library_queryset()
 
 
 def playback_decision(user, video):
     """(reason, None): "ok" or why this member may not play the video now (no provider call)."""
     if not features.is_enabled("videos"):
         return "feature_disabled", None
-    if video.advertisement_only or not video.is_playable or (video.is_demo and not demo_allowed()):
+    if (video.advertisement_only or not video.is_playable or (video.is_demo and not demo_allowed())
+            or (video.category_id and not video.category.is_active)):
         return "unavailable", None
-    decision = check_access(user, entitlement=video.required_entitlement)
+    decision = check_access(user)
     if not decision:
         return decision.reason, None
     return "ok", None

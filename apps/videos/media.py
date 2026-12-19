@@ -81,15 +81,16 @@ def media(request, video_id):
 
 @require_GET
 def public_media(request, pk):
-    """Serve a publicly approved local video only after a fresh per-request authorization check."""
+    """Public discovery metadata is visible, but actual bytes are never public."""
     from django.shortcuts import get_object_or_404
 
-    from . import public_playback
-
-    video = get_object_or_404(Video, pk=pk)
-    if not public_playback.can_play(video):
-        local_storage.deny(request.user, video, "public_playback_not_approved")
-        return _refuse(404)
+    from .discovery import queryset
+    video = get_object_or_404(queryset(), pk=pk)
+    from .services import playback_decision
+    reason, _ = playback_decision(request.user, video)
+    if reason != "ok":
+        local_storage.deny(request.user, video, "activation_required")
+        return _refuse(403)
     from .providers import ProviderError
     try:
         path = local_storage.provider().media_path(video.provider_video_id)

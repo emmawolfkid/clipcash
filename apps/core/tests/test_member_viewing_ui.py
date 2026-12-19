@@ -39,7 +39,7 @@ class MemberViewingUITests(SimpleTestCase):
         context.update(category={"pk": 1, "slug": "news", "name": "News"},
                        categories=[{"pk": 1, "slug": "news", "name": "News"}], query="no match")
         html = render_to_string("videos/library.html", context)
-        self.assertIn('aria-current="page" href="/videos/category/news/"', html)
+        self.assertIn('class="page-title">News</h1>', html)
         self.assertIn('value="no match"', html)
         self.assertIn("No videos match your search", html)
         self.assertIn('href="/videos/category/news/">Clear search', html)
@@ -54,7 +54,7 @@ class MemberViewingUITests(SimpleTestCase):
         context.update(video={"title": "Example"}, playback_reason="no_membership",
                        playback_message="An active membership is needed to watch this video.")
         html = render_to_string("videos/detail.html", context)
-        self.assertIn("See membership plans", html)
+        self.assertIn("Activate account", html)
         self.assertNotIn("<iframe", html)
         self.assertNotIn("<video", html)
         self.assertIn("does not verify a sponsored view", html)

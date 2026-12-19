@@ -1,7 +1,7 @@
-"""Explicitly approved public metadata. Never calls a playback or reward provider.
+"""Published library metadata. Never calls a playback or reward provider.
 
-Initial scope: local, non-advertiser library videos. Approval covers the current
-title, duration and local thumbnail. Editing metadata revokes approval. Bunny and
+Initial scope: local, non-advertiser library videos, showing their current
+title, duration and local thumbnail. Legacy approval flags are retained for audit history. Bunny and
 advertiser media require their own reviewed public-media boundary in a later phase.
 """
 from dataclasses import dataclass
@@ -21,7 +21,7 @@ def queryset():
     if not features.is_enabled("videos"):
         return Video.objects.none()
     return (Video.objects.select_related("category").filter(
-        public_discovery=True, provider=Video.Provider.LOCAL, advertisement_only=False,
+        provider=Video.Provider.LOCAL, advertisement_only=False,
         publication_status=Video.Publication.PUBLISHED, processing_status=Video.Processing.READY,
         published_at__isnull=False,
     ).exclude(provider_video_id="").filter(Q(category__isnull=True) | Q(category__is_active=True))
@@ -38,6 +38,9 @@ class PublicCard:
     action_url: str
     action_label: object
     access_label: object
+    description: str
+    reward_label: object | None
+    restricted: bool
 
 
 def cards(page, user):
@@ -46,25 +49,40 @@ def cards(page, user):
     result = []
     signed_in = bool(getattr(user, "is_authenticated", False))
     access = check_access(user) if signed_in else None
-    from . import public_playback
-
     for video in page:
-        publicly_playable = public_playback.can_play(video)
-        if access and video.required_entitlement in (access.subscription.entitlements or []):
-            url, label = reverse("videos:detail", args=[video.slug]), _("Watch video")
-        elif publicly_playable:
+        reward = None
+        from apps.rewards.models import RewardPolicy
+        policy = (RewardPolicy.objects.filter(
+            campaign__video=video,
+            status=RewardPolicy.Status.APPROVED, kind=RewardPolicy.Kind.TZS)
+            .order_by("-version").first())
+        if policy is not None:
+            reward = _("+ TZS %(amount)s") % {"amount": f"{policy.reward_amount:,}"}
+        if access:
             url, label = reverse("videos:detail", args=[video.slug]), _("Watch video")
         elif signed_in and features.is_enabled("memberships"):
-            url, label = reverse("memberships:mine"), _("Review membership")
+            from apps.payments.manual import open_claim
+            from apps.memberships.models import Subscription
+            pending = Subscription.objects.filter(member=user, status=Subscription.Status.PENDING).first()
+            claim = open_claim(pending) if pending else None
+            if claim:
+                url, label = reverse("payments:manual_claim", args=[claim.pk]), _("Payment verification")
+            elif pending:
+                url, label = reverse("payments:manual_pay", args=[pending.pk]), _("Activate account")
+            else:
+                url, label = reverse("memberships:mine"), _("Activate account")
         elif signed_in:
             url, label = reverse("dashboard"), _("My account")
         elif features.is_enabled("registration"):
             url, label = reverse("accounts:register"), _("Register to watch")
         else:
             url, label = reverse("accounts:login"), _("Sign in to watch")
-        result.append(PublicCard(video.title, video.duration_display,
-                                 reverse("videos:public_thumbnail", args=[video.pk]) if video.thumbnail_file else "",
-                                 url, label, _("Public video") if publicly_playable else _("Membership access")))
+        result.append(PublicCard(
+            video.title, video.duration_display,
+            reverse("videos:public_thumbnail", args=[video.pk]) if video.thumbnail_file else "",
+            url, label, _("Member video"), (video.description or "")[:180],
+            reward, not bool(access),
+        ))
     return result
 
 

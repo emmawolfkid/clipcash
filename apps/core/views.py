@@ -42,6 +42,9 @@ class HomeView(TemplateView):
         if self.request.user.is_authenticated:
             from apps.memberships.access import check_access
             context["public_membership_active"] = bool(check_access(self.request.user))
+            if context["public_membership_active"]:
+                from apps.core.dashboard import _wallet, _sponsored
+                context.update(video_wallet=_wallet(self.request.user), video_allowance=_sponsored(self.request.user))
         return context
 
 
@@ -66,13 +69,7 @@ class MemberDashboardView(VerifiedAccountRequiredMixin, TemplateView):
                 recent_videos = list(member_catalogue(access.subscription).order_by("-published_at")[:4])
                 for video in recent_videos:
                     video.thumbnail = thumbnail_url(video)
-        # UI-04 presentation only: public plan catalogue and supported destination labels.
-        # Bounded, read-only; plan details retain all purchase/eligibility decisions.
-        from apps.memberships.models import MembershipPlan
         from apps.withdrawals.models import PayoutBeneficiary
-        dashboard_plans = (list(MembershipPlan.objects.filter(
-            status=MembershipPlan.Status.ACTIVE, is_public=True)[:4])
-            if features.is_enabled("memberships") else [])
         from apps.accounts.services import email_change_available
 
         # UI-DASH-02: up to three sponsored videos the member can watch now, from the same delivery
@@ -85,7 +82,7 @@ class MemberDashboardView(VerifiedAccountRequiredMixin, TemplateView):
                 [offer for offer in viewing.campaign_offers(self.request.user) if not offer["locked"]][:3])
 
         context.update({"nav": "dashboard", "summary": summary, "recent_videos": recent_videos,
-                        "videos_locked": videos_locked, "dashboard_plans": dashboard_plans,
+                        "videos_locked": videos_locked,
                         "sponsored_offers": sponsored_offers,
                         "dashboard_networks": [*PayoutBeneficiary.Network.choices,
                                                (PayoutBeneficiary.Kind.BANK, PayoutBeneficiary.Kind.BANK.label)],

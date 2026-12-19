@@ -22,6 +22,9 @@
     {% endblock %}
   {% endblock %}
   {% block head_scripts %}{% if user.is_authenticated and request.resolver_match.namespace == 'notifications' %}{% include "components/member_portal_head.html" %}{% endif %}{% endblock %}
+  {% if request.resolver_match.namespace != 'administration' and request.resolver_match.namespace != 'admin' %}
+  <link rel="stylesheet" href="{% static 'css/layouts/owner-identity.css' %}">
+  {% endif %}
   <script src="{% static 'js/member-nav.js' %}" defer></script>
   <script src="{% static 'js/shared-ui.js' %}" defer></script>
   <script src="{% static 'js/toasts.js' %}" defer></script>
@@ -49,7 +52,6 @@
           {% include "components/nav_sign_out.html" %}
         {% else %}
           {% if features.videos %}<a href="{% url 'videos:library' %}">{% translate "Videos" %}</a>{% endif %}
-          {% if features.memberships %}<a href="{% url 'memberships:plans' %}">{% translate "Plans" %}</a>{% endif %}
           <a href="{% url 'accounts:login' %}">{% translate "Sign in" %}</a>
           {% if features.registration %}<a href="{% url 'accounts:register' %}">{% translate "Create account" %}</a>{% endif %}
         {% endif %}

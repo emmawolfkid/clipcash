@@ -83,12 +83,16 @@ class InstantSignUpTests(ManualPaymentTestCase):
         for method, identifier in cases.items():
             with self.subTest(method):
                 client = self.client_class()
-                self.assertRedirects(sign_up(client, **identifier), reverse("memberships:plans"), fetch_redirect_response=False)
+                response = sign_up(client, **identifier)
+                if method == "email":
+                    self.assertRedirects(response, reverse("memberships:mine"), fetch_redirect_response=False)
+                else:
+                    self.assert_activation_redirect(response)
                 member = get_user(client)
                 self.assertTrue(member.is_authenticated)
                 self.assertEqual((member.status, member.email_verified, member.phone_verified),
                                  (User.Status.ACTIVE, False, False))  # Stored unconfirmed, never marked verified.
-                for url in (DASHBOARD, PROFILE, reverse("memberships:plans")):
+                for url in (DASHBOARD, PROFILE, reverse("memberships:mine")):
                     self.assertEqual(client.get(url).status_code, 200, url)
         self.assertIsNone(User.objects.get(username="amina.juma").email)
         self.assertIsNone(User.objects.get(email="amina@example.com").username)
@@ -139,7 +143,7 @@ class InstantSignUpTests(ManualPaymentTestCase):
         with self.assertRaises(memberships.NotEligible):
             memberships.choose_plan(member, self.plan)
         detail = self.client.get(reverse("memberships:plan_detail", args=[self.plan.code]))
-        self.assertContains(detail, "Confirm your email address to buy a membership")
+        self.assertRedirects(detail, reverse("memberships:mine"), fetch_redirect_response=False)
         self.assertNotContains(self.client.get(DASHBOARD), "Confirm your email address")  # No banner.
         self.assertRedirects(self.client.post(RESEND), PROFILE)
         link = path_of(confirmation_link("amina@example.com"))
@@ -186,7 +190,7 @@ class InstantSignUpTests(ManualPaymentTestCase):
 
 class PhoneSignUpTests(ManualPaymentTestCase):
     def test_phone_sign_up_is_active_and_signed_in_but_unverified(self):
-        self.assertRedirects(sign_up(self.client, phone="0712 345 678"), reverse("memberships:plans"), fetch_redirect_response=False)
+        self.assert_activation_redirect(sign_up(self.client, phone="0712 345 678"))
         member = User.objects.get(phone_number="+255712345678")
         self.assertEqual((member.status, member.phone_verified, member.email, member.username),
                          (User.Status.ACTIVE, False, None, None))
@@ -210,12 +214,10 @@ class PhoneSignUpTests(ManualPaymentTestCase):
             memberships.choose_plan(member, self.plan)
         self.assertEqual(refused.exception.code, "contact_unverified")
         detail = self.client.get(reverse("memberships:plan_detail", args=[self.plan.code]))
-        self.assertContains(detail, "Add an email address to buy a membership")
-        self.assertContains(detail, f'href="{EMAIL_CHANGE}"')
-        self.assertNotContains(detail, "Choose this plan")
+        self.assertRedirects(detail, reverse("memberships:mine"), fetch_redirect_response=False)
         response = self.client.post(reverse("memberships:choose", args=[self.plan.code]), follow=True)
-        self.assertContains(response, "add an email address in My account")
-        self.assertFalse(Subscription.objects.filter(member=member).exists())
+        self.assertContains(response, "Account activation")
+        self.assertTrue(Subscription.objects.filter(member=member).exists())
 
     def test_adding_and_confirming_an_email_unlocks_payment_and_recovery(self):
         sign_up(self.client, phone="0712345678")

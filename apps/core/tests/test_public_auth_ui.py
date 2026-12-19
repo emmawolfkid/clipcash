@@ -47,8 +47,8 @@ class PublicAuthUITests(SimpleTestCase):
         self.assertIn("videos-title", ids)
         for section in ("how-it-works", "benefits-title", "advertiser-title", "questions"):
             self.assertNotIn(section, ids)
-        self.assertIn("Watch videos approved for public playback without an account.", html)
-        self.assertIn("Some videos are available to everyone; others require an eligible membership.", html)
+        self.assertIn("Account activation is required for playback and verified rewards.", html)
+        self.assertNotIn("without an account", html)
         self.assertNotIn("/privacy/", html)
         self.assertNotIn("/terms/", html)
 

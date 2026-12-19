@@ -84,7 +84,7 @@ class Pay03AcceptanceTests(ManualPaymentTestCase):
         self.client.post(reverse("memberships:choose", args=["monthly"]))
         pending = Subscription.objects.get(member=self.member, status=Subscription.Status.PENDING)
         page = self.client.get(pay_url(pending))
-        for text in ("Monthly", "TZS 5,000", "30 days", BUSINESS_NUMBER, RECIPIENT, "Dial *150*60#."):
+        for text in ("Account activation", "TZS 5,000", BUSINESS_NUMBER, RECIPIENT, "Dial *150*60#."):
             self.assertContains(page, text)
         self.assertContains(page, 'name="payer_name"')
         self.assertNotContains(page, 'name="transaction_reference"')
@@ -97,13 +97,13 @@ class Pay03AcceptanceTests(ManualPaymentTestCase):
         self.assertContains(page, "Verification requested")
         self.assertContains(page, "Requesting verification does not activate it by itself")
         self.assertContains(page, "You get a notification")
-        self.assertEqual((claim.subscription_id, claim.plan_name, claim.amount), (pending.pk, "Monthly", 5_000))
-        self.assertEqual((pending.plan_id, pending.price_amount), (self.plan.pk, 5_000))
+        self.assertEqual((claim.subscription_id, claim.plan_name, claim.amount), (pending.pk, "ClipCash Account Activation", 5_000))
+        self.assertEqual((pending.plan.code, pending.price_amount), ("clipcash_activation", 5_000))
         self.assertEqual(claim.instruction.business_number, BUSINESS_NUMBER)  # The recipient the member saw.
         # A later price change does not alter what this payment is for.
         from apps.memberships import services as memberships
 
-        memberships.update_plan(self.root, self.plan, {"price_amount": 9_000})
+        memberships.update_plan(self.root, pending.plan, {"price_amount": 9_000})
         claim.refresh_from_db()
         pending.refresh_from_db()
         self.assertEqual((claim.amount, pending.price_amount), (5_000, 5_000))
@@ -119,12 +119,12 @@ class Pay03AcceptanceTests(ManualPaymentTestCase):
         manual.retire_instruction(self.root)
         page = self.client.get(pay_url(pending))
         closed = str(manual.PURCHASE_CLOSED_MESSAGE)  # PAY-LIVE-01C: one explanation for both cases.
-        self.assertContains(page, closed, status_code=503)
+        self.assertContains(page, closed)
         self.assertEqual(self.client.post(pay_url(pending), data).status_code, 503)
         manual.publish_instruction(self.root, business_number=BUSINESS_NUMBER, recipient_name=RECIPIENT)
         with override_settings(MANUAL_MEMBERSHIP_PAYMENTS_ENABLED=False):
             page = self.client.get(pay_url(pending))
-            self.assertContains(page, closed, status_code=503)
+            self.assertContains(page, closed)
             self.assertEqual(self.client.post(pay_url(pending), data).status_code, 503)
         self.assertFalse(ManualMembershipPayment.objects.exists())
 
@@ -134,7 +134,7 @@ class Pay03AcceptanceTests(ManualPaymentTestCase):
         self.member_submits("MP99887766")
         self.client.force_login(self.verifier)
         queue = self.client.get(QUEUE)
-        for text in ("member@example.com", "Monthly", "TZS 5,000", "Asha Mussa"):
+        for text in ("member@example.com", "ClipCash Account Activation", "TZS 5,000", "Asha Mussa"):
             self.assertContains(queue, text)
 
     def test_reference_alone_never_activates(self):
@@ -176,8 +176,8 @@ class Pay03AcceptanceTests(ManualPaymentTestCase):
         self.assertEqual((claim.status, claim.reviewed_by, claim.verified_reference_key), (C.APPROVED, self.verifier,
                                                                                            "MP12121212"))
         self.assertGreaterEqual(claim.reviewed_at, before)
-        self.assertEqual((pending.status, pending.plan_id, pending.amount_paid), (Subscription.Status.ACTIVE,
-                                                                                 self.plan.pk, 5_000))
+        self.assertEqual((pending.status, pending.plan.code, pending.amount_paid), (Subscription.Status.ACTIVE,
+                                                                                 "clipcash_activation", 5_000))
         self.assertEqual(pending.payment_reference, "AIRTEL-LIPA:MP12121212")
         self.assertEqual(Subscription.objects.filter(member=self.member, status=Subscription.Status.ACTIVE).count(), 1)
         self.assertEqual(JournalEntry.objects.filter(source_id=str(claim.pk)).count(), 1)
@@ -247,15 +247,15 @@ class Pay03AcceptanceTests(ManualPaymentTestCase):
         self.staff_approve(claim)
         subscription = Subscription.objects.get(member=self.member, status=Subscription.Status.ACTIVE)
         note = Notification.objects.get(recipient=self.member, kind="membership.payment_approved")
-        self.assertIn("Monthly membership is active until", note.message)
+        self.assertIn("ClipCash Account Activation membership is active until", note.message)
         self.client.force_login(self.member)
         page = self.client.get(claim_url(claim))
         self.assertContains(page, "Payment confirmed: your membership is active")
         self.assertContains(page, "Standard video library")
         self.assertContains(page, f'href="{reverse("videos:library")}"')
         mine = self.client.get(reverse("memberships:mine"))
-        self.assertContains(mine, "Monthly")
-        self.assertContains(mine, "Open included videos")
+        self.assertContains(mine, "Account activation")
+        self.assertContains(mine, "Open member videos")
         self.assertIsNotNone(subscription.expires_at)
         self.assertEqual(videos.authorize_playback(self.member, self.video)[0], "ok")
         self.assertEqual(self.client.get(reverse("videos:detail", args=[self.video.slug])).status_code, 200)

@@ -18,7 +18,7 @@
         {% if thumbnail %}<img class="player__poster" src="{{ thumbnail }}" alt="">{% endif %}
         <p>{{ playback_message }}</p>
         {% if playback_reason == "not_authenticated" %}<a class="button" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">{% translate "Sign in" %}</a>
-        {% elif playback_reason == "no_membership" or playback_reason == "entitlement_missing" %}{% if features.memberships %}<a class="button" href="{% url 'memberships:plans' %}">{% translate "See membership plans" %}</a>{% endif %}
+        {% elif playback_reason == "no_membership" or playback_reason == "entitlement_missing" %}{% if features.memberships %}<a class="button" href="{% url 'memberships:mine' %}">{% translate "Activate account" %}</a>{% endif %}
         {% elif playback_reason == "email_unverified" %}<a class="button" href="{% url 'accounts:profile' %}">{% translate "Confirm email" %}</a>{% endif %}
       </div>
     {% endif %}
@@ -32,8 +32,8 @@
       {% if video.is_demo %}<span class="badge badge--pending">{% translate "Demo sample" %}</span>{% endif %}
     </p>
     {% if video.description %}<p class="video-detail__description">{{ video.description|linebreaksbr }}</p>{% endif %}
-    {% if playback.kind == "iframe" or playback.kind == "video" %}<p class="notice notice--success" role="status">{% translate "Playback is available for your current membership." %}</p>
-    {% else %}<p class="lead">{% translate "Watching requires an active membership that includes this video." %}</p>{% endif %}
+    {% if playback.kind == "iframe" or playback.kind == "video" %}<p class="notice notice--success" role="status">{% translate "Playback is available for your activated account." %}</p>
+    {% else %}<p class="lead">{% translate "Watching requires account activation." %}</p>{% endif %}
     <p class="video-detail__notice">{% translate "Library playback does not verify a sponsored view or award a reward. Sponsored sessions have their own eligibility and verification checks." %}</p>
   </section>
   <ul class="links"><li><a href="{% url 'videos:library' %}">{% translate "Back to videos" %}</a></li></ul>

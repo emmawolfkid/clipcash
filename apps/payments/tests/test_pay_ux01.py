@@ -137,9 +137,9 @@ class DuplicateRequestTests(Pay01UxTestCase):
         self.client.force_login(self.member)
         pending = self.choose()
         for _ in range(3):
-            self.client.post(pay_url(pending), {})
+            self.client.post(pay_url(pending), {"payer_name": "Asha Mussa", "payer_phone": "0781234567"})
         claim = ManualMembershipPayment.objects.get(subscription=pending)
-        self.assertEqual((claim.transaction_reference, claim.payer_phone), ("", ""))
+        self.assertEqual((claim.transaction_reference, claim.payer_phone), ("", "+255781234567"))
 
 
 class ReviewTests(Pay01UxTestCase):
@@ -298,8 +298,8 @@ class CustomerPageTests(Pay01UxTestCase):
         pending = self.choose()
         page = self.client.get(pay_url(pending))
         self.assertContains(page, BUTTON)
-        self.assertContains(page, "Payment details (optional)")
-        self.assertContains(page, "None of these is required.")
+        self.assertContains(page, "Payment details")
+        self.assertContains(page, "Enter the payer or agent name and the phone number used to make the payment.")
         self.assertContains(page, "Awaiting payment")
         self.assertContains(page, BUSINESS_NUMBER)
         self.assertContains(page, RECIPIENT)
@@ -307,9 +307,9 @@ class CustomerPageTests(Pay01UxTestCase):
         self.assertNotContains(page, "style=")
         self.assertContains(page, "css/pages/payments/manual.css")
         html = page.content.decode()
-        for name in ("payer_name", "payer_phone", "evidence"):
-            field = html[html.index(f'name="{name}"') - 300:html.index(f'name="{name}"') + 200]
-            self.assertNotIn("required", field, name)
+        self.assertTrue(page.context["form"].fields["payer_name"].required)
+        self.assertTrue(page.context["form"].fields["payer_phone"].required)
+        self.assertFalse(page.context["form"].fields["evidence"].required)
         self.assertNotIn('name="transaction_reference"', html)
         css = (Path(settings.BASE_DIR) / "static/css/pages/payments/manual.css").read_text(encoding="utf-8")
         self.assertIn(".manual-payment__optional", css)
@@ -318,12 +318,12 @@ class CustomerPageTests(Pay01UxTestCase):
 
     def test_member_sees_clear_states(self):
         pending = self.choose()
-        response = self.client.post(pay_url(pending), {"payer_phone": "", "transaction_reference": ""})
+        response = self.client.post(pay_url(pending), {"payer_name": "Wakala Mtaa", "payer_phone": "0781234567"})
         claim = ManualMembershipPayment.objects.get()
         self.assertRedirects(response, reverse("payments:manual_claim", args=[claim.pk]))
         status = self.client.get(reverse("payments:manual_claim", args=[claim.pk]))
         self.assertContains(status, "Verification requested")
-        self.assertContains(status, "Not given")
+        self.assertContains(status, "None attached")
         self.assertContains(reverse_get(self.client, "memberships:mine"), "Verification requested")
         self.verify(claim, "MP12312312")
         self.assertContains(self.client.get(reverse("payments:manual_claim", args=[claim.pk])), "Membership active")

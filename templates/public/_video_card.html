@@ -1,5 +1,14 @@
 {% load i18n %}
 <li class="discovery-card">
-  <div class="discovery-card__image">{% if card.thumbnail %}<img src="{{ card.thumbnail }}" alt="" width="480" height="270" loading="lazy">{% else %}<span aria-hidden="true">&#9655;</span><span class="visually-hidden">{% translate "Thumbnail unavailable" %}</span>{% endif %}{% if card.duration %}<span class="discovery-card__duration">{{ card.duration }}</span>{% endif %}</div>
-  <div class="discovery-card__body"><h3>{{ card.title }}</h3><p>{{ card.access_label }}</p><a class="button button--action" href="{{ card.action_url }}">{{ card.action_label }}<span class="visually-hidden">: {{ card.title }}</span></a></div>
+  <div class="discovery-card__image">
+    {% if card.thumbnail %}<img src="{{ card.thumbnail }}" alt="" width="480" height="270" loading="lazy">{% else %}<span aria-hidden="true">&#9655;</span><span class="visually-hidden">{% translate "Thumbnail unavailable" %}</span>{% endif %}
+    {% if card.restricted %}<span class="discovery-card__lock" aria-label="{% translate 'Account activation required' %}"><span aria-hidden="true">&#128274;</span></span>{% endif %}
+    {% if card.duration %}<span class="discovery-card__duration">{{ card.duration }}</span>{% endif %}
+  </div>
+  <div class="discovery-card__body">
+    <h3>{{ card.title }}</h3>
+    {% if card.description %}<p class="discovery-card__description">{{ card.description }}</p>{% endif %}
+    {% if card.reward_label %}<p class="discovery-card__reward">{{ card.reward_label }}</p>{% endif %}
+    <a class="button button--action" href="{{ card.action_url }}">{% translate "Tazama Video" %}<span class="visually-hidden">: {{ card.title }}</span></a>
+  </div>
 </li>

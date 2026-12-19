@@ -24,3 +24,85 @@
 .discovery-disclosure { margin-block: var(--space-5) 0; color: var(--muted); font-size: var(--text-sm); }
 .discovery-pagination { display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: var(--space-5); }
 @media (min-width: 64rem) { .discovery-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+.discovery-card__lock {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(10, 27, 62, .42);
+  color: white;
+  font-size: 1.8rem;
+}
+.discovery-card__lock span {
+  width: 3.25rem;
+  height: 3.25rem;
+  display: grid;
+  place-items: center;
+  border: 3px solid rgba(255,255,255,.9);
+  border-radius: 50%;
+  background: rgba(9,30,66,.72);
+}
+.discovery-card__description {
+  min-height: 2.8em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.discovery-card__reward {
+  color: #1557c7 !important;
+  font-weight: 800;
+}
+.clipcash-bottom-nav { display: none; }
+
+@media (max-width: 48rem) {
+  .discovery { margin: 0 0 5.25rem; }
+  .discovery-intro { display: none; }
+  .discovery-section-heading { margin: .75rem .25rem; }
+  .discovery-section-heading h2 {
+    width: 100%;
+    padding: .75rem 1rem;
+    border-radius: .55rem;
+    background: #014dea;
+    color: white;
+  }
+  .discovery-grid {
+    grid-template-columns: 1fr;
+    gap: .55rem;
+  }
+  .discovery-card {
+    display: grid;
+    grid-template-columns: minmax(8.5rem, 42%) 1fr;
+    min-height: 8.5rem;
+  }
+  .discovery-card__image { aspect-ratio: auto; height: 100%; min-height: 8.5rem; }
+  .discovery-card__body { display: flex; flex-direction: column; justify-content: center; padding: .7rem; }
+  .discovery-card h3 { font-size: 1.1rem; }
+  .discovery-card__description { margin: .25rem 0; font-size: .82rem; }
+  .discovery-card__reward { margin: .25rem 0; font-size: .9rem; }
+  .discovery-card .button { width: auto; align-self: flex-end; padding: .55rem .75rem; }
+  .clipcash-bottom-nav {
+    position: fixed;
+    z-index: 50;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    min-height: 4.25rem;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: #0b1f44;
+    border-top: 1px solid rgba(255,255,255,.12);
+  }
+  .clipcash-bottom-nav a {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: .15rem;
+    color: white;
+    text-decoration: none;
+    font-size: .78rem;
+  }
+  .clipcash-bottom-nav a[aria-current="page"] { background: #014dea; }
+  .clipcash-bottom-nav a span:first-child { font-size: 1.35rem; line-height: 1; }
+}

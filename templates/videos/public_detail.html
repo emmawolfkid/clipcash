@@ -13,7 +13,7 @@
       <p class="video-detail__meta">{% if video.duration_display %}<span class="video-detail__duration">{{ video.duration_display }}</span>{% endif %}</p>
       {% if video.description %}<p class="video-detail__description">{{ video.description|linebreaksbr }}</p>{% endif %}
       {% if features.real_money_rewards %}<p class="video-detail__notice">{% translate "This public view does not earn a reward. Eligible activated members may receive funded rewards for eligible verified views." %}</p>
-      {% else %}<p class="video-detail__notice">{% translate "This public view does not earn a reward. Membership plans explain which features are available to members." %}</p>{% endif %}
+      {% else %}<p class="video-detail__notice">{% translate "Actual playback requires account activation. Sponsored sessions have separate verified reward rules." %}</p>{% endif %}
       {% if features.registration %}<p><a class="button button--secondary" href="{% url 'accounts:register' %}">{% translate "Create an account" %}</a></p>{% endif %}
     </section>
   </article>

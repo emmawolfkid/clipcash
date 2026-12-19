@@ -8,8 +8,9 @@
     </div>
     <div class="video-card__body">
       <h3 class="video-card__title">{{ video.title }}</h3>
+      {% if video.description %}<p class="video-card__description">{{ video.description|truncatechars:180 }}</p>{% endif %}
       {% if video.is_demo %}<p class="video-card__meta"><span class="badge badge--pending">{% translate "Demo sample" %}</span></p>{% endif %}
-      {% if show_watch_action %}<span class="video-card__action">{% translate "Watch video" %} <span aria-hidden="true">&#8594;</span></span>{% endif %}
+      {% if show_watch_action %}<span class="video-card__action" lang="sw">Tazama Video <span aria-hidden="true">&#8594;</span></span>{% endif %}
     </div>
   </a>
 </li>

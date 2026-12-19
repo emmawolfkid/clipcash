@@ -1,0 +1,83 @@
+/* SIM-05B owner reference: sampled from the supplied ClipCash screenshot.
+   Loaded only on public/member pages; provider colors and administrator chrome are retained. */
+:root {
+  --brand-navy: #06226b;
+  --brand-blue: #014dea;
+  --brand-yellow: #ffc400;
+  --primary-hover: #1254ad;
+  --portal-navy: var(--brand-navy);
+  --portal-sidebar: var(--brand-navy);
+  --portal-royal: var(--brand-blue);
+  --portal-gold: var(--brand-yellow);
+  --bg: #f5f7fc;
+  --portal-bg: var(--bg);
+}
+.button--action { background: var(--primary-bg); border-color: var(--primary-bg); color: white; }
+.button--action:hover { background: var(--primary-hover); border-color: var(--primary-hover); color: white; }
+.video-experience .library-search { display: flex; flex-wrap: nowrap; gap: .5rem; padding: 0; border: 0; box-shadow: none; background: transparent; }
+.video-experience .library-search input[type="search"] { flex: 1 1 0; width: 0; min-width: 0; }
+.video-experience .library-search button { flex: 0 0 auto; width: auto; }
+.auth-introduction { background: var(--brand-navy); }
+.auth-shell { grid-template-columns: minmax(0, 1fr); max-width: 32rem; margin-block: 1.5rem; }
+.auth-introduction { padding: 1rem 1.25rem; }
+.auth-card { padding: 1.25rem; }
+.auth-introduction .clip-illustration { display: none; }
+.dashboard-welcome { background: var(--brand-navy); min-height: 0; padding: 1rem; }
+.dashboard-welcome::before { display: none; }
+.page-banner { background: var(--brand-blue); color: white; }
+.page-banner .page-title, .page-banner__subtitle, .page-banner a:not(.button) { color: white; }
+.manual-payment__summary { background: var(--brand-blue); }
+.membership-hero { background: var(--brand-navy); }
+.dashboard-stat--wallet { box-shadow: var(--shadow-card); }
+.portal-header__brand { display: inline-flex; }
+.portal-withdraw { flex: none; margin-inline-start: auto; font-size: .8rem; padding: .45rem .65rem; }
+.portal-header .header-tools { margin-inline-start: 0; }
+.video-heading, .discovery-section-heading {
+  color: white; background: var(--brand-blue); border: 0; border-radius: .6rem;
+  padding: .75rem 1rem; margin-block: .75rem; box-shadow: var(--shadow-card);
+}
+.video-heading p, .video-heading .page-title, .discovery-section-heading p { color: white; }
+.video-heading__icon { display: none; }
+.discovery-section-heading h2 { width: auto; padding: 0; background: none; }
+.discovery-intro { padding: .75rem 0; }
+.discovery-intro h1 { font-size: 1.4rem; }
+.discovery-grid, .video-experience .video-grid { grid-template-columns: minmax(0, 1fr); gap: .65rem; }
+.discovery-card, .video-experience .video-card { border: 0; border-radius: .65rem; box-shadow: var(--shadow-card); background: white; }
+.discovery-card { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); }
+.video-experience .video-card__link { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); }
+.discovery-card__image, .video-experience .video-card__thumb { height: 100%; min-height: 9rem; aspect-ratio: auto; background: var(--brand-navy); }
+.discovery-card__image img, .video-experience .video-card__thumb img { height: 100%; width: 100%; object-fit: cover; }
+.discovery-card__body, .video-experience .video-card__body { min-width: 0; padding: .75rem; }
+.discovery-card h3, .video-experience .video-card__title { font-size: 1rem; overflow-wrap: anywhere; }
+.discovery-card__description, .video-card__description { font-size: .82rem; margin-block: .3rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.discovery-card__reward { color: var(--brand-blue) !important; margin-block: .35rem; }
+.discovery-card .button { width: auto; padding: .5rem .65rem; font-size: .82rem; }
+.video-card__action { background: var(--brand-blue); color: white; justify-content: center; margin-top: .5rem; }
+.video-balance { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: space-between; padding: 1rem; color: white; background: var(--brand-blue); border-radius: .65rem; box-shadow: var(--shadow-card); }
+.video-balance h2 { font-size: .85rem; font-weight: 500; margin: 0; }
+.video-balance p { font-size: 1.5rem; font-weight: 750; margin: .2rem 0 0; }
+.dashboard-stat--wallet { background: var(--brand-blue); color: white; }
+.dashboard-stat--wallet .summary-card__title, .dashboard-stat--wallet .summary-card__status { color: white; }
+.member-bottom-nav, .clipcash-bottom-nav { background: var(--brand-navy); }
+.member-bottom-nav__link, .member-bottom-nav__link .nav-icon { color: white; }
+.member-bottom-nav__link.is-current, .clipcash-bottom-nav a[aria-current="page"] { background: var(--brand-blue); }
+@media (min-width: 64rem) {
+  .discovery-grid, .video-experience .video-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 48rem) {
+  .discovery { margin: .75rem auto 5.5rem; }
+  .discovery-header__inner { gap: .35rem .75rem; }
+  .discovery-card__lock span { width: 2.5rem; height: 2.5rem; border-width: 2px; }
+  .clipcash-bottom-nav { padding-bottom: env(safe-area-inset-bottom); }
+  .site-footer { padding-bottom: 5.5rem; }
+}
+@media (max-width: 25rem) {
+  .portal-header__inner { flex-wrap: wrap; height: auto; min-height: 4rem; padding: .5rem; gap: .4rem; }
+  .portal-header__brand .wordmark > span { display: inline; }
+  .portal-header__brand .wordmark { font-size: 1.15rem; }
+  .portal-header .header-tools { flex-wrap: wrap; gap: .25rem; }
+  .portal-header .language-form { display: none; }
+  .discovery-card__image, .video-experience .video-card__thumb { min-height: 8rem; }
+  .discovery-card__body, .video-experience .video-card__body { padding: .55rem; }
+  .discovery-card h3, .video-experience .video-card__title { font-size: .92rem; }
+}

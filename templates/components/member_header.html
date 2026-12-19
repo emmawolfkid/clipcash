@@ -9,6 +9,7 @@
     </button>
     {% endif %}
     <a class="portal-header__brand" href="{% if portal_menu == 'console-menu' %}{% url 'administration:overview' %}{% else %}{% url 'dashboard' %}{% endif %}">{% include "components/wordmark.html" %}</a>
+    {% if portal_menu != 'console-menu' %}<a class="button portal-withdraw" href="{% url 'withdrawals:overview' %}" lang="sw">Toa Pesa</a>{% endif %}
     {% if request %}{% include "components/header_account.html" %}{% endif %}
   </div>
 </header>

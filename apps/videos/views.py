@@ -32,7 +32,7 @@ CATALOGUE_MESSAGES = {
     "not_authenticated": _("Sign in to browse videos. Videos are available to members with an active membership."),
     "account_inactive": _("Your account cannot use videos at the moment. Please contact support."),
     "email_unverified": _("Confirm your email address and choose a membership to browse videos."),
-    "no_membership": _("Videos are available to members with an active membership. Choose a plan to get "
+    "no_membership": _("Videos are available to members with an active membership. Activate your account to get "
                        "started."),
     "membership_suspended": _("Your membership is suspended, so videos are unavailable. Please contact support."),
     "entitlement_missing": _("Your membership plan does not include this video. Compare plans to find one that "
@@ -55,7 +55,15 @@ def _catalogue_refusal(request, reason):
     messages.info(request, CATALOGUE_MESSAGES.get(reason, CATALOGUE_MESSAGES["no_membership"]))
     if reason == "not_authenticated":
         return redirect_to_login(request.get_full_path())
-    return redirect("memberships:plans")
+    from apps.memberships.models import Subscription
+    pending = Subscription.objects.filter(member=request.user, status=Subscription.Status.PENDING).first()
+    if pending:
+        from apps.payments.manual import open_claim
+        claim = open_claim(pending)
+        if claim:
+            return redirect("payments:manual_claim", pk=claim.pk)
+        return redirect("payments:manual_pay", subscription_id=pending.pk)
+    return redirect("memberships:mine")
 
 
 @method_decorator(feature_required("videos"), name="dispatch")
@@ -87,7 +95,9 @@ class LibraryView(View):
 
             sponsored_offers = viewing.with_thumbnails(
                 [offer for offer in viewing.campaign_offers(request.user) if not offer["locked"]])
+        from apps.core.dashboard import _wallet, _sponsored
         return render(request, self.template_name, {
+            "video_wallet": _wallet(request.user), "video_allowance": _sponsored(request.user),
             "categories": categories, "category": category, "query": query, "page": page,
             "videos": page.object_list, "sponsored_offers": sponsored_offers, "nav": "videos",
         })
@@ -98,29 +108,12 @@ class VideoDetailView(View):
     template_name = "videos/detail.html"
 
     def get(self, request, slug):
-        # Explicit public playback is separate from metadata discovery and member access.
-        from . import public_playback
-
-        from .models import Video
-        from django.urls import reverse
-
-        candidate = Video.objects.filter(slug=slug).select_related("category").first()
-        if candidate is not None and public_playback.can_play(candidate):
-            thumbnail = ""
-            if candidate.public_discovery and candidate.thumbnail_file:
-                thumbnail = reverse("videos:public_thumbnail", args=[candidate.pk])
-            return render(request, "videos/public_detail.html", {
-                "video": candidate, "thumbnail": thumbnail, "public_media_url": reverse(
-                    "videos:public_media", args=[candidate.pk]),
-            })
         # The library's rule, applied before the slug is looked up.
         access = services.catalogue_access(request.user)
         if not access:
             return _catalogue_refusal(request, access.reason)
         # Only browsable videos exist here: drafts and archived videos are 404.
         video = get_object_or_404(services.library_queryset(), slug=slug)
-        if video.required_entitlement not in (access.subscription.entitlements or []):
-            return _catalogue_refusal(request, "entitlement_missing")
         # Playback keeps its own authoritative check; signed player URLs are issued only there.
         reason, playback = services.authorize_playback(request.user, video)
         get_token(request)

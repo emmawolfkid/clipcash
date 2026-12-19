@@ -218,9 +218,14 @@ class RegisterView(AnonymousOnlyMixin, FormView):
         remember_new_account_language(self.request, user)  # ACC-01: the language chosen on this page.
         self.request._login_interface = "registration"
         login(self.request, user, backend="apps.accounts.backends.AccountStatusBackend")
-        messages.success(self.request, _("Welcome to ClipCash. Your account is ready."))
+        messages.success(self.request, _("Welcome to ClipCash. Activate your account to watch videos."))
         if features.is_enabled("memberships"):
-            return redirect("memberships:plans")
+            from apps.memberships.services import MembershipError, ensure_activation_pending
+            try:
+                pending = ensure_activation_pending(user)
+                return redirect("payments:manual_pay", subscription_id=pending.pk)
+            except MembershipError:
+                return redirect("memberships:mine")
         return redirect("dashboard")
 
 
@@ -387,7 +392,7 @@ class LoginView(auth_views.LoginView):
             from apps.memberships.access import check_access
 
             if not check_access(self.request.user):
-                return reverse_lazy("memberships:plans")
+                return reverse_lazy("memberships:mine")
         return reverse_lazy("dashboard")
 
 

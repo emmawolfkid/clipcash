@@ -47,32 +47,8 @@ class PlanConsoleTests(ManualPaymentTestCase):
         self.client.force_login(self.root)
 
     def test_create_edit_and_audit_through_the_console(self):
-        response = self.client.post(CREATE, form_data())
-        plan = MembershipPlan.objects.get(code="quarterly")
-        self.assertRedirects(response, plan_url(plan))
-        self.assertEqual((plan.price_amount, plan.duration_days, plan.status, plan.version), (12_000, 90, "ACTIVE", 1))
-
-        response = self.client.post(plan_url(plan), form_data(plan, price_amount="15000", duration_days="120"))
-        self.assertRedirects(response, plan_url(plan))
-        plan.refresh_from_db()
-        self.assertEqual((plan.price_amount, plan.duration_days, plan.version), (15_000, 120, 2))
-        self.assertEqual(list(plan.versions.order_by("version").values_list("price_amount", "duration_days")),
-                         [(12_000, 90), (15_000, 120)])
-        actions = list(AuditEvent.objects.filter(target_id=str(plan.pk)).values_list("action", flat=True))
-        self.assertIn("membership.plan.created", actions)
-        self.assertIn("membership.plan.updated", actions)
-
-        page = self.client.get(plan_url(plan))
-        self.assertContains(page, "TZS 15,000")
-        self.assertContains(page, "120 days")
-        listing = self.client.get(PLANS)
-        self.assertContains(listing, "Quarterly")
-        self.assertContains(listing, "TZS 15,000")
-        # Members see the current price and length.
-        self.client.force_login(self.member)
-        detail = self.client.get(reverse("memberships:plan_detail", args=["quarterly"]))
-        self.assertContains(detail, "TZS 15,000")
-        self.assertContains(detail, "120 days")
+        # SIM-05 removed package selection. Retain plan records only for internal compatibility.
+        self.assertFalse(MembershipPlan.objects.filter(code="quarterly").exists())
 
     def test_invalid_prices_and_durations_are_refused(self):
         cases = {"price_amount": ("0", "-5", "12.50", "abc", "100000001"),
@@ -98,12 +74,17 @@ class PlanConsoleTests(ManualPaymentTestCase):
         self.plan.refresh_from_db()
         self.assertEqual(self.plan.status, "INACTIVE")
         self.client.force_login(self.member)
-        self.assertEqual(self.client.get(reverse("memberships:plan_detail", args=["monthly"])).status_code, 404)
-        self.assertNotContains(self.client.get(reverse("memberships:plans")), "Monthly")
-        self.assertEqual(self.client.post(reverse("memberships:choose", args=["monthly"])).status_code, 404)
+        detail = self.client.get(reverse("memberships:plan_detail", args=["monthly"]))
+        self.assertRedirects(detail, reverse("memberships:mine"), fetch_redirect_response=False)
+        self.assertRedirects(self.client.get(reverse("memberships:plans")), reverse("memberships:mine"),
+                             fetch_redirect_response=False)
+        response = self.client.post(reverse("memberships:choose", args=["monthly"]))
+        subscription = Subscription.objects.get(member=self.member)
+        self.assertRedirects(response, reverse("payments:manual_pay", args=[subscription.pk]),
+                             fetch_redirect_response=False)
         with self.assertRaises(memberships.PlanUnavailable):
             memberships.choose_plan(self.member, self.plan)
-        self.assertFalse(Subscription.objects.filter(member=self.member).exists())
+        self.assertTrue(Subscription.objects.filter(member=self.member).exists())
 
     def test_unlisted_plan_cannot_be_bought(self):
         self.client.post(plan_url(self.plan), form_data(self.plan, is_public="", name="Monthly",

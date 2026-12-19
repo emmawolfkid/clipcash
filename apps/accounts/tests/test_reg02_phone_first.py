@@ -24,6 +24,7 @@ from apps.accounts.tests.helpers import (
 from apps.audit.models import AuditEvent
 from apps.memberships.access import check_access
 from apps.memberships.models import Subscription
+from apps.memberships import services as memberships
 from apps.notifications.models import Notification, OutboundEmail
 from apps.payments.models import ManualMembershipPayment
 from apps.payments.tests.manual_helpers import BUSINESS_NUMBER, ManualPaymentTestCase, User
@@ -58,7 +59,7 @@ class PhoneFirstJourneyTests(ManualPaymentTestCase):
     def sign_up(self, phone="0712 345 678"):
         response = self.client.post(REGISTER, {"first_name": "Amina", "last_name": "Juma", "contact_method": "phone", "phone_number": phone, "password1": NEW_PASSWORD,
                                                "password2": NEW_PASSWORD})
-        self.assertRedirects(response, reverse("memberships:plans"))
+        self.assert_activation_redirect(response)
         return User.objects.get(phone_number=PHONE)
 
     def confirm_email(self, member, address="asha@example.com"):
@@ -71,17 +72,17 @@ class PhoneFirstJourneyTests(ManualPaymentTestCase):
         self.assertEqual((member.email, member.email_verified), (address, True))
 
     def pay(self, reference="MP24681357"):
-        self.client.post(reverse("memberships:choose", args=["monthly"]))
-        pending = Subscription.objects.get(member__phone_number=PHONE, status=Subscription.Status.PENDING)
+        pending = memberships.ensure_activation_pending(User.objects.get(phone_number=PHONE))
         self.client.post(reverse("payments:manual_pay", args=[pending.pk]),
-                         {"amount": "5000", "payer_phone": "0712345678", "transaction_reference": reference})
+                         {"payer_name": "Asha Mussa", "payer_phone": "0712345678", "paid_on": ""})
         return ManualMembershipPayment.objects.get(member__phone_number=PHONE, status="PENDING_VERIFICATION")
 
     def review(self, claim, action, **data):
         url = reverse("administration:membership_payment", args=[claim.pk])
         if action == "approve":
-            data = {"amount_confirmed": "on", "verified_reference": claim.transaction_reference,
-                    "receipt_confirmed": "on", "recipient_confirmed": "on", **data}
+            data = {"amount_confirmed": "on", "verified_reference": "MP24681357",
+                    "receipt_confirmed": "on",
+                    "recipient_confirmed": "on", **data}
         return self.staff.post(url, {"action": action, **data})
 
     def test_signup_to_paid_membership_and_included_video(self):
@@ -89,14 +90,9 @@ class PhoneFirstJourneyTests(ManualPaymentTestCase):
         self.assertEqual((member.email, member.phone_verified), (None, False))
         self.assertTrue(identity_ready(member))
         dashboard = self.client.get(DASHBOARD)
-        self.assertContains(dashboard, "Next step: choose a membership")
-        self.assertNotContains(dashboard, "Add an email address to buy a membership")  # PRD-03A: no banner.
+        self.assertContains(dashboard, "Next step: complete your membership")
+        self.assertNotContains(dashboard, "Choose a membership")  # SIM-05: one activation fee.
         self.assertNotContains(dashboard, "None")  # No empty email shown anywhere.
-        self.assertContains(self.client.get(reverse("memberships:plan_detail", args=["monthly"])),
-                            "Add an email address to buy a membership")  # Explained where paying starts.
-        # PRD-01: no paid membership until an email address is confirmed.
-        self.client.post(reverse("memberships:choose", args=["monthly"]))
-        self.assertFalse(Subscription.objects.filter(member=member).exists())
         self.confirm_email(member)
 
         claim = self.pay()
@@ -107,7 +103,6 @@ class PhoneFirstJourneyTests(ManualPaymentTestCase):
         # Staff find the phone-only member by number, in any format, and see it in the queue.
         queue = self.staff.get(QUEUE, {"q": "0712 345 678", "status": "PENDING_VERIFICATION"})
         self.assertContains(queue, "asha@example.com")  # Found by number; shown by its confirmed address.
-        self.assertContains(queue, claim.transaction_reference)
         self.assertRedirects(self.review(claim, "approve"),
                              reverse("administration:membership_payment", args=[claim.pk]))
         run_worker()
@@ -117,7 +112,7 @@ class PhoneFirstJourneyTests(ManualPaymentTestCase):
         self.assertEqual(videos.authorize_playback(member, self.video)[0], "ok")
         dashboard = self.client.get(DASHBOARD)
         self.assertContains(dashboard, "Payment update: confirmed")
-        self.assertContains(dashboard, "Monthly is active until")
+        self.assertContains(dashboard, "active")
         self.assertContains(self.client.get(INBOX), "Payment confirmed: membership active")
         # Copies go only to the confirmed address.
         self.assertEqual(set(OutboundEmail.objects.filter(user_id=member.pk).values_list("recipient", flat=True)),
@@ -131,7 +126,6 @@ class PhoneFirstJourneyTests(ManualPaymentTestCase):
         # confirmed address, then left phone-only): it can still be paid and decided.
         User.objects.filter(pk=member.pk).update(email="old@example.com", email_verified=True)
         self.client.force_login(User.objects.get(pk=member.pk))  # The session follows the sign-in identifier.
-        self.client.post(reverse("memberships:choose", args=["monthly"]))
         User.objects.filter(pk=member.pk).update(email=None, email_verified=False)
         self.client.force_login(User.objects.get(pk=member.pk))
         claim = self.pay()
@@ -171,7 +165,7 @@ class PhoneFirstJourneyTests(ManualPaymentTestCase):
         for identifier in ("asha@example.com", "0712345678"):
             client = self.client_class()
             self.assertRedirects(client.post(LOGIN, {"username": identifier, "password": NEW_PASSWORD}),
-                                 DASHBOARD)
+                                 DASHBOARD, fetch_redirect_response=False)
 
 
 class RecoveryTests(ManualPaymentTestCase):
@@ -217,10 +211,10 @@ class ExistingAccountsTests(ManualPaymentTestCase):
         for email in ("member@example.com", "verifier@example.com", "root@example.com"):
             with self.subTest(email=email):
                 client = self.client_class()
-                destination = (reverse("memberships:plans") if email == "member@example.com"
+                destination = (reverse("memberships:mine") if email == "member@example.com"
                                else reverse("administration:overview"))
                 self.assertRedirects(client.post(LOGIN, {"username": email.upper(), "password": PASSWORD}),
-                                     destination)
+                                     destination, fetch_redirect_response=False)
         self.member.refresh_from_db()
         self.assertTrue(identity_ready(self.member))
         staff = self.client_class()

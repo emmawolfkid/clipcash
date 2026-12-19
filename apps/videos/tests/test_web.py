@@ -121,13 +121,15 @@ class PlaybackTests(VideoTestCase):
         memberships.process_expiry(now=timezone.now() + timedelta(days=400))
         self.assert_refused("no_membership", self.member)
 
-    def test_entitlement_required(self):
+    def test_activation_includes_eligible_videos_from_historical_packages(self):
         premium = self.published_video("Premium clip", required_entitlement="videos.premium")
         self.active_membership()
-        self.assertEqual(services.authorize_playback(self.member, premium), ("entitlement_missing", None))
+        reason, playback = services.authorize_playback(self.member, premium)
+        self.assertEqual(reason, "ok")
+        self.assertIsNotNone(playback)
         self.client.force_login(self.member)
         response = self.client.get(reverse("videos:detail", args=[premium.slug]))
-        self.assertRedirects(response, reverse("memberships:plans"))
+        self.assertEqual(response.status_code, 200)
 
 
 @DEMO
@@ -150,7 +152,7 @@ class DashboardTests(VideoTestCase):
         response = self.client.get(reverse("dashboard"))
         # PAY-LIVE-01B: no membership, so no video titles. Payments are closed in this deployment.
         self.assertNotContains(response, "Latest clip")
-        self.assertContains(response, "Choose a membership to watch library videos.")
+        self.assertContains(response, "Activate your account to watch library videos.")
         self.assertContains(response, "Membership activation is not available yet")
         self.assertContains(response, "Membership payments are not open yet")
         # Phases 06-10 replaced every Coming-soon item; real money is still described as unavailable.

@@ -59,6 +59,20 @@ class AccountsTestCase(TestCase):
 
     client_class = DeliveringClient
 
+    def assert_activation_redirect(self, response):
+        """SIM-05: registration issues a pending activation and opens its payment page."""
+        from urllib.parse import urlsplit
+        from django.urls import resolve, reverse
+        from apps.memberships.models import Subscription
+
+        self.assertEqual(response.status_code, 302)
+        match = resolve(urlsplit(response.url).path)
+        self.assertEqual(match.view_name, "payments:manual_pay")
+        pending = Subscription.objects.get(pk=match.kwargs["subscription_id"])
+        self.assertEqual(pending.status, Subscription.Status.PENDING)
+        self.assertRedirects(response, reverse("payments:manual_pay", args=[pending.pk]))
+        return pending
+
     def setUp(self):
         super().setUp()
         cache.clear()

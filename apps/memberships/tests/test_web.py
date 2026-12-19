@@ -18,32 +18,26 @@ class MemberPagesTests(MembershipTestCase):
     def test_public_plan_list_and_detail(self):
         hidden = self.make_plan("staff-only", is_public=False)
         response = self.client.get(PLANS)
-        self.assertContains(response, "Monthly")
-        self.assertContains(response, "TZS 5,000")
-        self.assertNotContains(response, hidden.name)
+        self.assertRedirects(response, reverse("accounts:register"))
         detail = self.client.get(reverse("memberships:plan_detail", args=["monthly"]))
-        # PAY-LIVE-01C: payments are closed here, so exactly one "not open" explanation.
-        self.assertContains(detail, "Membership payments are not open yet", count=1)
-        self.assertNotContains(detail, "Choose this plan")
-        self.assertContains(detail, "not an investment")
-        for misleading in ("Pay now", "Pay Now", "Checkout"):
-            self.assertNotContains(detail, misleading)
-        self.assertEqual(self.client.get(reverse("memberships:plan_detail", args=["staff-only"])).status_code, 404)
+        self.assertRedirects(detail, reverse("accounts:register"))
+        self.client.force_login(self.member)
+        self.assertRedirects(self.client.get(PLANS), MINE)
+        self.assertRedirects(self.client.get(reverse("memberships:plan_detail", args=[hidden.code])), MINE)
 
     @mock.patch("apps.memberships.views.purchase_open", return_value=True)
     def test_single_public_plan_has_direct_activation_action(self, _open):
         self.client.force_login(self.member)
-        response = self.client.get(PLANS)
-        self.assertContains(response, "Continue to payment")
-        self.assertContains(response, f'action="{reverse("memberships:choose", args=["monthly"])}"')
-        self.assertContains(response, "not an investment")
+        response = self.client.get(MINE)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Activate account")
+        self.assertNotContains(response, "Continue to payment")
         self.assertNotContains(response, "View details")
 
     def test_multiple_public_plans_keep_compact_selection(self):
         self.make_plan("weekly", price=2_000, days=7)
         response = self.client.get(PLANS)
-        self.assertContains(response, "View details", count=2)
-        self.assertNotContains(response, "Continue to payment")
+        self.assertRedirects(response, reverse("accounts:register"))
 
     def test_pages_hidden_when_feature_off(self):
         enable_memberships(False)
@@ -66,7 +60,10 @@ class MemberPagesTests(MembershipTestCase):
         self.assertFalse(Subscription.objects.exists())
         self.client.force_login(self.member)
         self.assertEqual(self.client.get(choose).status_code, 405)
-        self.assertRedirects(self.client.post(choose), MINE)
+        response = self.client.post(choose)
+        pending = Subscription.objects.get(member=self.member)
+        self.assertEqual(pending.plan.code, services.ACTIVATION_PLAN_CODE)
+        self.assertRedirects(response, reverse("payments:manual_pay", args=[pending.pk]))
         page = self.client.get(MINE)
         self.assertContains(page, "Waiting for payment")
         # PAY-LIVE-01C: the real purchase state is closed here (only the choice gate is mocked).
@@ -95,7 +92,8 @@ class MemberPagesTests(MembershipTestCase):
         self.client.force_login(self.member)
         page = self.client.get(MINE)
         self.assertContains(page, "Active")
-        self.assertContains(page, "Renewal opens on")
+        self.assertContains(page, "Ends")
+        self.assertNotContains(page, "Choose this plan")
 
 
 class MembershipAdminTests(MembershipTestCase):
@@ -191,7 +189,7 @@ class SignInFlowTests(MembershipTestCase):
     def test_inactive_member_is_sent_to_activation_and_active_member_to_home(self):
         inactive = self.client.post(reverse("accounts:login"),
                                     {"username": "member@example.com", "password": PASSWORD})
-        self.assertRedirects(inactive, PLANS)
+        self.assertRedirects(inactive, MINE, fetch_redirect_response=False)
 
         self.client.post(reverse("accounts:logout"))
         self.active_membership()
@@ -202,5 +200,5 @@ class SignInFlowTests(MembershipTestCase):
     @mock.patch("apps.memberships.views.purchase_open", return_value=True)
     def test_signed_in_member_reaches_plans_and_membership_pages(self, _open):
         self.client.post(reverse("accounts:login"), {"username": "member@example.com", "password": PASSWORD})
-        self.assertContains(self.client.get(reverse("memberships:plan_detail", args=["monthly"])), "Choose this plan")
+        self.assertRedirects(self.client.get(reverse("memberships:plan_detail", args=["monthly"])), MINE)
         self.assertEqual(self.client.get(MINE).status_code, 200)

@@ -330,8 +330,7 @@ class MembershipEligibilityTests(SmsTestMixin, MembershipTestCase):
     def test_plan_page_offers_phone_verification(self, _open):
         self.client.force_login(self.user)
         page = self.client.get(reverse("memberships:plan_detail", args=[self.plan.code]))
-        self.assertContains(page, "Verify your mobile number to buy a membership")
-        self.assertContains(page, VERIFY)
+        self.assertRedirects(page, reverse("memberships:mine"), fetch_redirect_response=False)
 
 
 # --- Pages -------------------------------------------------------------------------------------------

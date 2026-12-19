@@ -64,11 +64,11 @@ class ProductionRegistrationJourneyTests(AccountsTestCase):
 
     def test_register_sign_in_and_start_without_membership(self):
         # REG-02: phone-first, active at once, no paid privileges.
-        self.assertRedirects(self.register(), reverse("memberships:plans"))
+        self.assert_activation_redirect(self.register())
         user = User.objects.get(phone_number="+255712345678")
         self.assertEqual((user.role, user.status, user.email), (User.Role.MEMBER, User.Status.ACTIVE, None))
         self.assertTrue(AuditEvent.objects.filter(action="account.registered", target_id=str(user.pk)).exists())
-        self.assertFalse(Subscription.objects.filter(member=user).exists())
+        self.assertEqual(Subscription.objects.get(member=user).status, Subscription.Status.PENDING)
         self.assertEqual(check_access(user).reason, "no_membership")
         self.assertContains(self.client.get(reverse("dashboard")), "You do not have an active membership.")
 

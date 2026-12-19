@@ -10,11 +10,10 @@
 </header>
 <div class="manual-payment">
 <section class="panel manual-payment__summary" aria-labelledby="pay-plan">
-  <h2 class="panel__title" id="pay-plan">{% translate "Your plan" %}</h2>
+  <h2 class="panel__title" id="pay-plan">{% translate "Account activation" %}</h2>
   <dl class="details">
-    <div><dt>{% translate "Plan" %}</dt><dd>{{ subscription.plan_name }}</dd></div>
-    <div><dt>{% translate "Length" %}</dt><dd>{% blocktranslate count days=subscription.duration_days %}{{ days }} day{% plural %}{{ days }} days{% endblocktranslate %}</dd></div>
-    <div><dt>{% translate "Amount to pay" %}</dt><dd><strong class="manual-payment__amount financial-amount">{{ quote.amount|default:subscription.price_amount|tzs }}</strong></dd></div>
+    <div><dt>{% translate "Account" %}</dt><dd>{% translate "One activation for all eligible member videos" %}</dd></div>
+    <div><dt>{% translate "Amount to pay" %}</dt><dd>{% if instruction or methods %}<strong class="manual-payment__amount financial-amount">{{ quote.amount|default:subscription.price_amount|tzs }}</strong>{% else %}{% translate "Payment is not available yet." %}{% endif %}</dd></div>
     <div><dt>{% translate "Price held until" %}</dt><dd>{{ subscription.pending_until|date:"DATETIME_FORMAT" }}</dd></div>
     <div><dt>{% translate "Status" %}</dt><dd><span class="badge badge--pending">{% awaiting_payment_label %}</span></dd></div>
   </dl>
@@ -57,8 +56,8 @@
     </div>
     {% endif %}
     <fieldset class="manual-payment__optional">
-      <legend>{% translate "Payment details (optional)" %}</legend>
-      <p class="form-help">{% translate "None of these is required. Adding them helps our team find your payment faster." %}</p>
+      <legend>{% translate "Payment details" %}</legend>
+      <p class="form-help">{% translate "Enter the payer or agent name and the phone number used to make the payment." %}</p>
       {% for field in form.visible_fields %}<div class="form-field">{{ field.as_field_group }}</div>{% endfor %}
     </fieldset>
     {% for field in form.hidden_fields %}{{ field }}{% endfor %}

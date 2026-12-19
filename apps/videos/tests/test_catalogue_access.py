@@ -21,7 +21,7 @@ from apps.videos.models import Video
 from .helpers import VideoTestCase, make_user
 
 LIBRARY = reverse("videos:library")
-PLANS = reverse("memberships:plans")
+PLANS = reverse("memberships:mine")  # SIM-05 activation status replaces packages.
 LOGIN = reverse("accounts:login")
 CDN = "vz-test.b-cdn.net"  # The signed-thumbnail host in the test settings.
 
@@ -90,13 +90,14 @@ class CatalogueAccessTests(VideoTestCase):
         self.assertEqual(response.redirect_chain, [(PLANS, 302)])
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Videos are available to members with an active membership")
-        self.assertContains(response, self.plan.name)  # Plans stay browsable for non-members.
+        self.assertContains(response, "Membership payments are not open yet")
 
     def test_pending_payment_choice_is_not_a_membership(self):
         pending = memberships.choose_plan(self.member, self.plan)
         self.assertEqual(pending.status, Subscription.Status.PENDING)
         self.client.force_login(self.member)
-        self.assert_blocked("Videos are available to members with an active membership")
+        self.assert_blocked("Videos are available to members with an active membership",
+                            target=reverse("payments:manual_pay", args=[pending.pk]))
 
     def test_active_member_browses_and_plays(self):
         self.active_membership()
@@ -130,16 +131,16 @@ class CatalogueAccessTests(VideoTestCase):
         self.assertEqual(response.status_code, 302)
         self.assertNotIn(b"Protected clip", response.content)
 
-    def test_only_entitled_videos_are_listed_or_opened(self):
+    def test_existing_activated_member_gets_all_eligible_library_videos(self):
         premium = self.published_video("Premium clip", required_entitlement="videos.premium")
         self.active_membership()  # The standard plan grants videos.standard only.
         self.client.force_login(self.member)
         library = self.client.get(LIBRARY)
         self.assertContains(library, "Protected clip")
-        self.assertNotContains(library, "Premium clip")
+        self.assertContains(library, "Premium clip")
         response = self.client.get(reverse("videos:detail", args=[premium.slug]))
-        self.assertRedirects(response, PLANS)
-        self.assertIn("does not include this video", " ".join(self.messages_of(response)))
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNotNone(response.context["playback"])
 
     def test_premium_plan_member_sees_premium_videos(self):
         self.published_video("Premium clip", required_entitlement="videos.premium")
@@ -153,7 +154,7 @@ class CatalogueAccessTests(VideoTestCase):
         locked = self.client.get(reverse("dashboard"))
         self.assertNotContains(locked, "Protected clip")
         self.assertNotContains(locked, CDN)
-        self.assertContains(locked, "Choose a membership to watch library videos.")
+        self.assertContains(locked, "Activate your account to watch library videos.")
         self.assertContains(locked, PLANS)
         self.active_membership()
         unlocked = self.client.get(reverse("dashboard"))

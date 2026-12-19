@@ -13,11 +13,12 @@
 {% if claim.status == "PENDING_VERIFICATION" %}
 <section class="notice manual-payment__next" role="status" aria-labelledby="claim-next">
   <h2 id="claim-next">{% translate "Verification requested" %}</h2>
+  <p><strong>{% translate "Malipo yako yamewasilishwa. Subiri uthibitisho ili kuanza kutazama video." %}</strong></p>
   <p>{% translate "Your membership is not active yet. Requesting verification does not activate it by itself." %}</p>
   <ol>
     <li>{% translate "Our team finds your payment in ClipCash's provider business records and checks the exact amount and that it reached our receiving account. This usually takes up to one working day." %}</li>
     <li>{% translate "You get a notification and an email when the payment is confirmed or if it cannot be matched." %}</li>
-    <li>{% blocktranslate with plan=claim.plan_name %}Once confirmed, your {{ plan }} membership starts immediately and its end date appears on your membership page.{% endblocktranslate %}</li>
+    <li>{% translate "Once confirmed, account activation starts immediately and you can watch eligible member videos." %}</li>
   </ol>
   <p>{% translate "Nothing else is needed from you. Never share your payment PIN with anyone." %}</p>
 </section>
@@ -46,7 +47,7 @@
 <section class="panel" aria-labelledby="claim-details"><h2 class="panel__title" id="claim-details">{% translate "Your request" %}</h2>
 <dl class="details">
   <dt>{% translate "Claim reference" %}</dt><dd>{{ claim.reference }}</dd>
-  <dt>{% translate "Plan" %}</dt><dd>{{ claim.plan_name }}</dd>
+  <dt>{% translate "Activation" %}</dt><dd>{% translate "ClipCash account" %}</dd>
   <dt>{% translate "Amount" %}</dt><dd class="financial-amount">{{ claim.amount|tzs }}</dd>
   <dt>{% translate "Paid to" %}</dt><dd>{{ claim.instruction.provider_label }} {{ claim.instruction.business_number }} ({{ claim.instruction.recipient_name }})</dd>
   <dt>{% translate "Sender or agent name" %}</dt><dd>{{ claim.payer_name|default:_("Not given") }}</dd>

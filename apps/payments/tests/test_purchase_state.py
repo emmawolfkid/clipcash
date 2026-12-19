@@ -78,13 +78,12 @@ class MemberMessageTests(ManualPaymentTestCase):
     def test_open_shows_the_published_method_and_offers_choosing(self):
         for url in (self.plans, self.detail):
             with self.subTest(url=url):
-                page = self.client.get(url)
-                self.assertContains(page, OPEN_PHRASE, count=1)
-                self.assertContains(page, "Airtel Money - Lipa")
+                page = self.client.get(url, follow=True)
+                self.assertContains(page, "Activate account")
                 self.assertNotContains(page, CLOSED)
                 for phrase in CONTRADICTIONS + (SANDBOX_PHRASE,):
                     self.assertNotContains(page, phrase)
-        self.assertContains(self.client.get(self.detail), "Choose this plan")
+        self.assertNotContains(self.client.get(self.detail, follow=True), "Choose this plan")
 
     def test_open_checkout_shows_the_exact_airtel_lipa_details(self):
         response = self.client.post(self.choose_url)
@@ -101,13 +100,12 @@ class MemberMessageTests(ManualPaymentTestCase):
     # --- closed and unpublished: one identical explanation ----------------------------
 
     def check_closed_pages(self):
-        for url in (self.plans, self.detail):
-            with self.subTest(url=url):
-                self.assert_one_closed_explanation(self.client.get(url))
+        with self.subTest(url=reverse("memberships:mine")):
+            self.assert_one_closed_explanation(self.client.get(reverse("memberships:mine"), follow=True))
         response = self.client.post(self.choose_url)
-        self.assertRedirects(response, self.detail, fetch_redirect_response=False)
-        self.assertEqual([str(m) for m in response.wsgi_request._messages], [CLOSED])
+        self.assertRedirects(response, reverse("memberships:mine"), fetch_redirect_response=False)
         self.assertFalse(Subscription.objects.filter(member=self.member).exists())
+        self.assertFalse(ManualMembershipPayment.objects.exists())
 
     @MANUAL_OFF
     def test_closed_explains_once_and_blocks_choosing(self):
@@ -125,8 +123,8 @@ class MemberMessageTests(ManualPaymentTestCase):
             detail = self.client.get(reverse("memberships:subscription_detail", args=[subscription.pk]))
             self.assert_one_closed_explanation(detail)
             page = self.client.get(pay_url)
-            self.assert_one_closed_explanation(page, status_code=503)
-            self.assertNotContains(page, BUSINESS_NUMBER, status_code=503)
+            self.assert_one_closed_explanation(page)
+            self.assertNotContains(page, BUSINESS_NUMBER)
             posted = self.client.post(pay_url, {"amount": "5000", "payer_phone": "0781234567",
                                                 "transaction_reference": airtel_reference()})
             self.assertEqual(posted.status_code, 503)
@@ -146,7 +144,7 @@ class MemberMessageTests(ManualPaymentTestCase):
 
     @SANDBOX
     def test_sandbox_keeps_its_own_single_notice(self):
-        page = self.client.get(self.detail)
+        page = self.client.get(reverse("memberships:mine"), follow=True)
         self.assertContains(page, SANDBOX_PHRASE, count=1)
         self.assertNotContains(page, CLOSED)
         self.assertNotContains(page, OPEN_PHRASE)

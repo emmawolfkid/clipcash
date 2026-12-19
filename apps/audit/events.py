@@ -174,7 +174,7 @@ EVENT_TYPES = {
         # PRD-04: a staff member opened a member's receipt evidence (personal and financial data).
         _event("membership.manual_payment.evidence_viewed", Category.MEMBERSHIP, BUSINESS, ["reference"]),
         _event("membership.payment_instructions.published", Category.MEMBERSHIP, BUSINESS,
-               ["method", "provider_label", "business_number", "recipient_name", "replaced"]),
+               ["method", "provider_label", "business_number", "recipient_name", "activation_fee", "replaced"]),
         _event("membership.payment_instructions.retired", Category.MEMBERSHIP, BUSINESS, ["method"]),
         _event("membership.payment_instructions.issued", Category.MEMBERSHIP, BUSINESS,
                ["method", "instruction", "subscription", "amount"]),

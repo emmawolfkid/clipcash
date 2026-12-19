@@ -26,7 +26,7 @@
   {% elif views_left %}<form method="post">{% csrf_token %}<button class="button button--action" type="submit">{% translate "Start watching" %}</button></form>{% endif %}
   {% elif reason == "plan_not_targeted" or reason == "no_membership" or reason == "entitlement_missing" %}
   <p class="notice" role="status"><strong>{% translate "Locked." %}</strong> {% if plans %}{% blocktranslate with plans=plans|join:", " %}This campaign is for members on: {{ plans }}.{% endblocktranslate %}{% else %}{% translate "An active membership that includes this video is needed." %}{% endif %}</p>
-  <p><a class="button button--secondary" href="{% url 'memberships:plans' %}">{% translate "See membership plans" %}</a></p>
+  <p><a class="button button--secondary" href="{% url 'memberships:mine' %}">{% translate "Activate account" %}</a></p>
   {% else %}<p class="notice" role="status">{{ reason_message }}</p>{% endif %}
 </section>
 {% if not tzs.is_tzs %}<p class="lead">{% translate "Credits are non-cash: they are not money, are kept separate from your wallet and cannot be withdrawn." %}</p>{% endif %}

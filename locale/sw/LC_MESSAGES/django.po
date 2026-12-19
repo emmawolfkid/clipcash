@@ -15652,3 +15652,210 @@ msgstr "Ingia ili kutazama"
 #: templates/members/dashboard.html
 msgid "Membership activation is not available yet"
 msgstr "Uwezeshaji wa uanachama haupatikani kwa sasa"
+
+#: SIM-05B activation and video interface
+msgid "Watching requires account activation."
+msgstr "Kutazama kunahitaji akaunti iliyowezeshwa."
+
+#: SIM-05B activation and video interface
+msgid "Tazama Video"
+msgstr "Tazama Video"
+
+#: SIM-05B activation and video interface
+msgid "access record through"
+msgstr "rekodi ya ufikiaji hadi"
+
+#: SIM-05B activation and video interface
+msgid "Rewards apply only to eligible funded videos after verified viewing."
+msgstr "Zawadi hutolewa kwa video zinazostahili zenye fedha zilizotengwa baada ya kuthibitisha utazamaji."
+
+#: SIM-05B activation and video interface
+msgid "Your account activation history"
+msgstr "Historia ya uwezeshaji wa akaunti yako"
+
+#: SIM-05B activation and video interface
+msgid "Mobile navigation"
+msgstr "Urambazaji wa simu"
+
+#: SIM-05B activation and video interface
+msgid "Not yet (optional)"
+msgstr "Bado (si lazima)"
+
+#: SIM-05B activation and video interface
+msgid "Next step: activate your account"
+msgstr "Hatua inayofuata: wezesha akaunti yako"
+
+#: SIM-05B activation and video interface
+msgid "Account activation"
+msgstr "Uwezeshaji wa akaunti"
+
+#: SIM-05B activation and video interface
+msgid "Remaining videos today"
+msgstr "Video zilizobaki leo"
+
+#: SIM-05B activation and video interface
+msgid "Account activation fee: %(price)s. This request is kept until %(until)s."
+msgstr "Ada ya uwezeshaji wa akaunti: %(price)s. Ombi hili linahifadhiwa hadi %(until)s."
+
+#: SIM-05B activation and video interface
+msgid "Your account is activated"
+msgstr "Akaunti yako imewezeshwa"
+
+#: SIM-05B activation and video interface
+msgid "Account summary"
+msgstr "Muhtasari wa akaunti"
+
+#: SIM-05B activation and video interface
+msgid "Miamala"
+msgstr "Miamala"
+
+#: SIM-05B activation and video interface
+msgid "Account activation required"
+msgstr "Akaunti iliyowezeshwa inahitajika"
+
+#: SIM-05B activation and video interface
+msgid "Malipo yako yamewasilishwa. Subiri uthibitisho ili kuanza kutazama video."
+msgstr "Malipo yako yamewasilishwa. Subiri uthibitisho ili kuanza kutazama video."
+
+#: SIM-05B activation and video interface
+msgid "Playback is available for your activated account."
+msgstr "Unaweza kutazama kwa akaunti yako iliyowezeshwa."
+
+#: SIM-05B activation and video interface
+msgid "Payment details"
+msgstr "Maelezo ya malipo"
+
+#: SIM-05B activation and video interface
+msgid "Once confirmed, account activation starts immediately and you can watch eligible member videos."
+msgstr "Baada ya uthibitisho, akaunti inawezeshwa mara moja na unaweza kutazama video zinazostahili za wanachama."
+
+#: SIM-05B activation and video interface
+msgid "Activate your account to watch library videos."
+msgstr "Wezesha akaunti yako ili kutazama video za maktaba."
+
+#: SIM-05B activation and video interface
+msgid "Open member videos"
+msgstr "Fungua video za wanachama"
+
+#: SIM-05B activation and video interface
+msgid "Actual playback requires account activation. Sponsored sessions have separate verified reward rules."
+msgstr "Kutazama kunahitaji akaunti iliyowezeshwa. Vipindi vya wadhamini vina masharti yake ya uthibitishaji wa zawadi."
+
+#: SIM-05B activation and video interface
+msgid "Discover published member videos. Account activation is required for playback and verified rewards."
+msgstr "Gundua video za wanachama zilizochapishwa. Akaunti lazima iwezeshwe ili kutazama na kupata zawadi baada ya uthibitishaji."
+
+#: SIM-05B activation and video interface
+msgid "One activation for all eligible member videos"
+msgstr "Uwezeshaji mmoja kwa video zote zinazostahili za wanachama"
+
+#: SIM-05B activation and video interface
+msgid "Akaunti"
+msgstr "Akaunti"
+
+#: SIM-05B activation and video interface
+msgid "Enter the payer or agent name and the phone number used to make the payment."
+msgstr "Weka jina la mlipaji au wakala na namba ya simu iliyotumika kulipia."
+
+#: SIM-05B activation and video interface
+msgid "ClipCash account"
+msgstr "Akaunti ya ClipCash"
+
+#: SIM-05B activation and video interface
+msgid "Your account is not activated."
+msgstr "Akaunti yako haijawezeshwa."
+
+#: SIM-05B activation and video interface
+msgid "Pay the configured activation fee to watch eligible member videos."
+msgstr "Lipa ada ya uwezeshaji iliyowekwa ili kutazama video zinazostahili za wanachama."
+
+#: SIM-05B activation and video interface
+msgid "Nyumbani"
+msgstr "Nyumbani"
+
+#: SIM-05B activation and video interface
+msgid "Payment is not available yet."
+msgstr "Malipo hayapatikani kwa sasa."
+
+#: SIM-05B activation and video interface
+msgid "Jina la Mlipaji / Jina la Wakala"
+msgstr "Jina la Mlipaji / Jina la Wakala"
+
+#: SIM-05B activation and video interface
+msgid "Namba Iliyotumika Kulipia"
+msgstr "Namba Iliyotumika Kulipia"
+
+#: SIM-05B activation and video interface
+msgid "Enter the payer or agent name."
+msgstr "Weka jina la mlipaji au wakala."
+
+#: SIM-05B activation and video interface
+msgid "Enter the phone number used to make the payment."
+msgstr "Weka namba ya simu iliyotumika kulipia."
+
+#: SIM-05B activation and video interface
+msgid "Welcome to ClipCash. Activate your account to watch videos."
+msgstr "Karibu ClipCash. Wezesha akaunti yako ili kutazama video."
+
+#: SIM-05B activation and video interface
+msgid "Your account cannot activate yet."
+msgstr "Akaunti yako haiwezi kuwezeshwa kwa sasa."
+
+#: SIM-05B activation and video interface
+msgid "All activated members"
+msgstr "Wanachama wote wenye akaunti zilizowezeshwa"
+
+#: SIM-05B activation and video interface
+msgid "Published local member videos show their details and thumbnails publicly. Playback always requires an activated account. Unpublish a video to remove it from discovery."
+msgstr "Maelezo na picha za video za wanachama zilizochapishwa huonekana hadharani. Kutazama kunahitaji akaunti iliyowezeshwa. Ondoa uchapishaji wa video ili isionekane kwenye orodha."
+
+#: SIM-05B activation and video interface
+msgid "New payment waiting for verification"
+msgstr "Malipo mapya yanasubiri uthibitisho"
+
+#: SIM-05B activation and video interface
+msgid "Account activation fee (TZS)"
+msgstr "Ada ya uwezeshaji wa akaunti (TZS)"
+
+#: SIM-05B activation and video interface
+msgid "Account activation fee"
+msgstr "Ada ya uwezeshaji wa akaunti"
+
+#: SIM-05B activation and video interface
+msgid "No reward configured"
+msgstr "Hakuna zawadi iliyowekwa"
+
+#: SIM-05B activation and video interface
+msgid "Member video"
+msgstr "Video ya mwanachama"
+
+#: SIM-05B activation and video interface
+msgid "The exact one-time fee every member pays to activate the account."
+msgstr "Ada halisi ya mara moja ambayo kila mwanachama analipa kuwezesha akaunti."
+
+msgid "View activation"
+msgstr "Tazama uwezeshaji"
+
+msgid "0712 345 678"
+msgstr "0712 345 678"
+
+msgid "Enter an activation fee from TZS 1 to 100,000,000."
+msgstr "Weka ada ya uwezeshaji kati ya TZS 1 na 100,000,000."
+
+msgid "account activation fee (TZS)"
+msgstr "ada ya uwezeshaji wa akaunti (TZS)"
+
+msgid "payer or agent name"
+msgstr "jina la mlipaji au wakala"
+
+msgid "Your phone number"
+msgstr "Namba yako ya simu"
+
+msgid "+ TZS %(amount)s"
+msgstr "+ TZS %(amount)s"
+
+msgid "Videos are available to members with an active membership. Activate your account to get started."
+msgstr "Video zinapatikana kwa wanachama wenye uanachama hai. Wezesha akaunti yako ili kuanza."
+
+msgid "pending"
+msgstr "yanayosubiri"

@@ -48,23 +48,21 @@ class DemoWorkflowTestCase(AdvertisingTestCase):
 class OpenWorkflowTests(DemoWorkflowTestCase):
     def test_browsing_pages_open(self):
         for url in (reverse("dashboard"), reverse("activity"), reverse("accounts:profile"),
-                    reverse("memberships:plans"), reverse("memberships:plan_detail", args=[self.plan.code]),
                     reverse("memberships:mine"), reverse("viewing:list"),
                     reverse("viewing:history"), reverse("viewing:campaign", args=[self.campaign.pk]),
                     reverse("rewards:history"), reverse("wallets:wallet"), reverse("withdrawals:overview"),
                     reverse("withdrawals:destinations"), reverse("advertising:home")):
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url).status_code, 200)
-        # PAY-LIVE-01B: the video catalogue needs a current membership; the demo account has
-        # none, so it is sent to the plans (never to email verification).
+        # The video catalogue requires activation and sends the demo account to activation.
         for url in (reverse("videos:library"), reverse("videos:detail", args=[self.ad_video.slug])):
             with self.subTest(url=url):
-                self.assertRedirects(self.client.get(url), reverse("memberships:plans"))
+                self.assertRedirects(self.client.get(url), reverse("memberships:mine"))
 
     def test_access_decisions_give_the_real_reason(self):
         self.assertEqual(check_access(self.demo).reason, "no_membership")  # Not "email_unverified".
         page = self.client.get(reverse("videos:detail", args=[self.ad_video.slug]), follow=True)
-        self.assertEqual(page.redirect_chain, [(reverse("memberships:plans"), 302)])
+        self.assertEqual(page.redirect_chain, [(reverse("memberships:mine"), 302)])
         self.assertContains(page, "Videos are available to members with an active membership")
         self.assertNotContains(page, reverse("accounts:verification_required"))
 
@@ -73,7 +71,6 @@ class OpenWorkflowTests(DemoWorkflowTestCase):
             reverse("dashboard"): None,
             reverse("wallets:wallet"): "Open my wallet",
             reverse("withdrawals:destinations"): "Save destination",
-            reverse("memberships:plan_detail", args=[self.plan.code]): "Choose this plan",
             reverse("advertising:home"): "Apply for an advertiser account",
         }
         for url, hidden_action in pages.items():
@@ -99,9 +96,9 @@ class BlockedWorkflowTests(DemoWorkflowTestCase):
         # PRD-04: a restricted demonstration has no way to pay, so choosing is closed for everyone.
         before = self.records()
         response = self.client.post(reverse("memberships:choose", args=[self.plan.code]))
-        self.assertRedirects(response, reverse("memberships:plan_detail", args=[self.plan.code]),
+        self.assertRedirects(response, reverse("memberships:mine"),
                              fetch_redirect_response=False)
-        self.assertIn("Membership payments are not open yet", " ".join(str(m) for m in response.wsgi_request._messages))
+        self.assertIn("membership payments are not open yet", " ".join(str(m) for m in response.wsgi_request._messages).lower())
         self.assertEqual(self.records(), before)
 
     def test_opening_a_wallet(self):

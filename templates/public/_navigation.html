@@ -1,9 +1,9 @@
 {% load i18n %}
 {% if user.is_authenticated %}
-<a href="{% url 'dashboard' %}">{% translate "My account" %}</a>
+<a class="discovery-account" href="{% url 'dashboard' %}">{% translate "Akaunti" %}</a>
 {% if user.is_staff %}<a href="{% url 'administration:overview' %}">{% translate "Administration" %}</a>{% endif %}
 {% include "components/nav_sign_out.html" %}
 {% else %}
-<a href="{% url 'accounts:login' %}">{% translate "Sign in" %}</a>
-{% if features.registration %}<a class="discovery-register" href="{% url 'accounts:register' %}">{% translate "Register" %}</a>{% endif %}
+<a href="{% url 'accounts:login' %}" lang="sw">Ingia</a>
+{% if features.registration %}<a class="discovery-register" href="{% url 'accounts:register' %}" lang="sw">Jisajiri</a>{% endif %}
 {% endif %}

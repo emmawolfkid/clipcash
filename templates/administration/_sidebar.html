@@ -20,7 +20,7 @@
           <details class="console-nav__details"{% if section.open %} open{% endif %}>
             <summary class="app-nav__link console-nav__summary{% if section.current %} is-current-parent{% endif %}">{% include "components/nav_icon.html" with icon=section.icon %}<span class="app-nav__label">{{ section.label }}</span><span class="console-nav__chevron">{% include "components/nav_icon.html" with icon="chevron" %}</span></summary>
             <ul class="console-nav__pages">
-              {% for item in section.items %}<li><a class="console-nav__page{% if item.current %} is-current{% endif %}"{% if item.current %} aria-current="page"{% endif %} href="{{ item.url }}" data-search="{{ item.search }}">{{ item.label }}</a></li>{% endfor %}
+              {% for item in section.items %}<li><a class="console-nav__page{% if item.current %} is-current{% endif %}"{% if item.current %} aria-current="page"{% endif %} href="{{ item.url }}" data-search="{{ item.search }}">{{ item.label }}{% if item.key == "membership_payments" and pending_payments %} <span class="badge badge--pending app-nav__count">{{ pending_payments }}<span class="visually-hidden"> {% translate "pending" %}</span></span>{% endif %}</a></li>{% endfor %}
             </ul>
           </details>
           <a class="app-nav__link console-nav__rail-link{% if section.current %} is-current{% endif %}" href="{{ section.url }}" tabindex="-1" aria-hidden="true">{% include "components/nav_icon.html" with icon=section.icon %}<span class="app-nav__label">{% if section.items|length == 1 %}{{ section.items.0.label }}{% else %}{{ section.label }}{% endif %}</span></a>

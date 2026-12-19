@@ -47,7 +47,7 @@ class SharedFrontendTests(SimpleTestCase):
         self.assertIn('{% include "components/favicon_links.html" %}',
                       (TEMPLATES / "base.html").read_text(encoding="utf-8"))
         links = (TEMPLATES / "components/favicon_links.html").read_text(encoding="utf-8")
-        for name in ("images/favicon.svg", "images/favicon.ico", "images/apple-touch-icon.png"):
+        for name in ("images/favicon.svg", "images/apple-touch-icon.png"):
             self.assertIn(name, links)
         icon = (STATIC / "images/favicon.svg").read_text(encoding="utf-8")
         self.assertIn("#FFCF19", icon)
@@ -123,6 +123,6 @@ class MemberPageTests(WithdrawalsTestCase):
         # lands on the plans with the reason.
         self.client.force_login(make_user("no-plan@example.com"))
         response = self.client.get(reverse("videos:detail", args=[self.ad_video.slug]), follow=True)
-        self.assertEqual(response.redirect_chain, [(reverse("memberships:plans"), 302)])
+        self.assertEqual(response.redirect_chain, [(reverse("memberships:mine"), 302)])
         self.assertContains(response, "Videos are available to members with an active membership.")
         self.assertNotContains(response, self.ad_video.title)

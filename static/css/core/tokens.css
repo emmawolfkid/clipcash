@@ -4,7 +4,7 @@
   --brand-navy: #111b46;
   --brand-yellow: #ffcf19;
   /* Dashboard selected-row sample: dominant quantized RGB 32, 80, 192. */
-  --brand-blue: #2050c0;
+  --brand-blue: #014dea;
   --nav-bg: var(--brand-navy);
   --nav-active-bg: var(--brand-blue);
   --nav-active-text: #ffffff;
@@ -73,7 +73,7 @@
   --portal-navy: #101e49;
   --portal-sidebar: #101b3d;
   --portal-sidebar-hover: #1c2a57;
-  --portal-royal: #1748d5;
+  --portal-royal: #014dea;
   --portal-royal-deep: #0f2f94;
   --portal-gold: #ffd21c;
   --portal-gold-hover: #f2c200;

@@ -49,6 +49,80 @@ R = Subscription.Reason
 PLAN_TERMS = ("name", "price_amount", "duration_days", "benefits", "entitlements")
 PLAN_EDITABLE = PLAN_TERMS + ("description", "display_order", "is_public")
 
+ACTIVATION_PLAN_CODE = "clipcash_activation"
+ACTIVATION_ENTITLEMENTS = ["videos.standard", "videos.hd", "videos.premium"]
+
+
+@transaction.atomic
+def ensure_activation_plan(*, fee=None):
+    """Create or reuse the one internal activation plan. Package plans remain historical
+    records but are no longer public or selectable."""
+    if connection.vendor == "mysql":
+        transaction_lock_mariadb("membership.activation.plan")
+    else:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))",
+                           ["membership.activation.plan"])
+    plan = MembershipPlan.objects.select_for_update().filter(code=ACTIVATION_PLAN_CODE).first()
+    fee = int(fee) if fee is not None else (plan.price_amount if plan else 1000)
+    with transaction.atomic():
+        if plan is None:
+            plan = MembershipPlan.objects.create(
+                code=ACTIVATION_PLAN_CODE, name="ClipCash Account Activation",
+                description="One account activation fee for access to eligible ClipCash member videos.",
+                price_amount=fee, currency="TZS", duration_days=3660,
+                benefits=[], entitlements=ACTIVATION_ENTITLEMENTS, display_order=1,
+                status=MembershipPlan.Status.ACTIVE, is_public=False,
+            )
+            MembershipPlanVersion.objects.create(
+                plan=plan, version=plan.version, name=plan.name, price_amount=plan.price_amount,
+                currency=plan.currency, duration_days=plan.duration_days, benefits=[],
+                entitlements=ACTIVATION_ENTITLEMENTS,
+            )
+        elif plan.price_amount != fee:
+            plan.price_amount = fee
+            plan.name = "ClipCash Account Activation"
+            plan.description = "One account activation fee for access to eligible ClipCash member videos."
+            plan.is_public = False
+            plan.entitlements = ACTIVATION_ENTITLEMENTS
+            plan.duration_days = 3660
+            plan.version += 1
+            plan.save(update_fields=["price_amount", "name", "description", "is_public", "entitlements",
+                                     "duration_days", "version", "updated_at"])
+            MembershipPlanVersion.objects.create(
+                plan=plan, version=plan.version, name=plan.name, price_amount=plan.price_amount,
+                currency=plan.currency, duration_days=plan.duration_days, benefits=[],
+                entitlements=ACTIVATION_ENTITLEMENTS,
+            )
+        return plan
+
+
+def ensure_activation_pending(member):
+    """Register a new member directly into PENDING activation using the one internal plan."""
+    if not _feature_enabled("memberships"):
+        raise PlanUnavailable("Memberships are not available.", code="feature_disabled")
+    eligible, reason = member_eligibility(member)
+    if not eligible:
+        raise NotEligible(_("Your account cannot activate yet."), code=reason)
+    now = timezone.now()
+    with transaction.atomic():
+        member = _lock_member(member)
+        current, queued = _current_and_queued(member, now)
+        if current is not None or queued is not None:
+            raise InvalidTransition("This account already has an access record.", code="already_active")
+        existing = Subscription.objects.select_for_update().filter(member=member, status=S.PENDING).first()
+        if existing and (existing.pending_until > now or has_open_manual_payment(existing)):
+            return existing
+        # The internal plan holds the single current fee. Provider revisions and already-issued
+        # subscriptions retain their historical prices; choosing a provider never changes the fee.
+        plan = ensure_activation_plan()
+        subscription, created = _prepare_pending(member, plan, now, enforce_window=False)
+        if created:
+            record_business_event("membership.subscription.created", actor=member, target=subscription,
+                                  metadata={"plan_code": plan.code, "price_amount": subscription.price_amount,
+                                            "renewal": False})
+        return subscription
+
 
 class MembershipError(Exception):
     code = "membership_error"

@@ -1,9 +1,10 @@
-{% extends "members/layout.html" %}{% load i18n static %}
+{% extends "members/layout.html" %}{% load i18n static money %}
 {% block page_styles %}<link rel="stylesheet" href="{% static 'css/components/video-experience.css' %}"><link rel="stylesheet" href="{% static 'css/pages/videos/library.css' %}">{% endblock %}
 {% block title %}{% if category %}{{ category.name }}{% else %}{% translate "Videos" %}{% endif %}{% endblock %}
 {% block member_content %}
 <div class="video-experience">
-<header class="video-heading"><span class="video-heading__icon" aria-hidden="true">&#9654;</span><div><h1 class="page-title">{% if category %}{{ category.name }}{% else %}{% translate "Videos" %}{% endif %}</h1><p>{% translate "Choose a video to watch." %}</p></div></header>
+{% include "components/video_balance.html" %}
+<header class="video-heading"><span class="video-heading__icon" aria-hidden="true">&#9654;</span><div><h1 class="page-title">{% if category %}{{ category.name }}{% else %}{% translate "Video" %}{% endif %}</h1><p lang="sw">Tazama video na upate malipo.</p></div></header>
 {% if category.description %}<p class="lead">{{ category.description }}</p>{% endif %}
 <form class="toolbar library-search" method="get" role="search">
   <label class="visually-hidden" for="video-search">{% translate "Search videos" %}</label>
@@ -25,5 +26,6 @@
   <div class="video-empty"><span class="video-empty__icon" aria-hidden="true">&#9654;</span><p class="empty-state">{% if query %}{% translate "No videos match your search." %}{% else %}{% translate "No videos are available here yet." %}{% endif %}</p>
   {% if query %}<a href="{{ request.path }}">{% translate "Clear search" %}</a>{% endif %}</div>
 {% endif %}
+<p class="video-information" role="note">{% translate "Rewards apply only to eligible funded videos after verified viewing." %}</p>
 </div>
 {% endblock %}

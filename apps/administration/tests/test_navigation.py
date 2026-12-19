@@ -33,6 +33,8 @@ def menu(html):
         if 'aria-hidden="true"' in attributes:
             continue
         href = re.search(r'href="([^"]+)"', attributes).group(1)
+        # Pending/unread counters supplement the destination label.
+        inner = re.sub(r'<span class="badge[^>]*>.*?</span>\s*</span>', '', inner, flags=re.S)
         label = " ".join(TAG.sub(" ", inner).split())
         links.append((href, label, 'aria-current="page"' in attributes))
     return GROUP.findall(nav), links
@@ -59,13 +61,13 @@ class AdministrationNavigationTests(AdvertisingTestCase):
 
     def sample_urls(self):
         """Every console page a Super Administrator can open in this configuration (sandbox payments off)."""
-        args = {"member": [self.member.pk], "plan": [self.plan.pk], "video_detail": [self.ad_video.pk],
+        args = {"member": [self.member.pk], "video_detail": [self.ad_video.pk],
                 "category_edit": [self.category.pk], "advertiser_review": [self.org.pk],
                 "campaign_review": [self.campaign.pk], "campaign_credits": [self.campaign.pk],
                 "video_reward": [self.campaign.pk],
                 "membership_payment": [self.claim.pk], "payment_method_edit": [self.instruction.pk],
                 "payment_method_retire": [self.instruction.pk]}
-        skip = {"payments", "payment_exceptions", "payment_funding"}  # Sandbox off: refused, tested below.
+        skip = {"payments", "payment_exceptions", "payment_funding", "plans", "plan_create", "plan"}  # SIM-05 package routes are not member destinations.
         names = [n for n, entry in navigation.ROUTE_TO_ITEM.items() if entry and n not in skip
                  and (n in args or not any(p.pattern.converters for p in urlpatterns if p.name == n))]
         return {name: reverse(f"administration:{name}", args=args.get(name, [])) for name in names}
@@ -98,7 +100,6 @@ class AdministrationNavigationTests(AdvertisingTestCase):
     def test_groups_order_and_no_duplicate_or_broken_links(self):
         groups, links = self.page(reverse("administration:overview"))
         self.assertEqual(groups, GROUPS)
-        self.assertIn((reverse("administration:plans"), "Membership plans", False), links)
         self.assertIn((reverse("administration:support"), "Support requests", False), links)
         hrefs = [href for href, _label, _current in links]
         self.assertEqual(len(hrefs), len(set(hrefs)), hrefs)

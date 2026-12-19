@@ -3,6 +3,25 @@ from django.core.checks import Error, Warning, register
 
 
 @register()
+def check_private_video_storage(app_configs, **kwargs):
+    """Reject locations that static/media servers could expose without Django authorization."""
+    from pathlib import Path
+
+    root = Path(settings.VIDEO_LOCAL_ROOT).resolve()
+    public_roots = [settings.STATIC_ROOT, settings.MEDIA_ROOT, *settings.STATICFILES_DIRS]
+    for public in public_roots:
+        if isinstance(public, (tuple, list)):
+            public = public[1]
+        if public and (root.is_relative_to(Path(public).resolve())
+                       or Path(public).resolve().is_relative_to(root)):
+            return [Error(
+                "Protected video storage must be outside all public static and media directories.",
+                hint="Use a private directory with no web-server Alias or public location mapping.",
+                id="videos.E005")]
+    return []
+
+
+@register()
 def check_video_provider(app_configs, **kwargs):
     errors = []
     allowed = ("local", "demo", "bunny") if getattr(settings, "VIDEO_LEGACY_PROVIDER_TESTING", False) else ("local", "demo")

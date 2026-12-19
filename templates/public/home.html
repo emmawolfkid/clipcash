@@ -4,25 +4,33 @@
 {% block main %}
 <main id="content" class="site-main site-main--home discovery" tabindex="-1">
 {% include "components/messages.html" %}
+{% if public_membership_active %}{% include "components/video_balance.html" %}{% endif %}
 <section class="discovery-intro" aria-labelledby="home-title">
   <div>
     <h1 id="home-title">{% translate "Discover videos on ClipCash." %}</h1>
-    <p>{% if features.real_money_rewards %}{% translate "Watch approved public videos without an account. Eligible activated members may receive funded rewards for verified views of eligible videos." %}{% else %}{% translate "Watch videos approved for public playback without an account. Membership features depend on the published plans." %}{% endif %}</p>
+    <p>{% translate "Discover published member videos. Account activation is required for playback and verified rewards." %}</p>
     {% if site_config.platform_description %}<p class="discovery-description">{{ site_config.platform_description }}</p>{% endif %}
   </div>
   {% if user.is_authenticated %}
     {% if public_membership_active %}<a class="button button--action" href="{% url 'videos:library' %}">{% translate "Watch videos" %}</a>
-    {% elif features.memberships %}<a class="button button--action" href="{% url 'memberships:mine' %}">{% translate "Activate membership" %}</a>{% else %}<a class="button button--action" href="{% url 'dashboard' %}">{% translate "My account" %}</a>{% endif %}
+    {% elif features.memberships %}<a class="button button--action" href="{% url 'memberships:mine' %}">{% translate "Activate account" %}</a>
+    {% else %}<a class="button button--action" href="{% url 'dashboard' %}">{% translate "My account" %}</a>{% endif %}
   {% elif features.registration %}<a class="button button--secondary" href="{% url 'accounts:register' %}">{% translate "Create an account" %}</a>
   {% else %}<p class="discovery-availability">{% translate "New accounts are not open to the public at the moment." %}</p>{% endif %}
 </section>
 {% if restricted_demo %}<p class="notice" role="note">{% translate "Restricted demonstration. No money is paid out on this site." %}</p>{% endif %}
 <section class="discovery-videos" aria-labelledby="videos-title">
-  <div class="discovery-section-heading"><h2 id="videos-title">{% translate "Explore videos" %}</h2><p>{% translate "Some videos are available to everyone; others require an eligible membership." %}</p></div>
+  <div class="discovery-section-heading"><h2 id="videos-title" lang="sw">Video</h2><p lang="sw">Tazama video na upate malipo.</p></div>
   {% if public_cards %}<ul class="discovery-grid">{% for card in public_cards %}{% include "public/_video_card.html" %}{% endfor %}</ul>
   {% else %}<div class="discovery-empty"><span aria-hidden="true">&#9655;</span><p>{% translate "No videos are available at the moment." %}</p><p>{% translate "Please check back soon." %}</p></div>{% endif %}
   {% if discovery_page.has_other_pages %}<nav class="discovery-pagination" aria-label="{% translate 'Video pages' %}">{% if discovery_page.has_previous %}<a class="button button--secondary" href="?page={{ discovery_page.previous_page_number }}">{% translate "Previous" %}</a>{% endif %}<span>{{ discovery_page.number }} / {{ discovery_page.paginator.num_pages }}</span>{% if discovery_page.has_next %}<a class="button button--secondary" href="?page={{ discovery_page.next_page_number }}">{% translate "Next" %}</a>{% endif %}</nav>{% endif %}
 </section>
 {% if features.withdrawals %}<p class="discovery-disclosure">{% translate "Withdrawals are subject to your available balance, eligibility and review." %}</p>{% endif %}
+<nav class="clipcash-bottom-nav" aria-label="{% translate 'Mobile navigation' %}">
+  <a href="{% url 'home' %}" aria-current="page"><span aria-hidden="true">⌂</span><span>{% translate "Nyumbani" %}</span></a>
+  <a href="{% url 'home' %}"><span aria-hidden="true">▶</span><span>{% translate "Video" %}</span></a>
+  {% if user.is_authenticated %}<a href="{% url 'transactions' %}"><span aria-hidden="true">▥</span><span>{% translate "Miamala" %}</span></a><a href="{% url 'dashboard' %}"><span aria-hidden="true">●</span><span>{% translate "Akaunti" %}</span></a>
+  {% else %}<a href="{% url 'accounts:login' %}"><span aria-hidden="true">▥</span><span>{% translate "Miamala" %}</span></a><a href="{% url 'accounts:login' %}"><span aria-hidden="true">●</span><span>{% translate "Akaunti" %}</span></a>{% endif %}
+</nav>
 </main>
 {% endblock %}

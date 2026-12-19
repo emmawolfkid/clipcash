@@ -52,7 +52,8 @@ class ManualPaymentTestCase(MembershipTestCase):
         super().setUp()
         self.verifier = staff_with("verifier@example.com", "verify_manual_payments")
         self.instruction = manual.publish_instruction(self.root, business_number=BUSINESS_NUMBER,
-                                                      recipient_name=RECIPIENT, instructions="Dial *150*60#.")
+                                                      recipient_name=RECIPIENT, instructions="Dial *150*60#.",
+                                                      activation_fee=self.plan.price_amount)
 
     def choose(self, member=None, plan=None):
         return memberships.choose_plan(member or self.member, plan or self.plan)

@@ -316,6 +316,14 @@ def submit_claim(member, subscription, *, amount=None, payer_phone="", payer_nam
         with transaction.atomic():
             member = memberships._lock_member(member)  # Same lock order as every membership change.
             subscription = Subscription.objects.select_for_update().select_related("plan").get(pk=subscription.pk)
+            if subscription.plan.code == memberships.ACTIVATION_PLAN_CODE:
+                missing = {}
+                if not payer_name:
+                    missing["payer_name"] = _("Enter the payer or agent name.")
+                if not payer_phone:
+                    missing["payer_phone"] = _("Enter the phone number used to make the payment.")
+                if missing:
+                    raise ValidationError(missing)
             if quote is not None:
                 try:
                     quote = Quote.objects.select_related("instruction").get(
@@ -382,6 +390,7 @@ def submit_claim(member, subscription, *, amount=None, payer_phone="", payer_nam
                        "business records."),
                     {"plan": claim.plan_name, "amount": format_tzs(amount), "ref": claim.transaction_reference},
                     email=True)
+            _notify_staff(claim)
             if evidence_info is not None:
                 _attach_evidence(claim, member, evidence, *evidence_info)
             return claim, True
@@ -657,6 +666,25 @@ def _notify(claim, event, title, message, params, *, email):
                  dedupe_key=f"membership.payment_{event}:{claim.pk}", email=email)
 
 
+def _notify_staff(claim):
+    """Persistent in-app notification for every staff account that may verify payments."""
+    from apps.notifications import inbox
+    User = get_user_model()
+    recipients = [user for user in User.objects.filter(is_staff=True, is_active=True)
+                  if can_verify(user)]
+    inbox.notify(
+        recipients,
+        "membership.payment_submitted",
+        category=inbox.Category.OPERATIONS,
+        title=N_("New payment waiting for verification"),
+        message=N_("Payment {reference} from {member} is waiting for review."),
+        link=inbox.link_to("administration:membership_payment", claim.pk),
+        dedupe_key=f"membership.payment_submitted:admin:{claim.pk}",
+        params={"reference": claim.reference, "member": claim.member.get_full_name() or claim.member.sign_in_identifier},
+        email=False,
+    )
+
+
 # --- Super Administrators: payment instructions -----------------------------------------------
 
 
@@ -664,13 +692,14 @@ ANY_ACTIVE = object()  # publish_instruction(expected_active=...): no stale-edit
 
 
 def clean_instruction_values(*, business_number, recipient_name, instructions="",
-                             method=MANUAL_METHOD_AIRTEL_LIPA, provider_label=None):
+                             method=MANUAL_METHOD_AIRTEL_LIPA, provider_label=None, activation_fee=1000):
     """Normalize and validate payment-method details without saving anything (UX-02: the console
     reviews them before publishing). Returns the cleaned values or raises ValidationError."""
     business_number = re.sub(r"\s", "", str(business_number or ""))
     recipient_name = " ".join(str(recipient_name or "").split())
     instructions = str(instructions or "").strip()
     method = str(method or "").strip().upper()
+    activation_fee = int(activation_fee) if str(activation_fee).strip().isdigit() else 0
     provider_label = " ".join(str(provider_label or ("Airtel Money - Lipa" if method == MANUAL_METHOD_AIRTEL_LIPA else method)).split())
     errors = {}
     if not re.fullmatch(r"[A-Z][A-Z0-9_]{1,19}", method):
@@ -683,14 +712,17 @@ def clean_instruction_values(*, business_number, recipient_name, instructions=""
         errors["recipient_name"] = _("Enter the recipient name shown by the provider when paying.")
     if len(instructions) > 1000:
         errors["instructions"] = _("Keep the instructions to 1000 characters or fewer.")
+    if not 1 <= activation_fee <= 100_000_000:
+        errors["activation_fee"] = _("Enter an activation fee from TZS 1 to 100,000,000.")
     if errors:
         raise ValidationError(errors)
     return {"business_number": business_number, "recipient_name": recipient_name, "instructions": instructions,
-            "method": method, "provider_label": provider_label}
+            "method": method, "provider_label": provider_label, "activation_fee": activation_fee}
 
 
 def publish_instruction(actor, *, business_number, recipient_name, instructions="",
-                        method=MANUAL_METHOD_AIRTEL_LIPA, provider_label=None, expected_active=ANY_ACTIVE):
+                        method=MANUAL_METHOD_AIRTEL_LIPA, provider_label=None, activation_fee=None,
+                        expected_active=ANY_ACTIVE):
     """Publish a provider revision, retaining its stable receipt namespace and all prior details.
 
     UX-02: ``expected_active`` is the active version the administrator reviewed (an instruction,
@@ -700,12 +732,16 @@ def publish_instruction(actor, *, business_number, recipient_name, instructions=
         if not can_manage_instructions(actor):
             raise NotAuthorized("Only Super Administrators manage payment details.")
         values = clean_instruction_values(business_number=business_number, recipient_name=recipient_name,
-                                          instructions=instructions, method=method, provider_label=provider_label)
+                                          instructions=instructions, method=method, provider_label=provider_label,
+                                          activation_fee=activation_fee if activation_fee is not None else 1000)
         method, provider_label = values["method"], values["provider_label"]
         business_number, recipient_name, instructions = (values["business_number"], values["recipient_name"],
                                                          values["instructions"])
         with transaction.atomic():
             _lock_instructions()
+            if activation_fee is None:
+                values["activation_fee"] = (MembershipPlan.objects.filter(code=memberships.ACTIVATION_PLAN_CODE)
+                                             .values_list("price_amount", flat=True).first() or 1000)
             if expected_active is not ANY_ACTIVE:
                 current = Instruction.objects.filter(method=method, is_active=True).values_list("pk", flat=True).first()
                 expected = getattr(expected_active, "pk", expected_active)
@@ -715,10 +751,13 @@ def publish_instruction(actor, *, business_number, recipient_name, instructions=
             replaced = _retire_active(actor, method)
             instruction = Instruction.objects.create(
                 method=method, provider_label=provider_label, business_number=business_number, recipient_name=recipient_name,
-                instructions=instructions, is_active=True, created_by=actor)
+                instructions=instructions, activation_fee=values["activation_fee"], is_active=True, created_by=actor)
+            from apps.memberships.services import ensure_activation_plan
+            ensure_activation_plan(fee=values["activation_fee"])
             record_business_event("membership.payment_instructions.published", actor=actor, target=instruction,
                                   metadata={"method": method, "provider_label": provider_label, "business_number": business_number,
-                                            "recipient_name": recipient_name, "replaced": replaced})
+                                            "recipient_name": recipient_name, "activation_fee": values["activation_fee"],
+                                            "replaced": replaced})
             return instruction
     except ManualPaymentError as error:
         _refuse("instructions.publish", actor, error)

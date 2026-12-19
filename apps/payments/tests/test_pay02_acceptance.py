@@ -62,11 +62,8 @@ class EndToEndAcceptanceTests(ManualPaymentTestCase):
                                       "business_number": FICTIONAL_NUMBER, "recipient_name": FICTIONAL_RECIPIENT},
                         manual.active_instruction())
         self.assertEqual(manual.active_instruction().business_number, FICTIONAL_NUMBER)
-        self.client.post(reverse("administration:plan_create"), {
-            "code": "acceptance", "name": "Acceptance plan", "price_amount": "25000", "duration_days": "45",
-            "display_order": "1", "is_public": "on", "entitlement_codes": ["videos.standard"]})
-        plan = MembershipPlan.objects.get(code="acceptance")
-        self.assertEqual((plan.price_amount, plan.duration_days), (25_000, 45))
+        activation = memberships.ensure_activation_plan()
+        self.assertEqual((activation.price_amount, activation.duration_days), (5_000, 3660))
         self.client.logout()
 
         # --- Registration, activation, login, logout, password reset -----------------------------
@@ -75,7 +72,7 @@ class EndToEndAcceptanceTests(ManualPaymentTestCase):
         mail.outbox.clear()
         self.assertRedirects(self.client.post(reverse("accounts:register"), {
             "first_name": "Amina", "last_name": "Juma", "contact_method": "email", "email": "amina@example.com",
-            "password1": NEW_PASSWORD, "password2": NEW_PASSWORD}), reverse("memberships:plans"),
+            "password1": NEW_PASSWORD, "password2": NEW_PASSWORD}), reverse("memberships:mine"),
             fetch_redirect_response=False)
         member = User.objects.get(email="amina@example.com")
         self.assertEqual((member.status, member.email_verified), (User.Status.ACTIVE, False))
@@ -93,8 +90,7 @@ class EndToEndAcceptanceTests(ManualPaymentTestCase):
         # --- Unpaid member: no paid content -------------------------------------------------------
         self.assertEqual(self.playback(member), "no_membership")
         detail = self.client.get(reverse("memberships:plan_detail", args=["acceptance"]))
-        self.assertContains(detail, "TZS 25,000")
-        self.assertContains(detail, "45 days")
+        self.assertRedirects(detail, reverse("memberships:mine"), fetch_redirect_response=False)
 
         # --- Choose, pay (fictional), submit ------------------------------------------------------
         response = self.client.post(reverse("memberships:choose", args=["acceptance"]))
@@ -106,12 +102,12 @@ class EndToEndAcceptanceTests(ManualPaymentTestCase):
         self.assertContains(page, FICTIONAL_RECIPIENT)
         # PAY-UX-01: the amount is not asked for; a forged one is ignored (the plan price is recorded),
         # and pressing the button again returns the same request instead of creating a second one.
-        forged = self.client.post(pay_url, {"amount": "20000", "payer_phone": "0781234567",
+        forged = self.client.post(pay_url, {"amount": "20000", "payer_name": "Asha Mussa", "payer_phone": "0781234567",
                                             "transaction_reference": FICTIONAL_REFERENCE})
-        self.client.post(pay_url, {"payer_phone": "0781234567", "transaction_reference": FICTIONAL_REFERENCE})
+        self.client.post(pay_url, {"payer_name": "Asha Mussa", "payer_phone": "0781234567", "transaction_reference": FICTIONAL_REFERENCE})
         first = ManualMembershipPayment.objects.get(member=member)
         self.assertRedirects(forged, reverse("payments:manual_claim", args=[first.pk]))
-        self.assertEqual((first.status, first.amount), ("PENDING_VERIFICATION", 25_000))
+        self.assertEqual((first.status, first.amount), ("PENDING_VERIFICATION", 5_000))
 
         # Nothing is activated by a claim.
         self.assertEqual(Subscription.objects.get(pk=pending.pk).status, "PENDING")
@@ -134,7 +130,7 @@ class EndToEndAcceptanceTests(ManualPaymentTestCase):
         first.refresh_from_db()
         self.assertEqual(first.status, "REJECTED")
         self.client.force_login(member)
-        self.client.post(pay_url, {"amount": "25000", "payer_phone": "0781234567",
+        self.client.post(pay_url, {"amount": "25000", "payer_name": "Asha Mussa", "payer_phone": "0781234567",
                                    "transaction_reference": FICTIONAL_REFERENCE})
         second = ManualMembershipPayment.objects.get(member=member, status="PENDING_VERIFICATION")
 
@@ -149,8 +145,8 @@ class EndToEndAcceptanceTests(ManualPaymentTestCase):
 
         # A second claim cannot be activated with the already-used provider transaction ID.
         other = make_user("other@example.com")
-        other_subscription = memberships.choose_plan(other, plan)
-        other_claim, _ = manual.submit_claim(other, other_subscription, amount=25_000,
+        other_subscription = memberships.ensure_activation_pending(other)
+        other_claim, _ = manual.submit_claim(other, other_subscription, amount=5_000,
                                              payer_phone="0781234568", payer_name="Juma Agent")
         other_review = reverse("administration:membership_payment", args=[other_claim.pk])
         duplicate = self.client.post(other_review, approve)
@@ -161,8 +157,8 @@ class EndToEndAcceptanceTests(ManualPaymentTestCase):
 
         subscription = Subscription.objects.get(pk=pending.pk)
         self.assertEqual((subscription.status, subscription.activation_source, subscription.amount_paid),
-                         ("ACTIVE", "PAYMENT", 25_000))
-        self.assertEqual(subscription.expires_at - subscription.starts_at, timedelta(days=45))
+                         ("ACTIVE", "PAYMENT", 5_000))
+        self.assertEqual(subscription.expires_at - subscription.starts_at, timedelta(days=3660))
         self.assertEqual(Subscription.objects.filter(member=member, status="ACTIVE").count(), 1)
 
         # --- Ledger: one balanced entry, correct accounts -----------------------------------------
@@ -171,9 +167,9 @@ class EndToEndAcceptanceTests(ManualPaymentTestCase):
         self.assertEqual(sum(l.amount for l in lines if l.side == "DEBIT"),
                          sum(l.amount for l in lines if l.side == "CREDIT"))
         self.assertEqual({(l.account.account_type, l.side, l.amount) for l in lines},
-                         {("CASH", "DEBIT", 25_000), ("MEMBERSHIP_DEFERRED_REVENUE", "CREDIT", 25_000)})
+                         {("CASH", "DEBIT", 5_000), ("MEMBERSHIP_DEFERRED_REVENUE", "CREDIT", 5_000)})
         self.assertEqual(entry.external_reference, FICTIONAL_REFERENCE)
-        self.assertEqual(ledger.get_platform_account("CASH").balance, 25_000)
+        self.assertEqual(ledger.get_platform_account("CASH").balance, 5_000)
         self.assertFalse(PaymentIntent.objects.exists() or SandboxPosting.objects.exists())
 
         # --- Notifications and audit trail ---------------------------------------------------------
@@ -193,7 +189,7 @@ class EndToEndAcceptanceTests(ManualPaymentTestCase):
         # --- Paid content now plays ------------------------------------------------------------------
         self.assertEqual(self.playback(member), "ok")
         self.client.force_login(member)
-        self.assertContains(self.client.get(reverse("memberships:mine")), "Acceptance plan")
+        self.assertContains(self.client.get(reverse("memberships:mine")), "ClipCash Account Activation")
 
     def test_lifecycle_expiry_and_cancellation(self):
         claim = self.submit()

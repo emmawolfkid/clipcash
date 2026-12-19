@@ -89,6 +89,7 @@ class EvidenceSubmissionTests(EvidenceTestCase):
         page = self.client.get(reverse("payments:manual_pay", args=[subscription.pk]))
         response = self.client.post(reverse("payments:manual_pay", args=[subscription.pk]), {
             "quote": page.context["form"].initial["quote"], "payer_name": "Asha Mussa",
+            "payer_phone": "0781234567",
             "evidence": upload(PDF, "payment.pdf", "application/pdf")})
         claim = ManualMembershipPayment.objects.get(member=self.member)
         self.assertRedirects(response, reverse("payments:manual_claim", args=[claim.pk]),
@@ -220,18 +221,18 @@ class PurchaseGateTests(ManualPaymentTestCase):
                                                              status=User.Status.ACTIVE)):
             with self.subTest(member.sign_in_identifier):
                 self.client.force_login(member)
-                self.assertEqual(self.client.get(reverse("memberships:plans")).status_code, 200)
+                self.assertRedirects(self.client.get(reverse("memberships:plans")), reverse("memberships:mine"))
                 detail = self.client.get(reverse("memberships:plan_detail", args=[self.plan.code]))
-                self.assertContains(detail, "Membership payments are not open yet")
-                self.assertNotContains(detail, "Choose this plan")
-                response = self.client.post(reverse("memberships:choose", args=[self.plan.code]), follow=True)
-                self.assertContains(response, "Membership payments are not open yet")
-        self.assertFalse(Subscription.objects.exists())
+                self.assertRedirects(detail, reverse("memberships:mine"))
+                response = self.client.post(reverse("memberships:choose", args=[self.plan.code]))
+                self.assertRedirects(response, reverse("memberships:mine"), fetch_redirect_response=False)
+        self.assertEqual(Subscription.objects.count(), 0)
+        self.assertFalse(ManualMembershipPayment.objects.exists())
 
     def test_choosing_opens_once_payments_are_approved_and_published(self):
         self.client.force_login(self.member)
-        self.assertContains(self.client.get(reverse("memberships:plan_detail", args=[self.plan.code])),
-                            "Choose this plan")
+        self.assertRedirects(self.client.get(reverse("memberships:plan_detail", args=[self.plan.code])),
+                             reverse("memberships:mine"))
         response = self.client.post(reverse("memberships:choose", args=[self.plan.code]))
         subscription = Subscription.objects.get(member=self.member)
         self.assertRedirects(response, reverse("payments:manual_pay", args=[subscription.pk]),
@@ -241,7 +242,8 @@ class PurchaseGateTests(ManualPaymentTestCase):
         manual.retire_instruction(self.root, "AIRTEL_LIPA")
         self.client.force_login(self.member)
         self.client.post(reverse("memberships:choose", args=[self.plan.code]))
-        self.assertFalse(Subscription.objects.exists())
+        self.assertFalse(Subscription.objects.filter(member=self.member).exists())
+        self.assertFalse(ManualMembershipPayment.objects.exists())
 
     def test_live_gateways_rewards_and_withdrawals_stay_locked(self):
         from apps.core import features

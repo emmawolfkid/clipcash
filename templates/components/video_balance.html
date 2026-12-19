@@ -1,0 +1,5 @@
+{% load i18n money %}
+<section class="video-balance" aria-label="{% translate 'Account summary' %}">
+  <div><h2 lang="sw">Salio la Akaunti</h2><p>{% if video_wallet.balances %}{{ video_wallet.balances.available|tzs }}{% else %}{% translate "Not available" %}{% endif %}</p></div>
+  {% if video_allowance.remaining_views != None %}<div><h2 lang="sw">Video Zilizobaki Leo</h2><p>{{ video_allowance.remaining_views }}</p></div>{% endif %}
+</section>

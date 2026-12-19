@@ -156,7 +156,7 @@ class ConfigurableMethodTests(ManualPaymentTestCase):
         self.assertContains(page, 'name="quote"')
         manual.publish_instruction(self.root, method="TIGO", provider_label="Tigo Pesa",
                                    business_number="888888", recipient_name="NEW NAME")
-        response = self.client.post(url, {"quote": quote.pk, "amount": "5000", "payer_phone": "0781234567",
+        response = self.client.post(url, {"quote": quote.pk, "amount": "5000", "payer_name": "Asha Mussa", "payer_phone": "0781234567",
                                          "transaction_reference": "WEB1234567"})
         self.assertEqual(response.status_code, 302)
         claim = Claim.objects.get()

@@ -50,7 +50,7 @@ class HomepageTests(HomeTestCase):
         self.assertContains(response, 'id="home-title"')
         self.assertContains(response, "Discover videos on ClipCash.")
         self.assertContains(response, "ClipCash")
-        self.assertContains(response, "Explore videos")
+        self.assertContains(response, "Tazama video na upate malipo.")
         self.assertNotContains(response, "How it works")
         self.assertContains(response, "No videos are available at the moment.")
 

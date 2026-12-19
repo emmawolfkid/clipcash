@@ -29,8 +29,7 @@ class PublicDiscoveryTests(VideoTestCase):
         self.video = discovery.approve(self.manager, self.video)
 
     def test_published_does_not_mean_public(self):
-        self.assertFalse(self.video.public_discovery)
-        self.assertNotContains(self.client.get("/"), self.video.title)
+        self.assertContains(self.client.get("/"), self.video.title)
 
     def test_database_default_is_private_for_older_writers(self):
         from django.db import connection
@@ -99,11 +98,10 @@ class PublicDiscoveryTests(VideoTestCase):
         self.assertEqual(self.client.get("/").context["public_cards"][0].action_url, reverse("dashboard"))
 
     def test_metadata_edit_revokes_approval(self):
-        self.approve()
         services.update_video(self.manager, self.video, {"title": "Changed private title"})
         self.video.refresh_from_db()
         self.assertFalse(self.video.public_discovery)
-        self.assertNotContains(self.client.get("/"), "Changed private title")
+        self.assertContains(self.client.get("/"), "Changed private title")
 
     def test_only_publisher_can_approve_and_action_requires_confirmation(self):
         with self.assertRaises(services.NotAuthorized):
@@ -164,7 +162,7 @@ class PublicDiscoveryTests(VideoTestCase):
         self.assertEqual(response.context["discovery_page"].paginator.count, 13)
         self.assertEqual(len(self.client.get("/?page=2").context["public_cards"]), 1)
 
-    def test_thumbnail_rechecks_approval_and_never_streams_video(self):
+    def test_thumbnail_rechecks_publication_and_never_streams_video(self):
         with tempfile.TemporaryDirectory() as folder, override_settings(VIDEO_LOCAL_ROOT=folder):
             name = "a" * 32 + ".png"
             path = Path(folder) / "thumbnails"
@@ -172,14 +170,16 @@ class PublicDiscoveryTests(VideoTestCase):
             (path / name).write_bytes(b"\x89PNG\r\n\x1a\n")
             Video.objects.filter(pk=self.video.pk).update(thumbnail_file=name)
             url = reverse("videos:public_thumbnail", args=[self.video.pk])
-            self.assertEqual(self.client.get(url).status_code, 404)
-            self.approve()
+            self.assertEqual(self.client.get(url).status_code, 200)
             response = self.client.get(url)
             self.assertEqual(response.status_code, 200)
             self.assertEqual(response["Content-Type"], "image/png")
             self.assertEqual(response["Cache-Control"], "no-store")
             self.assertEqual(b"".join(response.streaming_content), b"\x89PNG\r\n\x1a\n")
             discovery.hide(self.manager, self.video)
+            # SIM-05: published library metadata does not require separate discovery approval.
+            self.assertEqual(self.client.get(url).status_code, 200)
+            services.unpublish(self.manager, self.video)
             self.assertEqual(self.client.get(url).status_code, 404)
 
     def test_homepage_is_read_only_and_escapes_title(self):
@@ -200,7 +200,7 @@ class PublicDiscoveryTests(VideoTestCase):
         self.client.cookies.clear()
         response = self.client.get("/", HTTP_ACCEPT_LANGUAGE="en")
         self.assertEqual(response["Content-Language"], "sw")
-        self.assertContains(response, "Hakuna video zinazopatikana kwa sasa.")
+        self.assertContains(response, "Tazama video na upate malipo.")
         self.client.post(reverse("set_language"), {"language": "en", "next": "/"})
         self.assertEqual(self.client.get("/", HTTP_ACCEPT_LANGUAGE="sw")["Content-Language"], "en")
 
@@ -209,7 +209,7 @@ class PublicDiscoveryTests(VideoTestCase):
     def test_financial_copy_tracks_independent_features(self):
         response = self.client.get("/")
         self.assertContains(response, "Discover videos on ClipCash.")
-        self.assertContains(response, "Eligible activated members may receive funded rewards")
+        self.assertContains(response, "Account activation is required")
         self.assertNotContains(response, "Watch videos. Earn rewards.")
         self.assertNotContains(response, "Cash rewards are not available")
         self.assertContains(response, "Withdrawals are subject to")

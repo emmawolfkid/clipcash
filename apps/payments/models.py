@@ -469,6 +469,7 @@ class ManualPaymentInstruction(BaseModel):
     business_number = models.CharField(_("receiving number"), max_length=15)
     recipient_name = models.CharField(_("recipient name"), max_length=100)
     instructions = models.TextField(_("payment instructions"), max_length=1000, blank=True)
+    activation_fee = AmountField(_("account activation fee (TZS)"), non_negative=True, default=1000)
     is_active = models.BooleanField(_("active"), default=False)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
     retired_at = models.DateTimeField(_("retired"), null=True, blank=True)
@@ -479,6 +480,7 @@ class ManualPaymentInstruction(BaseModel):
         verbose_name = _("manual payment instruction")
         ordering = ["-created_at"]
         constraints = [
+            models.CheckConstraint(condition=Q(activation_fee__gt=0), name="manual_instruction_activation_fee_positive"),
             models.UniqueConstraint(fields=["method"], condition=Q(is_active=True),
                                     name="manual_instruction_one_active"),
             models.CheckConstraint(condition=Q(business_number__regex=r"^[0-9]{4,15}$"),

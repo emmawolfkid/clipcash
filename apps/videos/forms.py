@@ -12,7 +12,9 @@ class VideoForm(forms.ModelForm):
 
     def __init__(self, *args, demo=False, local=False, upload=False, **kwargs):
         super().__init__(*args, **kwargs)
-        self._plan_names()
+        # Historical access labels remain in the record; activation now grants every
+        # eligible member video, so uploading never asks the administrator to pick a package.
+        self.fields["required_entitlement"].widget = forms.HiddenInput()
         if demo:
             self.fields["duration_seconds"].help_text = _("Demo videos only: shown in the library.")
         elif local:
@@ -38,19 +40,6 @@ class VideoForm(forms.ModelForm):
             self.fields["public_playback"] = forms.BooleanField(
                 label=_("Allow visitors to watch after publishing"), required=False,
                 help_text=_("This is separate from homepage visibility and requires explicit approval."))
-
-    def _plan_names(self):
-        """OPS-01: show which membership plans can watch each access level."""
-        from apps.memberships.models import MembershipPlan
-
-        plans = list(MembershipPlan.objects.exclude(status=MembershipPlan.Status.ARCHIVED).order_by("display_order")
-                     .values_list("name", "entitlements"))
-        choices = []
-        for code, label in self.fields["required_entitlement"].choices:
-            names = [name for name, entitlements in plans if code in (entitlements or [])]
-            choices.append((code, f"{label} — {', '.join(names)}" if names else f"{label} — {_('no plan yet')}"))
-        self.fields["required_entitlement"].choices = choices
-        self.fields["required_entitlement"].label = _("Who can watch (membership plans)")
 
     def _post_clean(self):
         # Model validation runs in the service; slug may be blank here.

@@ -126,7 +126,11 @@ class DesignSystemTests(SimpleTestCase):
                 self.assertEqual([s for s in styles if s.startswith("css/pages/")],
                                  ["css/" + page_css] if page_css else [])
                 if page_css:
-                    self.assertEqual(styles[-1], "css/" + page_css)
+                    if "css/layouts/owner-identity.css" in styles:
+                        self.assertEqual(styles[-1], "css/layouts/owner-identity.css")
+                        self.assertLess(styles.index("css/" + page_css), len(styles) - 1)
+                    else:
+                        self.assertEqual(styles[-1], "css/" + page_css)
                 if layout:
                     self.assertIn("css/layouts/" + layout, styles)
                 for style in styles:

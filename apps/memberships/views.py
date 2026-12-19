@@ -77,6 +77,11 @@ class PlanListView(ListView):
     template_name = "memberships/plan_list.html"
     context_object_name = "plans"
 
+    def get(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            return redirect("memberships:mine")
+        return redirect("accounts:register")
+
     def get_queryset(self):
         return MembershipPlan.objects.filter(status=MembershipPlan.Status.ACTIVE, is_public=True)
 
@@ -99,6 +104,11 @@ class PlanDetailView(DetailView):
     slug_field = "code"
     slug_url_kwarg = "code"
 
+    def get(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            return redirect("memberships:mine")
+        return redirect("accounts:register")
+
     def get_queryset(self):
         return MembershipPlan.objects.filter(status=MembershipPlan.Status.ACTIVE, is_public=True)
 
@@ -119,31 +129,19 @@ class ChoosePlanView(VerifiedAccountRequiredMixin, View):
     """POST only: record the member's choice as a PENDING membership."""
 
     def post(self, request, code):
-        plan = get_object_or_404(MembershipPlan, code=code, status=MembershipPlan.Status.ACTIVE, is_public=True)
         from apps.payments import manual
-
-        if not purchase_open():  # PRD-04: no choice is recorded while no way to pay is open.
+        from apps.memberships.services import ensure_activation_pending
+        if not purchase_open():
             messages.error(request, manual.PURCHASE_CLOSED_MESSAGE)
-            return redirect("memberships:plan_detail", code=plan.code)
-        try:
-            subscription = services.choose_plan(request.user, plan)
-        except services.MembershipError as error:
-            message = MESSAGES.get(error.code, _("This membership cannot be selected right now."))
-            if error.code == "email_unverified" and demo_unconfirmed(request.user):
-                message = DEMO_UNCONFIRMED_BLOCKED  # Approved restricted-demo accounts: the demo's own wording.
-            if error.code == "contact_unverified" and request.user.phone_number:
-                from apps.accounts.phone_verification import sms_delivery_available
-
-                if sms_delivery_available():
-                    message = MESSAGES["contact_unverified_sms"]
-            messages.error(request, message)
             return redirect("memberships:mine")
-        if manual.purchase_state() == manual.PURCHASE_OPEN:
-            messages.success(request, _("Your plan choice is saved. Pay the amount below, then submit the payment "
-                                        "details."))
+        if current_subscription(request.user):
+            return redirect("memberships:mine")
+        try:
+            subscription = ensure_activation_pending(request.user)
             return redirect("payments:manual_pay", subscription_id=subscription.pk)
-        messages.success(request, _("Your membership choice is saved and waiting for payment."))
-        return redirect("memberships:mine")
+        except services.MembershipError as error:
+            messages.error(request, MESSAGES.get(error.code, _("Your account cannot activate yet.")))
+            return redirect("memberships:mine")
 
 
 @method_decorator(feature_required("memberships"), name="dispatch")

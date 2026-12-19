@@ -207,7 +207,7 @@ class ManualPayView(VerifiedAccountRequiredMixin, View):
         if quote is not None and not form.is_bound:
             form.initial["quote"] = quote.pk
         if quote is not None and quote.instruction.is_bank:  # PRD-04: a bank transfer has no paying phone.
-            form.fields["payer_phone"].label = _("Your phone number (optional)")
+            form.fields["payer_phone"].label = _("Your phone number")
             form.fields["payer_phone"].help_text = _("So our team can contact you about this bank transfer. The "
                                                      "transfer itself is checked in the bank's records.")
         if not form.is_bound and request.user.phone_number:
@@ -231,7 +231,7 @@ class ManualPayView(VerifiedAccountRequiredMixin, View):
             messages.info(request, MANUAL_STATE_MESSAGES["not_pending"])
             return redirect("memberships:mine")
         quote = self._quote(request, subscription)
-        status = 200 if manual.manual_payments_enabled() and (quote or manual.manual_payments_ready()) else 503
+        status = 200
         return self._render(request, subscription, ManualPaymentForm(), status=status, quote=quote)
 
     def post(self, request, subscription_id):

@@ -47,7 +47,7 @@ class ExistingEmailAccountTests(ManualPaymentTestCase):
     def test_signs_in_through_the_form_and_lands_on_the_dashboard(self):
         response, visited = follow(self.client, LOGIN, "post", {"username": "legacy@example.com", "password": PASSWORD})
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.request["PATH_INFO"], reverse("memberships:plans"))
+        self.assertEqual(response.request["PATH_INFO"], reverse("memberships:mine"))
         self.assertNotIn(VERIFY, visited)
 
     def test_a_stale_next_to_the_verification_page_still_ends_on_a_usable_page(self):
@@ -58,7 +58,7 @@ class ExistingEmailAccountTests(ManualPaymentTestCase):
 
     def test_a_session_from_before_the_change_keeps_working(self):
         self.client.force_login(self.legacy)  # Session created earlier; nothing about verification is stored.
-        for url in (DASHBOARD, PROFILE, reverse("memberships:plans"), reverse("notifications:inbox")):
+        for url in (DASHBOARD, PROFILE, reverse("memberships:mine"), reverse("notifications:inbox")):
             with self.subTest(url):
                 response, visited = follow(self.client, url)
                 self.assertEqual(response.status_code, 200)
@@ -93,13 +93,18 @@ class NewSignUpTests(ManualPaymentTestCase):
         for method, value, typed in cases:
             with self.subTest(method):
                 client = self.client_class()
-                self.assertRedirects(self.sign_up(client, method, value), reverse("memberships:plans"), fetch_redirect_response=False)
+                response = self.sign_up(client, method, value)
+                self.assertEqual(response.status_code, 302)
+                if method == "email":
+                    self.assertRedirects(response, reverse("memberships:mine"), fetch_redirect_response=False)
+                else:
+                    self.assertIn("/payments/membership/", response["Location"])
                 self.assertEqual(client.get(DASHBOARD).status_code, 200)
                 client.post(LOGOUT)
                 self.assertFalse(get_user(client).is_authenticated)
                 again = self.client_class()
                 response, visited = follow(again, LOGIN, "post", {"username": typed, "password": NEW_PASSWORD})
-                self.assertEqual(response.request["PATH_INFO"], reverse("memberships:plans"))
+                self.assertEqual(response.request["PATH_INFO"], reverse("memberships:mine"))
                 self.assertNotIn(VERIFY, visited)
                 pages[method] = response.status_code
         self.assertEqual(set(pages.values()), {200})
@@ -115,7 +120,7 @@ class SignOutTests(ManualPaymentTestCase):
         member = make_user("legacy@example.com", verified=False)
         self.client.force_login(member)
         pages = {"auth layout (old verification URL target)": PROFILE, "public layout (home)": reverse("home"),
-                 "member layout (dashboard)": DASHBOARD, "plans": reverse("memberships:plans")}
+                 "member layout (dashboard)": DASHBOARD, "activation": reverse("memberships:mine")}
         for label, url in pages.items():
             with self.subTest(label):
                 page = self.client.get(url)

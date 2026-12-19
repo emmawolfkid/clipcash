@@ -86,8 +86,8 @@ class SummaryTests(MemberExperienceTestCase):
         wallet_services.ensure_wallet(self.member)
         self.client.force_login(self.member)
         page = self.client.get(DASHBOARD)
-        self.assertContains(page, self.plan.name)
-        self.assertContains(page, "is active until")
+        self.assertContains(page, "Membership status")
+        self.assertContains(page, "Your account is activated")
         self.assertContains(page, "TZS 0")
         self.assertContains(page, "Real rewards are not available yet.")
         history = self.client.get(reverse("rewards:history"))
@@ -175,7 +175,7 @@ class ProfileAndActivityTests(MemberExperienceTestCase):
         self.assertContains(page, "Email confirmed")
         self.assertContains(page, "never ask for your password")
         self.assertContains(page, 'aria-label="Breadcrumb"')
-        self.assertContains(page, self.plan.name)
+        self.assertContains(page, "Account activation")
 
     def test_activity_is_private_and_safe(self):
         self.approved_policy(amount=100)

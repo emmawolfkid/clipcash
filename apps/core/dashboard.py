@@ -102,7 +102,17 @@ def _sponsored(user):
         verified=Count("id", filter=verified),
         review=Count("id", filter=Q(outcome=WatchSession.Outcome.SUSPICIOUS_REVIEW)),
         total=Count("id"))
-    return {"enabled": True, "available": len(rows), "top": rows[:3], **counts}
+    remaining_views = None
+    from apps.memberships.access import check_access
+    from apps.earnings import services as earnings
+    decision = check_access(user)
+    if decision and features.is_enabled("real_money_rewards"):
+        limits = earnings.limits_for(decision.subscription.plan_id)
+        if limits.views is not None:
+            used, _amount = earnings.used_today(user, timezone.localdate())
+            remaining_views = max(0, limits.views - used)
+    return {"enabled": True, "available": len(rows), "top": rows[:3],
+            "remaining_views": remaining_views, **counts}
 
 
 def _rewards(user):

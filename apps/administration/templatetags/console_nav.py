@@ -18,5 +18,11 @@ def console_sidebar(context):
         can = console_links(user)
     can = {"staff": True, **can}  # Console pages are staff-only (staff_member_required).
     active = navigation.current_item(request, context.get("nav", ""))
+    pending_payments = 0
+    if can.get("membership_payments"):
+        from apps.payments.models import ManualMembershipPayment
+        pending_payments = ManualMembershipPayment.objects.filter(
+            status=ManualMembershipPayment.Status.PENDING_VERIFICATION).count()
     return {"groups": navigation.build(user, can, active), "request": request,
-            "unread_notifications": context.get("unread_notifications")}
+            "unread_notifications": context.get("unread_notifications"),
+            "pending_payments": pending_payments}

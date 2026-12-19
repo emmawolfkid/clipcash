@@ -62,7 +62,7 @@ class DashboardProfileUITests(SimpleTestCase):
         html=render_to_string('members/dashboard.html',context)
         self.assertNotIn('SECRET VIDEO',html)
         self.assertNotIn('private.invalid',html)
-        self.assertIn('Choose a membership to watch library videos.',html)
+        self.assertIn('Activate your account to watch library videos.',html)
 
     def test_feature_gates_and_referral_are_honest(self):
         context=self.context()
@@ -110,11 +110,8 @@ class DashboardProfileUITests(SimpleTestCase):
                  patch('apps.memberships.models.MembershipPlan.objects.filter') as query:
                 query.return_value.__getitem__.return_value=[]
                 data=view.get_context_data()
-                self.assertEqual(data['dashboard_plans'],[])
-                if enabled:
-                    query.assert_called_once_with(status='ACTIVE',is_public=True)
-                    query.return_value.__getitem__.assert_called_once_with(slice(None,4))
-                else: query.assert_not_called()
+                self.assertNotIn('dashboard_plans', data)
+                query.assert_not_called()
                 self.assertTrue(data['dashboard_networks'])
 
     def test_swahili_labels_preserve_the_underlying_financial_values(self):

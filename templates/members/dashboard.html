@@ -14,6 +14,9 @@
       <p class="summary-card__status">{% if features.real_money_rewards %}{% translate "Legitimate funded earnings" %}{% else %}{% translate "Real rewards are not available yet." %}{% endif %}</p>
     </section>
     <section class="summary-card dashboard-stat"><h2 class="summary-card__title">{% translate "Verified videos today" %}</h2><p class="summary-card__value">{{ summary.sponsored.today|default:0 }}</p></section>
+    {% if summary.sponsored.remaining_views != None %}
+    <section class="summary-card dashboard-stat"><h2 class="summary-card__title">{% translate "Remaining videos today" %}</h2><p class="summary-card__value">{{ summary.sponsored.remaining_views }}</p></section>
+    {% endif %}
     <section class="summary-card dashboard-stat dashboard-stat--wallet"><h2 class="summary-card__title">{% translate "Withdrawals" %}</h2>
       {% if summary.withdrawals.available %}<a class="button button--action" href="{% url 'withdrawals:request_new' %}">{% translate "Withdraw" %}</a>{% else %}<a class="button button--action" href="{% url 'withdrawals:overview' %}">{% translate "View withdrawal options" %}</a>{% endif %}
     </section>
@@ -22,7 +25,7 @@
   {% if m.enabled and m.subscription %}
   <section class="notice membership-status" role="status">
     <h2>{% translate "Membership status" %}</h2>
-    <p>{{ m.subscription.plan_name }} {% translate "is active until" %} {{ m.subscription.expires_at|date:"DATE_FORMAT" }}</p>
+    <p>{% translate "Your account is activated" %}{% if m.subscription.expires_at %} · {% translate "access record through" %} {{ m.subscription.expires_at|date:"DATE_FORMAT" }}{% endif %}</p>
   </section>
   {% endif %}
   {% if m.enabled and m.payment_decision %}
@@ -50,9 +53,9 @@
       {% endif %}
       <a class="button" href="{% url 'memberships:subscription_detail' m.pending.pk %}">{% translate "View membership status" %}</a>
     {% elif m.purchase_open %}
-      <h2 id="next-step-title">{% translate "Next step: choose a membership" %}</h2>
-      <p>{% translate "Choose a plan to activate your account for eligible videos." %}</p>
-      <a class="button" href="{% url 'memberships:plans' %}">{% translate "View plans" %}</a>
+      <h2 id="next-step-title">{% translate "Next step: activate your account" %}</h2>
+      <p>{% translate "Pay the configured activation fee to watch eligible member videos." %}</p>
+      {% if m.pending %}<a class="button" href="{% url 'payments:manual_pay' m.pending.pk %}">{% translate "Activate account" %}</a>{% else %}<a class="button" href="{% url 'memberships:mine' %}">{% translate "View activation" %}</a>{% endif %}
     {% else %}
       <h2 id="next-step-title">{% translate "Membership activation is not available yet" %}</h2>
       {% include "components/membership_payment_notice.html" with purchase_state=m.purchase_state payment_methods=m.payment_methods %}
@@ -61,7 +64,7 @@
   {% endif %}
   {% endwith %}
   <section class="panel section" aria-labelledby="home-videos"><div class="dashboard-panel__head"><h2 id="home-videos">{% translate "Available videos" %}</h2><a href="{% url 'videos:library' %}">{% translate "See all" %}</a></div>
-    {% if videos_locked %}<p>{% translate "Choose a membership to watch library videos." %} <a href="{% url 'memberships:plans' %}">{% translate "View plans" %}</a></p>{% elif recent_videos %}<ul class="video-grid">{% for video in recent_videos %}{% include "components/video_card.html" with show_watch_action=True %}{% endfor %}</ul>{% else %}<p>{% translate "No library videos are available right now." %}</p>{% endif %}
+    {% if videos_locked %}<p>{% translate "Activate your account to watch library videos." %} <a href="{% url 'memberships:mine' %}">{% translate "View activation" %}</a></p>{% elif recent_videos %}<ul class="video-grid">{% for video in recent_videos %}{% include "components/video_card.html" with show_watch_action=True %}{% endfor %}</ul>{% else %}<p>{% translate "No library videos are available right now." %}</p>{% endif %}
     {% if sponsored_offers %}<ul class="video-grid">{% for o in sponsored_offers %}{% with campaign=o.campaign %}<li class="video-card"><a class="video-card__link" href="{% if o.open_session %}{% url 'viewing:session' o.open_session.pk %}{% else %}{% url 'viewing:campaign' campaign.pk %}{% endif %}"><div class="video-card__thumb">{% if o.thumbnail %}<img src="{{ o.thumbnail }}" alt="" loading="lazy" width="320" height="180">{% else %}<span class="video-card__placeholder" aria-hidden="true">{{ campaign.name|slice:":1" }}</span>{% endif %}{% if campaign.video.duration_display %}<span class="video-card__duration">{{ campaign.video.duration_display }}</span>{% endif %}</div><div class="video-card__body"><span class="sponsored-label">{% translate "Sponsored" %}</span><h3 class="video-card__title">{{ campaign.name }}</h3>{% if o.tzs.is_tzs %}<p class="credit-offer">{% include "components/reward_offer.html" with tzs=o.tzs %}</p>{% endif %}<p class="video-card__meta">{% if o.today_done %}{% translate "Completed today" %}{% elif o.open_session %}{% translate "In progress" %}{% else %}{% translate "Available to watch" %}{% endif %}</p><span class="video-card__action">{% if o.today_done %}{% translate "Completed" %}{% elif o.open_session %}{% translate "Continue watching" %}{% else %}{% translate "Watch" %}{% endif %}</span></div></a></li>{% endwith %}{% endfor %}</ul>{% endif %}
   </section>
   {# Existing provider presentation and all five provider modifier classes stay intact. #}

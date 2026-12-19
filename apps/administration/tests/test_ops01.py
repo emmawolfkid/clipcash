@@ -55,7 +55,7 @@ class DashboardTests(AdvertisingTestCase):
     def test_settings_page_lists_only_permitted_settings(self):
         self.client.force_login(self.root)
         page = self.client.get(reverse("administration:settings"))
-        for label in ("Platform settings", "Membership plans", "Payment methods", "Withdrawal settings",
+        for label in ("Platform settings", "Payment methods", "Withdrawal settings",
                       "Referral rules", "Video storage", "Staff and permissions", "System health"):
             self.assertContains(page, label)
         manager = make_user("ops-manager@example.com", role=User.Role.CONTENT_MANAGER)

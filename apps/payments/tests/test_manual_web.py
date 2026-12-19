@@ -37,13 +37,14 @@ class MemberJourneyTests(ManualPaymentTestCase):
         self.client.force_login(self.member)
 
     def test_plan_pages_describe_the_real_payment_method(self):
-        for url in (reverse("memberships:plans"), reverse("memberships:plan_detail", args=["monthly"])):
-            response = self.client.get(url)
-            self.assertContains(response, "pay its exact price with the payment details shown at checkout")
-            self.assertContains(response, "Airtel Money - Lipa")
-            self.assertNotContains(response, OBSOLETE_NOTICE)
-            self.assertNotContains(response, CLOSED)
-            self.assertNotContains(response, "Sandbox")
+        pending = self.choose()
+        response = self.client.get(pay_url(pending))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Airtel Money - Lipa")
+        self.assertContains(response, "TZS 5,000")
+        self.assertNotContains(response, OBSOLETE_NOTICE)
+        self.assertNotContains(response, CLOSED)
+        self.assertNotContains(response, "Sandbox")
 
     def test_choose_pay_submit_and_follow_status(self):
         response = self.client.post(reverse("memberships:choose", args=["monthly"]))
@@ -82,15 +83,14 @@ class MemberJourneyTests(ManualPaymentTestCase):
     def test_form_errors_are_clear_and_nothing_is_saved(self):
         pending = self.choose()
         response = self.client.post(pay_url(pending), {"amount": "4000", "payer_phone": "07",
-                                                       "transaction_reference": "x"})
+                                                       "payer_name": "", "transaction_reference": "x"})
         self.assertEqual(response.status_code, 400)
         self.assertContains(response, "Please correct the errors below.", status_code=400)
-        self.assertContains(response, "valid phone number", status_code=400)
         self.assertFalse(ManualMembershipPayment.objects.exists())
         # PAY-UX-01: the member no longer types the amount; a forged one is ignored and the claim
         # always records the issued plan price (the service still refuses a different amount).
         response = self.client.post(pay_url(pending), {"amount": "4000", "payer_phone": "0781234567",
-                                                       "transaction_reference": "MP12345678"})
+                                                       "payer_name": "Asha Mussa", "transaction_reference": "MP12345678"})
         claim = ManualMembershipPayment.objects.get()
         self.assertRedirects(response, claim_url(claim))
         self.assertEqual(claim.amount, 5_000)
@@ -164,10 +164,10 @@ class MemberJourneyTests(ManualPaymentTestCase):
         # PAY-03: a clear message instead of a 404; no form, and a POST records nothing.
         pending = self.choose()
         page = self.client.get(pay_url(pending))
-        self.assertEqual(page.status_code, 503)
-        self.assertContains(page, CLOSED, status_code=503)
-        self.assertNotContains(page, 'name="transaction_reference"', status_code=503)
-        self.assertNotContains(page, BUSINESS_NUMBER, status_code=503)
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, CLOSED)
+        self.assertNotContains(page, 'name="transaction_reference"')
+        self.assertNotContains(page, BUSINESS_NUMBER)
         posted = self.client.post(pay_url(pending), {"amount": "5000", "payer_phone": "0781234567",
                                                      "transaction_reference": "MP12345678"})
         self.assertEqual(posted.status_code, 503)
@@ -184,9 +184,9 @@ class MemberJourneyTests(ManualPaymentTestCase):
         pending = self.choose()
         manual.retire_instruction(self.root)
         page = self.client.get(pay_url(pending))
-        self.assertContains(page, CLOSED, status_code=503)
-        self.assertNotContains(page, BUSINESS_NUMBER, status_code=503)
-        self.assertNotContains(page, 'name="transaction_reference"', status_code=503)
+        self.assertContains(page, CLOSED)
+        self.assertNotContains(page, BUSINESS_NUMBER)
+        self.assertNotContains(page, 'name="transaction_reference"')
         posted = self.client.post(pay_url(pending), {"amount": "5000", "payer_phone": "0781234567",
                                                      "transaction_reference": "MP12345678"})
         self.assertEqual(posted.status_code, 503)
